@@ -1,0 +1,143 @@
+# DecisionDNA Forge manifest — Tier 1 chunk (schema + drift engine handlers).
+# app.id is added by `forge register` (see INTEGRATOR_COMMANDS.md).
+# Deliberately NO app.licensing block: the judged competition copy must stay
+# installable via the developer-console sharing link.
+app:
+  runtime:
+    name: nodejs24.x
+  storage:
+    entities:
+      - name: decision
+        attributes:
+          title: { type: string }
+          description: { type: string }
+          status: { type: string }
+          ownerId: { type: string }
+          approverIds: { type: any }
+          createdAt: { type: string }
+          decidedAt: { type: string }
+          lastReviewDate: { type: string }
+          reviewDeadline: { type: string }
+          projectKey: { type: string }
+          sourcePageId: { type: string }
+          conditions: { type: any }
+          assumptions: { type: any }
+          dependencies: { type: any }
+          expectedOutcomes: { type: any }
+          riskScore: { type: float }
+          driftState: { type: string }
+        indexes:
+          - status
+          - sourcePageId
+          - name: by-project-status
+            partition: [projectKey]
+            range: [status]
+          - name: by-review-deadline
+            partition: [status]
+            range: [reviewDeadline]
+      - name: evidence
+        attributes:
+          decisionId: { type: string }
+          projectKey: { type: string }
+          type: { type: string }
+          refId: { type: string }
+          relation: { type: string }
+          criticality: { type: string }
+          capturedAt: { type: string }
+          contentHash: { type: string }
+          snapshotSummary: { type: string }
+          snapshotAt: { type: string }
+        indexes:
+          - refId
+          - name: by-decision
+            partition: [decisionId]
+      - name: drift-signal
+        attributes:
+          decisionId: { type: string }
+          ruleId: { type: string }
+          severity: { type: string }
+          kind: { type: string }
+          state: { type: string }
+          detectedAt: { type: string }
+          summary: { type: string }
+          detailsRef: { type: string }
+        indexes:
+          - state
+          - name: by-decision
+            partition: [decisionId]
+      - name: review
+        attributes:
+          signalId: { type: string }
+          jiraIssueKey: { type: string }
+          state: { type: string }
+          createdAt: { type: string }
+          approvedBy: { type: string }
+          approvedAt: { type: string }
+          closedAt: { type: string }
+          verdict: { type: any }
+          dismissReason: { type: string }
+        indexes:
+          - name: by-signal
+            partition: [signalId]
+      - name: decision-event
+        attributes:
+          decisionId: { type: string }
+          at: { type: string }
+          actorId: { type: string }
+          action: { type: string }
+          field: { type: string }
+          summary: { type: string }
+          prevEntryHash: { type: string }
+          entryHash: { type: string }
+        indexes:
+          - name: by-decision
+            partition: [decisionId]
+modules:
+  trigger:
+    - key: jira-issue-events
+      function: issue-events
+      events:
+        - avi:jira:created:issue
+        - avi:jira:updated:issue
+        - avi:jira:deleted:issue
+        - avi:jira:commented:issue
+      filter:
+        ignoreSelf: true
+    - key: jira-version-events
+      function: version-events
+      events:
+        - avi:jira:updated:version
+        - avi:jira:released:version
+        - avi:jira:deleted:version
+      filter:
+        ignoreSelf: true
+    - key: confluence-page-events
+      function: page-events
+      events:
+        - avi:confluence:created:page
+        - avi:confluence:updated:page
+      filter:
+        ignoreSelf: true
+  scheduledTrigger:
+    - key: hourly-sweep
+      function: sweep
+      interval: hour
+  function:
+    - key: issue-events
+      handler: src/forge/handlers.issueEvents
+    - key: version-events
+      handler: src/forge/handlers.versionEvents
+    - key: page-events
+      handler: src/forge/handlers.pageEvents
+    - key: sweep
+      handler: src/forge/handlers.sweep
+      timeoutSeconds: 120
+permissions:
+  scopes:
+    - read:jira-work
+    - write:jira-work
+    - read:jira-user
+    - read:confluence-content.summary
+    - read:confluence-content.all
+    - search:confluence
+    - storage:app
