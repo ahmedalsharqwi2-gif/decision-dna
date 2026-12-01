@@ -1,12 +1,12 @@
 import { asApp, route } from '@forge/api';
-import { DEFAULT_CONFIG } from '../domain/config';
-import { configKey, decisionKey } from '../domain/keys';
+import { decisionKey } from '../domain/keys';
 import { ENTITY, type DecisionRecord, type DriftConfig, type EvidenceRecord } from '../domain/types';
 import { evaluate } from '../drift/engine';
 import type { DriftEvent, VersionSnapshot } from '../drift/events';
 import { SignalWriter } from '../registry/signal-writer';
 import type { EntityStore } from '../storage/entity-store';
 import type { ConfluencePageEventPayload, JiraIssueEventPayload, JiraVersionEventPayload } from './payloads';
+import { loadDriftConfig } from './config-loader';
 import { withBackoff } from './retry';
 import { KvsEntityStore } from './storage-adapter';
 
@@ -32,11 +32,6 @@ export const jiraVersionReader: VersionReader = {
     return { id: body.id, name: body.name, releaseDate: body.releaseDate ?? null };
   },
 };
-
-async function loadConfig(store: EntityStore): Promise<DriftConfig> {
-  const stored = await store.get<Partial<DriftConfig>>('config', configKey('drift'));
-  return { ...DEFAULT_CONFIG, ...(stored ?? {}) };
-}
 
 async function decisionsForIssue(store: EntityStore, issueKey: string): Promise<{ decisionId: string; projectKey: string }[]> {
   const rows = await store.queryByAttribute<EvidenceRecord>(ENTITY.evidence, 'refId', issueKey);
@@ -84,7 +79,7 @@ async function runForDecision(
 export async function issueEvents(event: JiraIssueEventPayload): Promise<void> {
   if (event.selfGenerated) return;
   const store = new KvsEntityStore();
-  const config = await loadConfig(store);
+  const config = await loadDriftConfig();
   const now = event.timestamp ? new Date(event.timestamp).toISOString() : new Date().toISOString();
   const issueKey = event.issue.key;
 
@@ -121,7 +116,7 @@ export async function issueEvents(event: JiraIssueEventPayload): Promise<void> {
 export async function versionEvents(event: JiraVersionEventPayload): Promise<void> {
   if (event.selfGenerated) return;
   const store = new KvsEntityStore();
-  const config = await loadConfig(store);
+  const config = await loadDriftConfig();
   const now = new Date().toISOString();
   const driftEvent: DriftEvent = {
     kind: 'version-updated',
@@ -141,7 +136,7 @@ export async function versionEvents(event: JiraVersionEventPayload): Promise<voi
 export async function pageEvents(event: ConfluencePageEventPayload): Promise<void> {
   if (event.selfGenerated || !event.content?.id) return;
   const store = new KvsEntityStore();
-  const config = await loadConfig(store);
+  const config = await loadDriftConfig();
   const now = event.eventCreatedDate ?? new Date().toISOString();
   const pageId = event.content.id;
   const driftEvent: DriftEvent = {
@@ -170,7 +165,7 @@ export async function pageEvents(event: ConfluencePageEventPayload): Promise<voi
 
 export async function sweep(): Promise<void> {
   const store = new KvsEntityStore();
-  const config = await loadConfig(store);
+  const config = await loadDriftConfig();
   const now = new Date().toISOString();
   const decisions = await watchedDecisions(store, config);
 
