@@ -4,6 +4,7 @@ import { createReviewIssueAsApp } from '../approval/issue-creator';
 import type { Assumption } from '../domain/types';
 import { resolveIssuePanel } from '../panels/resolver';
 import { loadDriftConfig } from './config-loader';
+import { recordInstallerIfMissing } from './installer';
 import { KvsEntityStore } from './storage-adapter';
 
 /**
@@ -35,6 +36,9 @@ function requireContext(context: ResolverContext): { actorId: string; issueKey: 
 
 async function actorCtx(context: ResolverContext): Promise<ActorContext & { actorId: string }> {
   const { actorId } = requireContext(context);
+  // First-run installer capture: the first user-context invocation records
+  // the invoking accountId, which becomes the default fallback reviewer.
+  await recordInstallerIfMissing(actorId);
   return { actorId, now: new Date().toISOString() };
 }
 
@@ -42,6 +46,7 @@ const resolver = new Resolver();
 
 resolver.define('getPanelData', async ({ context }: { context: ResolverContext }) => {
   const { actorId, issueKey, projectKey } = requireContext(context);
+  await recordInstallerIfMissing(actorId);
   return resolveIssuePanel(store, loadDriftConfig, { issueKey, projectKey, actorId });
 });
 

@@ -11,672 +11,709 @@ TAP version 13
     # Subtest: request -> confirm creates the Jira issue exactly once, and only after confirm
     ok 1 - request -> confirm creates the Jira issue exactly once, and only after confirm
       ---
-      duration_ms: 2.588238
+      duration_ms: 2.266415
       type: 'test'
       ...
     # Subtest: requestApproval is idempotent while awaiting a manager
     ok 2 - requestApproval is idempotent while awaiting a manager
       ---
-      duration_ms: 0.351873
+      duration_ms: 0.28591
       type: 'test'
       ...
     # Subtest: blocks a non-manager from confirming, and creates NO issue
     ok 3 - blocks a non-manager from confirming, and creates NO issue
       ---
-      duration_ms: 0.551402
+      duration_ms: 0.424011
       type: 'test'
       ...
     # Subtest: blocks a fallback reviewer from acting when the project HAS managers
     ok 4 - blocks a fallback reviewer from acting when the project HAS managers
       ---
-      duration_ms: 0.422674
+      duration_ms: 0.296491
       type: 'test'
       ...
     # Subtest: configured fallback reviewers can act when no managers are configured
     ok 5 - configured fallback reviewers can act when no managers are configured
       ---
-      duration_ms: 0.526994
+      duration_ms: 0.328021
       type: 'test'
       ...
     # Subtest: refuses to route when neither managers nor fallback reviewers exist
     ok 6 - refuses to route when neither managers nor fallback reviewers exist
       ---
-      duration_ms: 0.31427
+      duration_ms: 0.2007
       type: 'test'
       ...
     # Subtest: dismiss requires a reason and moves signal to dismissed
     ok 7 - dismiss requires a reason and moves signal to dismissed
       ---
-      duration_ms: 0.420916
+      duration_ms: 0.291171
       type: 'test'
       ...
     # Subtest: update-assumptions resolves the signal and closes the review
     ok 8 - update-assumptions resolves the signal and closes the review
       ---
-      duration_ms: 0.639855
+      duration_ms: 0.470591
       type: 'test'
       ...
     # Subtest: confirm on a non-awaiting review throws (no double issue creation)
     ok 9 - confirm on a non-awaiting review throws (no double issue creation)
       ---
-      duration_ms: 0.57134
+      duration_ms: 0.400021
       type: 'test'
       ...
     # Subtest: every workflow step lands in a still-verifiable audit chain
     ok 10 - every workflow step lands in a still-verifiable audit chain
       ---
-      duration_ms: 0.920189
+      duration_ms: 0.670272
       type: 'test'
       ...
     1..10
 ok 1 - approval workflow
   ---
-  duration_ms: 8.250749
+  duration_ms: 6.330995
   type: 'suite'
   ...
 # Subtest: audit hash chain
     # Subtest: verifies a clean chain
     ok 1 - verifies a clean chain
       ---
-      duration_ms: 2.006609
+      duration_ms: 1.560424
       type: 'test'
       ...
     # Subtest: chains the genesis entry from GENESIS_HASH
     ok 2 - chains the genesis entry from GENESIS_HASH
       ---
-      duration_ms: 0.215417
+      duration_ms: 0.17561
       type: 'test'
       ...
     # Subtest: detects edited content
     ok 3 - detects edited content
       ---
-      duration_ms: 0.225804
+      duration_ms: 0.16893
       type: 'test'
       ...
     # Subtest: detects a missing middle entry
     ok 4 - detects a missing middle entry
       ---
-      duration_ms: 0.151703
+      duration_ms: 0.11678
       type: 'test'
       ...
     # Subtest: detects reordered entries
     ok 5 - detects reordered entries
       ---
-      duration_ms: 0.132366
+      duration_ms: 0.10072
       type: 'test'
       ...
     # Subtest: stableStringify is key-order independent
     ok 6 - stableStringify is key-order independent
       ---
-      duration_ms: 0.089731
+      duration_ms: 0.06929
       type: 'test'
       ...
     1..6
 ok 2 - audit hash chain
   ---
-  duration_ms: 3.613405
+  duration_ms: 2.844326
   type: 'suite'
   ...
 # Subtest: approval routing
     # Subtest: routes to the per-project manager list when configured
     ok 1 - routes to the per-project manager list when configured
       ---
-      duration_ms: 0.785417
+      duration_ms: 0.653361
       type: 'test'
       ...
     # Subtest: falls back to configured fallback reviewers only when the project has no managers
     ok 2 - falls back to configured fallback reviewers only when the project has no managers
       ---
-      duration_ms: 0.107479
+      duration_ms: 0.08492
       type: 'test'
       ...
     # Subtest: returns an empty recipient list when neither managers nor fallback reviewers exist
     ok 3 - returns an empty recipient list when neither managers nor fallback reviewers exist
       ---
-      duration_ms: 0.120112
+      duration_ms: 0.10489
       type: 'test'
       ...
     1..3
 ok 3 - approval routing
   ---
-  duration_ms: 1.673413
+  duration_ms: 1.370583
   type: 'suite'
   ...
 # Subtest: reviewer authorization
     # Subtest: authorizes a listed manager
     ok 1 - authorizes a listed manager
       ---
-      duration_ms: 0.953979
+      duration_ms: 0.757932
       type: 'test'
       ...
     # Subtest: denies a stranger
     ok 2 - denies a stranger
       ---
-      duration_ms: 0.129499
+      duration_ms: 0.09001
       type: 'test'
       ...
     # Subtest: denies a fallback reviewer when the project HAS managers (fallback is not an override)
     ok 3 - denies a fallback reviewer when the project HAS managers (fallback is not an override)
       ---
-      duration_ms: 0.110849
+      duration_ms: 0.05897
       type: 'test'
       ...
     # Subtest: authorizes a fallback reviewer when the project has NO managers
     ok 4 - authorizes a fallback reviewer when the project has NO managers
       ---
-      duration_ms: 0.14048
+      duration_ms: 0.08986
       type: 'test'
       ...
     # Subtest: denies everyone when neither managers nor fallback reviewers exist
     ok 5 - denies everyone when neither managers nor fallback reviewers exist
       ---
-      duration_ms: 0.160953
+      duration_ms: 0.12792
       type: 'test'
       ...
     1..5
 ok 4 - reviewer authorization
   ---
-  duration_ms: 1.80976
+  duration_ms: 1.340123
   type: 'suite'
   ...
 # Subtest: dependency graph
     # Subtest: passes an acyclic graph
     ok 1 - passes an acyclic graph
       ---
-      duration_ms: 0.822358
+      duration_ms: 0.593072
       type: 'test'
       ...
     # Subtest: detects a direct cycle with its path
     ok 2 - detects a direct cycle with its path
       ---
-      duration_ms: 0.707929
+      duration_ms: 0.624132
       type: 'test'
       ...
     # Subtest: detects a self-loop
     ok 3 - detects a self-loop
       ---
-      duration_ms: 0.101871
+      duration_ms: 0.07629
       type: 'test'
       ...
     # Subtest: downstream traversal terminates on cyclic graphs and returns the closure
     ok 4 - downstream traversal terminates on cyclic graphs and returns the closure
       ---
-      duration_ms: 0.118043
+      duration_ms: 0.10308
       type: 'test'
       ...
     # Subtest: returns an empty set for a leaf decision
     ok 5 - returns an empty set for a leaf decision
       ---
-      duration_ms: 0.077118
+      duration_ms: 0.05332
       type: 'test'
       ...
     1..5
 ok 5 - dependency graph
   ---
-  duration_ms: 2.565683
+  duration_ms: 2.036615
   type: 'suite'
   ...
 # Subtest: drift engine
     # Subtest: keeps confirmed violations and potential items in separate classes
     ok 1 - keeps confirmed violations and potential items in separate classes
       ---
-      duration_ms: 1.788766
+      duration_ms: 1.360383
       type: 'test'
       ...
     # Subtest: produces no findings for unrelated events
     ok 2 - produces no findings for unrelated events
       ---
-      duration_ms: 0.136414
+      duration_ms: 0.112211
       type: 'test'
       ...
     # Subtest: produces stable idempotency fingerprints for identical facts
     ok 3 - produces stable idempotency fingerprints for identical facts
       ---
-      duration_ms: 0.22852
+      duration_ms: 0.15566
       type: 'test'
       ...
     # Subtest: fingerprints differ when the underlying facts differ
     ok 4 - fingerprints differ when the underlying facts differ
       ---
-      duration_ms: 0.233423
+      duration_ms: 0.183561
       type: 'test'
       ...
     1..4
 ok 6 - drift engine
   ---
-  duration_ms: 3.094117
+  duration_ms: 2.374566
+  type: 'suite'
+  ...
+# Subtest: installer as default fallback reviewer
+    # Subtest: explicit config always wins over the installer default
+    ok 1 - explicit config always wins over the installer default
+      ---
+      duration_ms: 0.628151
+      type: 'test'
+      ...
+    # Subtest: falls back to the installer when no fallback reviewers are configured
+    ok 2 - falls back to the installer when no fallback reviewers are configured
+      ---
+      duration_ms: 0.08131
+      type: 'test'
+      ...
+    # Subtest: stays empty when there is no config and no captured installer
+    ok 3 - stays empty when there is no config and no captured installer
+      ---
+      duration_ms: 0.08821
+      type: 'test'
+      ...
+    # Subtest: end-to-end: a manager-less project routes to the installer and only the installer can act
+    ok 4 - end-to-end: a manager-less project routes to the installer and only the installer can act
+      ---
+      duration_ms: 0.123701
+      type: 'test'
+      ...
+    # Subtest: end-to-end: a project WITH managers never falls through to the installer
+    ok 5 - end-to-end: a project WITH managers never falls through to the installer
+      ---
+      duration_ms: 0.06673
+      type: 'test'
+      ...
+    1..5
+ok 7 - installer as default fallback reviewer
+  ---
+  duration_ms: 1.591724
   type: 'suite'
   ...
 # Subtest: review issue payload
     # Subtest: targets the project as a Task with the DecisionDNA labels
     ok 1 - targets the project as a Task with the DecisionDNA labels
       ---
-      duration_ms: 0.969657
+      duration_ms: 1.311843
       type: 'test'
       ...
     # Subtest: summary names the decision
     ok 2 - summary names the decision
       ---
-      duration_ms: 0.242781
+      duration_ms: 0.19527
       type: 'test'
       ...
     # Subtest: description is a valid ADF doc containing the key facts
     ok 3 - description is a valid ADF doc containing the key facts
       ---
-      duration_ms: 0.158219
+      duration_ms: 0.11679
       type: 'test'
       ...
     # Subtest: rejects empty-string facts instead of emitting broken content
     ok 4 - rejects empty-string facts instead of emitting broken content
       ---
-      duration_ms: 0.324714
+      duration_ms: 0.230771
       type: 'test'
       ...
     1..4
-ok 7 - review issue payload
+ok 8 - review issue payload
   ---
-  duration_ms: 3.08392
+  duration_ms: 2.457996
   type: 'suite'
   ...
 # Subtest: issue panel resolver
     # Subtest: resolves the decision and its signals from the viewed issue key
     ok 1 - resolves the decision and its signals from the viewed issue key
       ---
-      duration_ms: 1.918406
+      duration_ms: 1.659334
       type: 'test'
       ...
     # Subtest: marks a manager as able to act and a stranger as read-only
     ok 2 - marks a manager as able to act and a stranger as read-only
       ---
-      duration_ms: 0.470023
+      duration_ms: 0.369521
       type: 'test'
       ...
     # Subtest: shows the review state on each signal
     ok 3 - shows the review state on each signal
       ---
-      duration_ms: 0.600527
+      duration_ms: 0.484721
       type: 'test'
       ...
     # Subtest: returns the empty model for an unlinked issue
     ok 4 - returns the empty model for an unlinked issue
       ---
-      duration_ms: 0.340496
+      duration_ms: 0.258281
       type: 'test'
       ...
     1..4
-ok 8 - issue panel resolver
+ok 9 - issue panel resolver
   ---
-  duration_ms: 4.000542
+  duration_ms: 3.336588
   type: 'suite'
   ...
 # Subtest: panel model shaping
     # Subtest: sorts sections violated-first and rows by severity then recency
     ok 1 - sorts sections violated-first and rows by severity then recency
       ---
-      duration_ms: 0.600669
+      duration_ms: 0.506321
       type: 'test'
       ...
     1..1
-ok 9 - panel model shaping
+ok 10 - panel model shaping
   ---
-  duration_ms: 0.689848
+  duration_ms: 0.572511
   type: 'suite'
   ...
 # Subtest: registry service
     # Subtest: creates a decision and writes the first audit entry
     ok 1 - creates a decision and writes the first audit entry
       ---
-      duration_ms: 1.553431
+      duration_ms: 1.407003
       type: 'test'
       ...
     # Subtest: audits evidence links and assumption updates in a verifiable chain
     ok 2 - audits evidence links and assumption updates in a verifiable chain
       ---
-      duration_ms: 1.019142
+      duration_ms: 0.937252
       type: 'test'
       ...
     # Subtest: rejects empty-string attributes (platform storage constraint)
     ok 3 - rejects empty-string attributes (platform storage constraint)
       ---
-      duration_ms: 0.434732
+      duration_ms: 0.452581
       type: 'test'
       ...
     # Subtest: rejects invalid storage keys
     ok 4 - rejects invalid storage keys
       ---
-      duration_ms: 0.126765
+      duration_ms: 0.139601
       type: 'test'
       ...
     1..4
-ok 10 - registry service
+ok 11 - registry service
   ---
-  duration_ms: 3.900962
+  duration_ms: 3.616099
   type: 'suite'
   ...
 # Subtest: rate-limit backoff
     # Subtest: retries on 429 and then succeeds
     ok 1 - retries on 429 and then succeeds
       ---
-      duration_ms: 0.757118
+      duration_ms: 0.562822
       type: 'test'
       ...
     # Subtest: does not retry permanent client errors
     ok 2 - does not retry permanent client errors
       ---
-      duration_ms: 0.379628
+      duration_ms: 0.269501
       type: 'test'
       ...
     # Subtest: gives up after the retry budget
     ok 3 - gives up after the retry budget
       ---
-      duration_ms: 0.215425
+      duration_ms: 0.16682
       type: 'test'
       ...
     # Subtest: classifies retryable statuses
     ok 4 - classifies retryable statuses
       ---
-      duration_ms: 0.093983
+      duration_ms: 0.072381
       type: 'test'
       ...
     1..4
-ok 11 - rate-limit backoff
+ok 12 - rate-limit backoff
   ---
-  duration_ms: 2.135954
+  duration_ms: 1.631134
   type: 'suite'
   ...
 # Subtest: risk model
     # Subtest: scores 0 when nothing is wrong
     ok 1 - scores 0 when nothing is wrong
       ---
-      duration_ms: 0.643612
+      duration_ms: 0.511101
       type: 'test'
       ...
     # Subtest: matches a hand-computed full example
     ok 2 - matches a hand-computed full example
       ---
-      duration_ms: 0.133228
+      duration_ms: 0.10051
       type: 'test'
       ...
     # Subtest: caps at 100
     ok 3 - caps at 100
       ---
-      duration_ms: 0.135854
+      duration_ms: 0.10395
       type: 'test'
       ...
     # Subtest: explains every factor so the score is never a black box
     ok 4 - explains every factor so the score is never a black box
       ---
-      duration_ms: 0.127318
+      duration_ms: 0.0802
       type: 'test'
       ...
     # Subtest: treats a deadline within 3 days as 0.7
     ok 5 - treats a deadline within 3 days as 0.7
       ---
-      duration_ms: 0.119914
+      duration_ms: 0.07503
       type: 'test'
       ...
     1..5
-ok 12 - risk model
+ok 13 - risk model
   ---
-  duration_ms: 1.877976
+  duration_ms: 1.390713
   type: 'suite'
   ...
 # Subtest: R-REOPEN
     # Subtest: fires confirmed when a linked issue reopens after approval
     ok 1 - fires confirmed when a linked issue reopens after approval
       ---
-      duration_ms: 0.965138
+      duration_ms: 0.819142
       type: 'test'
       ...
     # Subtest: stays silent when the issue was not done before
     ok 2 - stays silent when the issue was not done before
       ---
-      duration_ms: 0.119767
+      duration_ms: 0.09262
       type: 'test'
       ...
     # Subtest: stays silent when the decision is not approved yet
     ok 3 - stays silent when the decision is not approved yet
       ---
-      duration_ms: 0.100835
+      duration_ms: 0.07481
       type: 'test'
       ...
     # Subtest: stays silent for an unlinked issue
     ok 4 - stays silent for an unlinked issue
       ---
-      duration_ms: 0.088547
+      duration_ms: 0.06466
       type: 'test'
       ...
     1..4
-ok 13 - R-REOPEN
+ok 14 - R-REOPEN
   ---
-  duration_ms: 1.931607
+  duration_ms: 1.573234
   type: 'suite'
   ...
 # Subtest: R-BLOCKED-DEP
     # Subtest: fires when a blocker dependency is flagged as impediment
     ok 1 - fires when a blocker dependency is flagged as impediment
       ---
-      duration_ms: 0.321079
+      duration_ms: 0.251921
       type: 'test'
       ...
     # Subtest: fires when a critical dependency gains a blocking link
     ok 2 - fires when a critical dependency gains a blocking link
       ---
-      duration_ms: 0.182178
+      duration_ms: 0.12338
       type: 'test'
       ...
     # Subtest: ignores normal-importance dependencies
     ok 3 - ignores normal-importance dependencies
       ---
-      duration_ms: 0.155242
+      duration_ms: 0.11885
       type: 'test'
       ...
     1..3
-ok 14 - R-BLOCKED-DEP
+ok 15 - R-BLOCKED-DEP
   ---
-  duration_ms: 0.911784
+  duration_ms: 0.688322
   type: 'suite'
   ...
 # Subtest: R-REMOVED-REQ
     # Subtest: fires when a linked supporting issue is deleted
     ok 1 - fires when a linked supporting issue is deleted
       ---
-      duration_ms: 1.255811
+      duration_ms: 0.907982
       type: 'test'
       ...
     # Subtest: fires when the issue loses the decision release version
     ok 2 - fires when the issue loses the decision release version
       ---
-      duration_ms: 0.362886
+      duration_ms: 0.24509
       type: 'test'
       ...
     # Subtest: stays silent when the version is kept alongside others
     ok 3 - stays silent when the version is kept alongside others
       ---
-      duration_ms: 0.252632
+      duration_ms: 0.170681
       type: 'test'
       ...
     1..3
-ok 15 - R-REMOVED-REQ
+ok 16 - R-REMOVED-REQ
   ---
-  duration_ms: 2.051039
+  duration_ms: 1.493653
   type: 'suite'
   ...
 # Subtest: R-DEADLINE-CHANGE
     # Subtest: fires on a version event with a changed releaseDate
     ok 1 - fires on a version event with a changed releaseDate
       ---
-      duration_ms: 0.403101
+      duration_ms: 0.307011
       type: 'test'
       ...
     # Subtest: fires from the sweep using re-read snapshots
     ok 2 - fires from the sweep using re-read snapshots
       ---
-      duration_ms: 0.129729
+      duration_ms: 0.0776
       type: 'test'
       ...
     # Subtest: stays silent when the date is unchanged
     ok 3 - stays silent when the date is unchanged
       ---
-      duration_ms: 0.066136
+      duration_ms: 0.0415
       type: 'test'
       ...
     1..3
-ok 16 - R-DEADLINE-CHANGE
+ok 17 - R-DEADLINE-CHANGE
   ---
-  duration_ms: 0.681
+  duration_ms: 0.490101
   type: 'suite'
   ...
 # Subtest: R-INVALID-ASSUMPTION
     # Subtest: fires confirmed when the expected structured fact changes
     ok 1 - fires confirmed when the expected structured fact changes
       ---
-      duration_ms: 0.198192
+      duration_ms: 0.168061
       type: 'test'
       ...
     # Subtest: stays silent when the value still matches the expectation
     ok 2 - stays silent when the value still matches the expectation
       ---
-      duration_ms: 0.061189
+      duration_ms: 0.04537
       type: 'test'
       ...
     # Subtest: raises only a potential item when the assumption source page is edited
     ok 3 - raises only a potential item when the assumption source page is edited
       ---
-      duration_ms: 0.131009
+      duration_ms: 0.10162
       type: 'test'
       ...
     1..3
-ok 17 - R-INVALID-ASSUMPTION
+ok 18 - R-INVALID-ASSUMPTION
   ---
-  duration_ms: 0.509436
+  duration_ms: 0.408241
   type: 'suite'
   ...
 # Subtest: R-OVERDUE-REVIEW
     # Subtest: fires when the review deadline has passed
     ok 1 - fires when the review deadline has passed
       ---
-      duration_ms: 0.145433
+      duration_ms: 0.111941
       type: 'test'
       ...
     # Subtest: stays silent before the deadline
     ok 2 - stays silent before the deadline
       ---
-      duration_ms: 0.058142
+      duration_ms: 0.03712
       type: 'test'
       ...
     # Subtest: stays silent when no deadline is set
     ok 3 - stays silent when no deadline is set
       ---
-      duration_ms: 0.044408
+      duration_ms: 0.02611
       type: 'test'
       ...
     1..3
-ok 18 - R-OVERDUE-REVIEW
+ok 19 - R-OVERDUE-REVIEW
   ---
-  duration_ms: 0.327529
+  duration_ms: 0.219361
   type: 'suite'
   ...
 # Subtest: R-PAGE-EDIT
     # Subtest: fires potential when the source page is edited after the decision
     ok 1 - fires potential when the source page is edited after the decision
       ---
-      duration_ms: 0.119722
+      duration_ms: 0.08281
       type: 'test'
       ...
     # Subtest: stays silent for edits at or before the decision time
     ok 2 - stays silent for edits at or before the decision time
       ---
-      duration_ms: 0.05643
+      duration_ms: 0.03763
       type: 'test'
       ...
     1..2
-ok 19 - R-PAGE-EDIT
+ok 20 - R-PAGE-EDIT
   ---
-  duration_ms: 0.225745
+  duration_ms: 0.15193
   type: 'suite'
   ...
 # Subtest: R-CONTRADICT-COMMENT (extra, potential)
     # Subtest: fires on contradicting language in a linked issue comment
     ok 1 - fires on contradicting language in a linked issue comment
       ---
-      duration_ms: 0.174101
+      duration_ms: 0.10523
       type: 'test'
       ...
     # Subtest: ignores neutral comments
     ok 2 - ignores neutral comments
       ---
-      duration_ms: 0.06121
+      duration_ms: 0.037761
       type: 'test'
       ...
     # Subtest: never treats free text as confirmed, even hostile text
     ok 3 - never treats free text as confirmed, even hostile text
       ---
-      duration_ms: 0.086778
+      duration_ms: 0.05921
       type: 'test'
       ...
     1..3
-ok 20 - R-CONTRADICT-COMMENT (extra, potential)
+ok 21 - R-CONTRADICT-COMMENT (extra, potential)
   ---
-  duration_ms: 0.394716
+  duration_ms: 0.247991
   type: 'suite'
   ...
 # Subtest: R-STALE (extra, potential)
     # Subtest: fires when evidence is older than the threshold
     ok 1 - fires when evidence is older than the threshold
       ---
-      duration_ms: 0.149264
+      duration_ms: 0.1104
       type: 'test'
       ...
     # Subtest: stays silent with fresh evidence
     ok 2 - stays silent with fresh evidence
       ---
-      duration_ms: 0.065931
+      duration_ms: 0.03643
       type: 'test'
       ...
     1..2
-ok 21 - R-STALE (extra, potential)
+ok 22 - R-STALE (extra, potential)
   ---
-  duration_ms: 0.28069
+  duration_ms: 0.18043
   type: 'suite'
   ...
 # Subtest: signal writer
     # Subtest: persists confirmed findings and moves the decision to violated
     ok 1 - persists confirmed findings and moves the decision to violated
       ---
-      duration_ms: 2.449123
+      duration_ms: 1.972544
       type: 'test'
       ...
     # Subtest: is idempotent: replaying the same event writes nothing new
     ok 2 - is idempotent: replaying the same event writes nothing new
       ---
-      duration_ms: 0.46874
+      duration_ms: 0.368411
       type: 'test'
       ...
     # Subtest: flags (never violates) on potential findings only
     ok 3 - flags (never violates) on potential findings only
       ---
-      duration_ms: 0.416871
+      duration_ms: 0.311151
       type: 'test'
       ...
     # Subtest: appends signal-raised entries to the audit chain
     ok 4 - appends signal-raised entries to the audit chain
       ---
-      duration_ms: 1.511141
+      duration_ms: 1.095572
       type: 'test'
       ...
     1..4
-ok 22 - signal writer
+ok 23 - signal writer
   ---
-  duration_ms: 5.613479
+  duration_ms: 4.35621
   type: 'suite'
   ...
-1..22
-# tests 85
-# suites 22
-# pass 85
+1..23
+# tests 90
+# suites 23
+# pass 90
 # fail 0
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 650.531422
+# duration_ms 541.392229
