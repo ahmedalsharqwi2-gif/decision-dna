@@ -15,7 +15,7 @@ import ForgeReconciler, {
   Textfield,
   useProductContext,
 } from '@forge/react';
-import { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 
 /**
  * DecisionDNA Jira issue panel (UI Kit, plain JSX).
@@ -25,6 +25,12 @@ import { useCallback, useEffect, useState } from 'react';
  * shaping and every approval rule live in unit-tested backend modules; this
  * file is rendering plus invoke() calls only. Component names are the ones
  * exported by the installed @forge/react (v12): ButtonGroup, Lozenge, etc.
+ *
+ * The default `React` import MUST stay: the bundler's classic JSX transform
+ * emits React.createElement calls, and ForgeReconciler.render(<App />) is
+ * evaluated at module load. Without React in scope the bundle throws a
+ * ReferenceError before the first render - the symptom is a permanent grey
+ * loading skeleton with zero resolver invocations in the logs.
  */
 
 const severityAppearance = (s) =>
