@@ -6,10 +6,13 @@ import ForgeReconciler, {
   ButtonGroup,
   Heading,
   Inline,
+  Label,
   Lozenge,
   SectionMessage,
   Stack,
   Text,
+  TextArea,
+  Textfield,
   useProductContext,
 } from '@forge/react';
 import { useCallback, useEffect, useState } from 'react';
@@ -117,16 +120,106 @@ const App = () => {
     );
   }
   if (!model) return <Text>Loading DecisionDNA...</Text>;
-  if (model.empty) {
-    return <Text>This issue is not linked to any recorded decision.</Text>;
-  }
   return (
     <Stack space="space.200">
-      <Text>{`${model.sections.length} decision(s) · approvals routed to ${model.routedTo ?? 'n/a'} · viewer ${model.actorCanAct ? 'can act' : 'read-only'}`}</Text>
-      {model.sections.map((s) => (
-        <SectionView key={s.decisionId} section={s} canAct={model.actorCanAct && !busy} onAction={onAction} />
-      ))}
+      {model.empty && <Text>This issue is not linked to any recorded decision.</Text>}
+      {!model.empty && (
+        <>
+          <Text>{`${model.sections.length} decision(s) · approvals routed to ${model.routedTo ?? 'n/a'} · viewer ${model.actorCanAct ? 'can act' : 'read-only'}`}</Text>
+          {model.sections.map((s) => (
+            <SectionView key={s.decisionId} section={s} canAct={model.actorCanAct && !busy} onAction={onAction} />
+          ))}
+        </>
+      )}
+      <RegisterForm busy={busy} onDone={refresh} onError={setError} />
+      <ProjectDecisions rows={model.projectDecisions ?? []} />
+      <SeedButton busy={busy} onDone={refresh} onError={setError} />
     </Stack>
+  );
+};
+
+const RegisterForm = ({ busy, onDone, onError }) => {
+  const [open, setOpen] = useState(false);
+  const [title, setTitle] = useState('');
+  const [assumptions, setAssumptions] = useState('');
+  const [deadline, setDeadline] = useState('');
+  if (!open) {
+    return <Button onClick={() => setOpen(true)}>Register this issue as a decision</Button>;
+  }
+  const submit = async () => {
+    try {
+      await invoke('registerDecision', {
+        title,
+        assumptions,
+        reviewDeadline: deadline,
+      });
+      setOpen(false);
+      setTitle('');
+      setAssumptions('');
+      setDeadline('');
+      await onDone();
+    } catch (e) {
+      onError(e instanceof Error ? e.message : 'Registration failed');
+    }
+  };
+  return (
+    <Box>
+      <Heading size="small">Register as decision</Heading>
+      <Stack space="space.100">
+        <Box>
+          <Label labelFor="dd-title">Title</Label>
+          <Textfield name="dd-title" value={title} onChange={(e) => setTitle(e.target.value)} />
+        </Box>
+        <Box>
+          <Label labelFor="dd-assumptions">Assumptions (one per line)</Label>
+          <TextArea name="dd-assumptions" value={assumptions} onChange={(e) => setAssumptions(e.target.value)} />
+        </Box>
+        <Box>
+          <Label labelFor="dd-deadline">Review deadline (optional, ISO date)</Label>
+          <Textfield name="dd-deadline" value={deadline} onChange={(e) => setDeadline(e.target.value)} />
+        </Box>
+        <ButtonGroup>
+          <Button appearance="primary" isDisabled={busy || title.trim().length === 0} onClick={submit}>Register</Button>
+          <Button onClick={() => setOpen(false)}>Cancel</Button>
+        </ButtonGroup>
+      </Stack>
+    </Box>
+  );
+};
+
+const ProjectDecisions = ({ rows }) => {
+  if (!rows || rows.length === 0) return null;
+  return (
+    <Box>
+      <Heading size="small">All decisions in this project</Heading>
+      <Stack space="space.100">
+        {rows.map((r) => (
+          <Inline key={r.decisionId} space="space.100" alignBlock="center">
+            <Lozenge appearance={driftAppearance(r.driftState)}>{r.driftState}</Lozenge>
+            <Text>{`${r.title} · risk ${r.riskScore} · ${r.openSignals} open / ${r.totalSignals} signal(s)`}</Text>
+          </Inline>
+        ))}
+      </Stack>
+    </Box>
+  );
+};
+
+const SeedButton = ({ busy, onDone, onError }) => {
+  const [result, setResult] = useState(null);
+  const run = async () => {
+    try {
+      const r = await invoke('seedDemo');
+      setResult(r.created ? `Demo decision seeded (${r.decisionId})` : 'Demo decision already seeded');
+      await onDone();
+    } catch (e) {
+      onError(e instanceof Error ? e.message : 'Seed failed');
+    }
+  };
+  return (
+    <Box>
+      <Button isDisabled={busy} onClick={run}>Load demo data (PAY, synthetic)</Button>
+      {result && <Text>{result}</Text>}
+    </Box>
   );
 };
 

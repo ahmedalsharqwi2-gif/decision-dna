@@ -2,7 +2,11 @@ import Resolver from '@forge/resolver';
 import { ApprovalService, type ActorContext } from '../approval/service';
 import { createReviewIssueAsApp } from '../approval/issue-creator';
 import type { Assumption } from '../domain/types';
+import { parseRegisterInput } from '../capture/register-input';
+import { seedDemo } from '../demo/seed';
+import { listProjectDecisions } from '../panels/project-view';
 import { resolveIssuePanel } from '../panels/resolver';
+import { RegistryService } from '../registry/service';
 import { loadDriftConfig } from './config-loader';
 import { recordInstallerIfMissing } from './installer';
 import { KvsEntityStore } from './storage-adapter';
@@ -47,7 +51,46 @@ const resolver = new Resolver();
 resolver.define('getPanelData', async ({ context }: { context: ResolverContext }) => {
   const { actorId, issueKey, projectKey } = requireContext(context);
   await recordInstallerIfMissing(actorId);
-  return resolveIssuePanel(store, loadDriftConfig, { issueKey, projectKey, actorId });
+  const model = await resolveIssuePanel(store, loadDriftConfig, { issueKey, projectKey, actorId });
+  const projectDecisions = await listProjectDecisions(store, projectKey);
+  return { ...model, projectDecisions };
+});
+
+// Capture path: register the viewed issue as a decision (audited via RegistryService).
+resolver.define('registerDecision', async ({ payload, context }: { payload: { title?: unknown; assumptions?: unknown; reviewDeadline?: unknown }; context: ResolverContext }) => {
+  const { actorId, issueKey, projectKey } = requireContext(context);
+  await recordInstallerIfMissing(actorId);
+  const input = parseRegisterInput(payload);
+  const registry = new RegistryService(store);
+  const now = new Date().toISOString();
+  const { decisionId } = await registry.createDecision(projectKey, {
+    title: input.title,
+    description: `Registered from the issue panel on ${issueKey}.`,
+    status: 'approved',
+    ownerId: actorId,
+    projectKey,
+    conditions: [],
+    assumptions: input.assumptions,
+    dependencies: [],
+    expectedOutcomes: [],
+    ...(input.reviewDeadline ? { reviewDeadline: input.reviewDeadline } : {}),
+  }, actorId, now);
+  await registry.linkEvidence(projectKey, decisionId, {
+    type: 'jira-issue',
+    refId: issueKey,
+    relation: 'supports',
+    criticality: 'high',
+    capturedAt: now,
+    projectKey,
+  }, actorId, now);
+  return { decisionId };
+});
+
+// Demo seed: loads the labelled synthetic demo decision for PAY / DEC page 65686.
+resolver.define('seedDemo', async ({ context }: { context: ResolverContext }) => {
+  const { actorId } = requireContext(context);
+  await recordInstallerIfMissing(actorId);
+  return seedDemo(store, actorId, new Date().toISOString());
 });
 
 resolver.define('requestApproval', async ({ payload, context }: { payload: { decisionId: string; signalId: string }; context: ResolverContext }) => {

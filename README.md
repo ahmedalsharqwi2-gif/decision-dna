@@ -1,4 +1,4 @@
-# DecisionDNA — Tier 1 + Tier 2 (approval workflow + issue panel)
+# DecisionDNA — Tier 1 + Tier 2 (approval workflow + issue panel) + Tier 3 (capture, project read view, demo seed)
 
 Decision-drift detection for Jira and Confluence, built on Atlassian Forge for
 Codegeist 2026. Tier 1 delivers the deterministic core: the storage schema, the
@@ -17,6 +17,9 @@ manager-approval workflow and the Jira issue panel.
 | Issue-panel view-model (pure) | `src/panels/model.ts` | unit-tested |
 | Issue-panel data resolver over EntityStore | `src/panels/resolver.ts` | unit-tested |
 | Forge resolver glue (@forge/resolver) | `src/forge/panel-resolver.ts` | integration-pending |
+| Register-decision input parsing (pure) | `src/capture/register-input.ts` | unit-tested |
+| Project decisions read view (pure) | `src/panels/project-view.ts` | unit-tested |
+| Demo seed (SYNTHETIC-labelled, idempotent) | `src/demo/seed.ts` | unit-tested |
 | Drift config loader (KVS, installer default merged) | `src/forge/config-loader.ts` | integration-pending |
 | Installer-capture precedence (pure) | `src/install/fallback.ts` | unit-tested |
 | Installer capture at first run (KVS) | `src/forge/installer.ts` | integration-pending |
