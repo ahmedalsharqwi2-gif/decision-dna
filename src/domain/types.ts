@@ -117,11 +117,18 @@ export interface DriftSignalRecord {
 
 export type ReviewState = 'awaiting-manager' | 'open' | 'dismissed' | 'closed';
 
+/** Who a review is routed to: the project's managers, or site admins as fallback. */
+export type ApprovalRoute = 'manager' | 'site-admin';
+
 export interface ReviewRecord {
   signalId: string;
   jiraIssueKey?: string;
   state: ReviewState;
   createdAt: string;
+  /** accountId that requested approval. */
+  requestedBy?: string;
+  /** Routing chosen at request time from the per-project manager list. */
+  routedTo?: ApprovalRoute;
   approvedBy?: string;
   approvedAt?: string;
   closedAt?: string;

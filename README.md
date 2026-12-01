@@ -1,9 +1,51 @@
-# DecisionDNA — Tier 1 (data model + drift engine)
+# DecisionDNA — Tier 1 + Tier 2 (approval workflow + issue panel)
 
 Decision-drift detection for Jira and Confluence, built on Atlassian Forge for
 Codegeist 2026. Tier 1 delivers the deterministic core: the storage schema, the
 drift rule engine, the audit hash chain, the risk model, and the dependency
-graph, all unit-tested locally with no Forge dev site required.
+graph, all unit-tested locally with no Forge dev site required. Tier 2 adds the
+manager-approval workflow and the Jira issue panel.
+
+## Tier 2 additions
+
+| Area | Path | Status |
+| --- | --- | --- |
+| Reviewer authorization (per-project managers; site-admin FALLBACK only) | `src/approval/authz.ts` | unit-tested |
+| Approval workflow (request / confirm / dismiss / update-assumptions / close) | `src/approval/service.ts` | unit-tested |
+| Jira review-issue payload builder (pure) | `src/approval/issue-creator.ts` | unit-tested |
+| Jira review-issue creation asApp | `src/approval/issue-creator.ts` | integration-pending |
+| Issue-panel view-model (pure) | `src/panels/model.ts` | unit-tested |
+| Issue-panel data resolver over EntityStore | `src/panels/resolver.ts` | unit-tested |
+| Forge resolver glue (@forge/resolver) | `src/forge/panel-resolver.ts` | integration-pending |
+| Site-admin group lookup | `src/forge/site-admins.ts` | integration-pending |
+| Drift config loader (KVS) | `src/forge/config-loader.ts` | integration-pending |
+| Issue panel UI (UI Kit, plain JSX) | `src/frontend/panel.jsx` | integration-pending |
+
+Hard rules enforced by the Tier 2 tests: only a listed per-project manager can
+confirm, dismiss, or update assumptions (site admins only when the project has
+NO managers); a Jira review issue is created ONLY after manager confirm, always
+asApp; dismissal requires a recorded reason; confirm on a non-awaiting review
+cannot create a second issue; every workflow step lands in the hash-chained
+audit log, which still verifies.
+
+## Lint-fix notes (post-register)
+
+- Manifest is based on the integrator's registered copy (app id kept).
+- Every named storage index now declares the required `range` attribute
+  (Forge requires `name` + `range`; `partition` is optional).
+- `ignoreSelf` removed from the Confluence trigger (Jira-only filter); the
+  page handler already skips `selfGenerated` events, verified against the
+  current Confluence event payload reference.
+- Function `handler` values are relative to `src/` (e.g.
+  `forge/handlers.issueEvents` resolves `src/forge/handlers.ts`). The linter
+  always prepends `src/` to the file part.
+- The panel UI is plain JSX because the installed @forge/react v12 types do
+  not typecheck standalone (its codegen references internal Atlaskit builds);
+  the UI is integration-pending anyway and carries no business logic.
+
+Verified locally with the CLI's own validator package
+(`@forge/manifest.validate(false, 'manifest.yml')`, 0 errors); `forge lint`
+itself requires the integrator's login, so rerun it after pulling this bundle.
 
 ## What is in this chunk
 

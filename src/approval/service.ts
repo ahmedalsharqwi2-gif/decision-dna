@@ -1,0 +1,283 @@
+import { appendAudit } from '../audit/chain';
+import { assertNoEmptyStrings, decisionEventKey, decisionKey, reviewKey, signalKey } from '../domain/keys';
+import {
+  ENTITY,
+  type ApprovalRoute,
+  type Assumption,
+  type AuditAction,
+  type DecisionEventRecord,
+  type DecisionRecord,
+  type DriftConfig,
+  type DriftSignalRecord,
+  type ReviewRecord,
+} from '../domain/types';
+import type { EntityStore } from '../storage/entity-store';
+import { isAuthorizedReviewer, routeForProject, type Routing } from './authz';
+import { buildReviewIssuePayload, type ReviewIssueCreator } from './issue-creator';
+
+/**
+ * Manager-approval workflow (Tier 2).
+ *
+ * The brief's hard rules, enforced here:
+ * - Only an authorized reviewer (per-project manager; site admin ONLY as
+ *   fallback when the project has no managers) can confirm, dismiss, or
+ *   update assumptions.
+ * - A Jira review issue is created ONLY after manager confirm, and it is
+ *   created asApp (the injected creator; production uses
+ *   createReviewIssueAsApp). Nothing else in the codebase creates issues.
+ * - The app never silently approves or resolves anything; every transition
+ *   is actor-initiated and written to the audit chain BEFORE the mutation.
+ *
+ * Signal states: open -> under-review -> (resolved | dismissed).
+ * Review states: awaiting-manager -> open -> closed, or -> dismissed.
+ */
+
+export class AuthorizationError extends Error {}
+export class StateTransitionError extends Error {}
+
+export type ConfigProvider = () => Promise<DriftConfig> | DriftConfig;
+
+export interface ActorContext {
+  /** accountId of the person performing the action. */
+  actorId: string;
+  /** Site-admin accountIds resolved from Jira by the caller. */
+  siteAdminIds: string[];
+  now: string;
+}
+
+export class ApprovalService {
+  constructor(
+    private readonly store: EntityStore,
+    private readonly getConfig: ConfigProvider,
+  ) {}
+
+  /** Ask for approval of a drift signal. Idempotent per signal. */
+  async requestApproval(
+    projectKey: string,
+    decisionId: string,
+    signalId: string,
+    ctx: ActorContext,
+  ): Promise<{ review: ReviewRecord; routing: Routing; created: boolean }> {
+    const config = await this.getConfig();
+    const signal = await this.loadSignal(decisionId, signalId);
+    if (signal.state !== 'open' && signal.state !== 'under-review') {
+      throw new StateTransitionError(`Signal ${signalId} is ${signal.state}; approval can only be requested for an open signal`);
+    }
+    const existing = await this.store.get<ReviewRecord>(ENTITY.review, reviewKey(signalId));
+    if (existing) {
+      if (existing.state === 'awaiting-manager') {
+        const routing = routeForProject(config, projectKey, ctx.siteAdminIds);
+        return { review: existing, routing, created: false };
+      }
+      throw new StateTransitionError(`Signal ${signalId} already has a ${existing.state} review`);
+    }
+    const routing = routeForProject(config, projectKey, ctx.siteAdminIds);
+    if (routing.recipientIds.length === 0) {
+      throw new StateTransitionError(
+        `No managers configured for project ${projectKey} and no site admins available; cannot route approval`,
+      );
+    }
+    const review: ReviewRecord = {
+      signalId,
+      state: 'awaiting-manager',
+      createdAt: ctx.now,
+      requestedBy: ctx.actorId,
+      routedTo: routing.route,
+    };
+    assertNoEmptyStrings(review, 'review');
+    await this.appendAudit(decisionId, ctx, 'review-requested', 'driftState',
+      `Approval requested for signal ${signalId}, routed to ${routing.route} (${routing.recipientIds.length} recipient(s))`);
+    await this.store.set(ENTITY.review, reviewKey(signalId), review, { failIfExists: true });
+    await this.saveSignal(decisionId, signalId, { ...signal, state: 'under-review' });
+    return { review, routing, created: true };
+  }
+
+  /**
+   * Manager confirm. This is the ONLY path that creates a Jira review issue,
+   * and it does so asApp through the injected creator.
+   */
+  async confirm(
+    projectKey: string,
+    decisionId: string,
+    signalId: string,
+    ctx: ActorContext,
+    createIssue: ReviewIssueCreator,
+  ): Promise<{ review: ReviewRecord; issueKey: string }> {
+    await this.assertAuthorized(projectKey, ctx);
+    const review = await this.loadReview(signalId);
+    if (review.state !== 'awaiting-manager') {
+      throw new StateTransitionError(`Review for signal ${signalId} is ${review.state}; only an awaiting-manager review can be confirmed`);
+    }
+    const decision = await this.loadDecision(projectKey, decisionId);
+    const signal = await this.loadSignal(decisionId, signalId);
+
+    // Create the issue BEFORE persisting state, so a Jira failure leaves the
+    // review awaiting-manager and confirm can simply be retried.
+    const { issueKey } = await createIssue(buildReviewIssuePayload({
+      projectKey,
+      decisionId,
+      decisionTitle: decision.title,
+      ruleId: signal.ruleId,
+      severity: signal.severity,
+      signalSummary: signal.summary,
+      riskScore: decision.riskScore,
+      confirmedBy: ctx.actorId,
+    }));
+
+    const updated: ReviewRecord = {
+      ...review,
+      state: 'open',
+      approvedBy: ctx.actorId,
+      approvedAt: ctx.now,
+      jiraIssueKey: issueKey,
+    };
+    await this.appendAudit(decisionId, ctx, 'review-approved', 'driftState',
+      `Signal ${signalId} confirmed by manager; Jira review issue ${issueKey} created by the app`);
+    await this.store.set(ENTITY.review, reviewKey(signalId), updated);
+    return { review: updated, issueKey };
+  }
+
+  /** Manager dismiss with a mandatory recorded reason. */
+  async dismiss(
+    projectKey: string,
+    decisionId: string,
+    signalId: string,
+    reason: string,
+    ctx: ActorContext,
+  ): Promise<ReviewRecord> {
+    await this.assertAuthorized(projectKey, ctx);
+    if (!reason || reason.trim().length === 0) {
+      throw new StateTransitionError('A dismissal reason is required');
+    }
+    const review = await this.loadReview(signalId);
+    if (review.state !== 'awaiting-manager' && review.state !== 'open') {
+      throw new StateTransitionError(`Review for signal ${signalId} is ${review.state}; nothing to dismiss`);
+    }
+    const signal = await this.loadSignal(decisionId, signalId);
+    const updated: ReviewRecord = { ...review, state: 'dismissed', dismissReason: reason, closedAt: ctx.now };
+    assertNoEmptyStrings(updated, 'review');
+    await this.appendAudit(decisionId, ctx, 'alert-dismissed', 'driftState',
+      `Signal ${signalId} dismissed by ${review.routedTo ?? 'reviewer'}: ${reason}`);
+    await this.store.set(ENTITY.review, reviewKey(signalId), updated);
+    await this.saveSignal(decisionId, signalId, { ...signal, state: 'dismissed' });
+    return updated;
+  }
+
+  /**
+   * Resolve a signal by updating the decision's assumptions. The assumption
+   * update itself is audited by the same chain (action assumption-updated),
+   * then the verdict is recorded and the signal resolved.
+   */
+  async resolveByAssumptionUpdate(
+    projectKey: string,
+    decisionId: string,
+    signalId: string,
+    assumptions: Assumption[],
+    ctx: ActorContext,
+  ): Promise<ReviewRecord> {
+    await this.assertAuthorized(projectKey, ctx);
+    if (assumptions.length === 0) {
+      throw new StateTransitionError('Updated assumptions must not be empty');
+    }
+    const review = await this.loadReview(signalId);
+    if (review.state !== 'awaiting-manager' && review.state !== 'open') {
+      throw new StateTransitionError(`Review for signal ${signalId} is ${review.state}; cannot resolve by assumption update`);
+    }
+    const signal = await this.loadSignal(decisionId, signalId);
+    const decision = await this.loadDecision(projectKey, decisionId);
+
+    await this.appendAudit(decisionId, ctx, 'assumption-updated', 'assumptions',
+      `Assumptions updated to resolve signal ${signalId} (${decision.assumptions.length} -> ${assumptions.length})`);
+    const updatedDecision: DecisionRecord = { ...decision, assumptions };
+    assertNoEmptyStrings(updatedDecision, 'decision');
+    await this.store.set(ENTITY.decision, decisionKey(projectKey, decisionId), updatedDecision);
+
+    const updated: ReviewRecord = {
+      ...review,
+      state: 'closed',
+      closedAt: ctx.now,
+      verdict: { action: 'assumptions-updated', assumptionCount: assumptions.length },
+    };
+    await this.appendAudit(decisionId, ctx, 'verdict-recorded', 'driftState',
+      `Signal ${signalId} resolved by assumption update`);
+    await this.store.set(ENTITY.review, reviewKey(signalId), updated);
+    await this.saveSignal(decisionId, signalId, { ...signal, state: 'resolved' });
+    return updated;
+  }
+
+  /** Close a confirmed review once remediation is done. */
+  async close(
+    projectKey: string,
+    decisionId: string,
+    signalId: string,
+    ctx: ActorContext,
+  ): Promise<ReviewRecord> {
+    await this.assertAuthorized(projectKey, ctx);
+    const review = await this.loadReview(signalId);
+    if (review.state !== 'open') {
+      throw new StateTransitionError(`Review for signal ${signalId} is ${review.state}; only an open review can be closed`);
+    }
+    const signal = await this.loadSignal(decisionId, signalId);
+    const updated: ReviewRecord = { ...review, state: 'closed', closedAt: ctx.now, verdict: { action: 'closed' } };
+    await this.appendAudit(decisionId, ctx, 'verdict-recorded', 'driftState',
+      `Review for signal ${signalId} closed${review.jiraIssueKey ? ` (Jira issue ${review.jiraIssueKey})` : ''}`);
+    await this.store.set(ENTITY.review, reviewKey(signalId), updated);
+    await this.saveSignal(decisionId, signalId, { ...signal, state: 'resolved' });
+    return updated;
+  }
+
+  async getReview(signalId: string): Promise<ReviewRecord | null> {
+    return this.store.get<ReviewRecord>(ENTITY.review, reviewKey(signalId));
+  }
+
+  private async assertAuthorized(projectKey: string, ctx: ActorContext): Promise<void> {
+    const config = await this.getConfig();
+    if (!isAuthorizedReviewer(config, projectKey, ctx.actorId, ctx.siteAdminIds)) {
+      throw new AuthorizationError(
+        `Account ${ctx.actorId} is not an authorized reviewer for project ${projectKey}`,
+      );
+    }
+  }
+
+  private async loadDecision(projectKey: string, decisionId: string): Promise<DecisionRecord> {
+    const d = await this.store.get<DecisionRecord>(ENTITY.decision, decisionKey(projectKey, decisionId));
+    if (!d) throw new StateTransitionError(`Decision ${decisionId} not found in ${projectKey}`);
+    return d;
+  }
+
+  private async loadSignal(decisionId: string, signalId: string): Promise<DriftSignalRecord> {
+    const s = await this.store.get<DriftSignalRecord>(ENTITY.driftSignal, signalKey(decisionId, signalId));
+    if (!s) throw new StateTransitionError(`Signal ${signalId} not found for decision ${decisionId}`);
+    return s;
+  }
+
+  private async loadReview(signalId: string): Promise<ReviewRecord> {
+    const r = await this.store.get<ReviewRecord>(ENTITY.review, reviewKey(signalId));
+    if (!r) throw new StateTransitionError(`No review exists for signal ${signalId}; request approval first`);
+    return r;
+  }
+
+  private async saveSignal(decisionId: string, signalId: string, signal: DriftSignalRecord): Promise<void> {
+    await this.store.set(ENTITY.driftSignal, signalKey(decisionId, signalId), signal);
+  }
+
+  private async appendAudit(
+    decisionId: string,
+    ctx: ActorContext,
+    action: AuditAction,
+    field: string,
+    summary: string,
+  ): Promise<void> {
+    const rows = await this.store.queryByPartition<DecisionEventRecord>(ENTITY.decisionEvent, 'by-decision', decisionId);
+    const prev = rows.length > 0 ? rows[rows.length - 1]!.value : null;
+    const entry = appendAudit(prev, {
+      decisionId,
+      at: ctx.now,
+      actorId: ctx.actorId,
+      action,
+      field,
+      summary,
+    });
+    await this.store.set(ENTITY.decisionEvent, decisionEventKey(decisionId, ctx.now, rows.length), entry, { failIfExists: true });
+  }
+}

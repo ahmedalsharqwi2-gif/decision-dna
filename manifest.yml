@@ -1,8 +1,9 @@
-# DecisionDNA Forge manifest — Tier 1 chunk (schema + drift engine handlers).
-# app.id is added by `forge register` (see INTEGRATOR_COMMANDS.md).
+# DecisionDNA Forge manifest.
+# Based on the integrator's registered manifest (commit 980bc69): app id kept.
 # Deliberately NO app.licensing block: the judged competition copy must stay
 # installable via the developer-console sharing link.
 app:
+  id: ari:cloud:ecosystem::app/571dcd5e-3f9d-4408-8ddf-4ddaf2331fca
   runtime:
     name: nodejs24.x
   storage:
@@ -51,6 +52,7 @@ app:
           - refId
           - name: by-decision
             partition: [decisionId]
+            range: [capturedAt]
       - name: drift-signal
         attributes:
           decisionId: { type: string }
@@ -65,12 +67,15 @@ app:
           - state
           - name: by-decision
             partition: [decisionId]
+            range: [detectedAt]
       - name: review
         attributes:
           signalId: { type: string }
           jiraIssueKey: { type: string }
           state: { type: string }
           createdAt: { type: string }
+          requestedBy: { type: string }
+          routedTo: { type: string }
           approvedBy: { type: string }
           approvedAt: { type: string }
           closedAt: { type: string }
@@ -79,6 +84,7 @@ app:
         indexes:
           - name: by-signal
             partition: [signalId]
+            range: [createdAt]
       - name: decision-event
         attributes:
           decisionId: { type: string }
@@ -92,6 +98,7 @@ app:
         indexes:
           - name: by-decision
             partition: [decisionId]
+            range: [at]
 modules:
   trigger:
     - key: jira-issue-events
@@ -116,22 +123,35 @@ modules:
       events:
         - avi:confluence:created:page
         - avi:confluence:updated:page
-      filter:
-        ignoreSelf: true
+      # No ignoreSelf here: it is Jira-only. Self-generated Confluence events
+      # are filtered handler-side via the payload's selfGenerated field.
   scheduledTrigger:
     - key: hourly-sweep
       function: sweep
       interval: hour
+  jira:issuePanel:
+    - key: decision-dna-issue-panel
+      resource: panel-ui
+      resolver:
+        function: panel-resolver
+      render: native
+      title: DecisionDNA
+      icon: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
   function:
     - key: issue-events
-      handler: src/forge/handlers.issueEvents
+      handler: forge/handlers.issueEvents
     - key: version-events
-      handler: src/forge/handlers.versionEvents
+      handler: forge/handlers.versionEvents
     - key: page-events
-      handler: src/forge/handlers.pageEvents
+      handler: forge/handlers.pageEvents
     - key: sweep
-      handler: src/forge/handlers.sweep
+      handler: forge/handlers.sweep
       timeoutSeconds: 120
+    - key: panel-resolver
+      handler: forge/panel-resolver.handler
+resources:
+  - key: panel-ui
+    path: src/frontend/panel.jsx
 permissions:
   scopes:
     - read:jira-work

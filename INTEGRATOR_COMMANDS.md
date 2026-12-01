@@ -35,27 +35,37 @@ npm run build
 npm test
 ```
 
-Expected: 58 tests, 0 failures. The exact output from the build team's run is
+Expected: 85 tests, 0 failures. The exact output from the build team's run is
 in `test-output.txt` at the repo root for comparison.
+
+Manifest sanity without a site login (same validator package the CLI runs):
+
+```sh
+node -e "require('@forge/manifest').validate(false,'manifest.yml').then(r=>console.log(r.success,(r.errors||[]).length))"
+# expect: true 0
+```
 
 ## 2. One-time Forge setup (needs the dev site + Forge CLI login)
 
 ```sh
 npm install -g @forge/cli@latest
 forge login                 # browser-based; API token stays local
-forge register              # one time: creates the app, writes the app id into manifest.yml
 ```
 
-`forge register` rewrites `manifest.yml` with the real app id. Commit that
-change on `dev/decision-dna` afterwards.
+`forge register` was already run by the integrator; the app id
+(`ari:cloud:ecosystem::app/571dcd5e-3f9d-4408-8ddf-4ddaf2331fca`) is committed
+in manifest.yml. Keep it.
 
 ## 3. Deploy and install on the dev site
 
 ```sh
-forge lint                  # manifest + permissions sanity check
+forge lint                  # expect 0 errors on this bundle
 forge deploy                # development environment (default)
 forge install --site <yoursite>.atlassian.net --product jira --product confluence
 ```
+
+Note: `forge register` is already done; the app id is in manifest.yml. Do NOT
+run `forge register` again.
 
 If the site needs to be provisioned first: `forge site provision` and follow
 the prompts, or use `forge install --demo-site` for an Atlassian-provided demo
