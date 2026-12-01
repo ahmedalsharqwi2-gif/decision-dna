@@ -117,8 +117,8 @@ export interface DriftSignalRecord {
 
 export type ReviewState = 'awaiting-manager' | 'open' | 'dismissed' | 'closed';
 
-/** Who a review is routed to: the project's managers, or site admins as fallback. */
-export type ApprovalRoute = 'manager' | 'site-admin';
+/** Who a review is routed to: the project's managers, or the configured fallback reviewers. */
+export type ApprovalRoute = 'manager' | 'fallback';
 
 export interface ReviewRecord {
   signalId: string;
@@ -172,6 +172,12 @@ export interface DriftConfig {
   blockedStatuses: string[];
   /** Authorized manager accountIds per project key. */
   managersByProject: Record<string, string[]>;
+  /**
+   * Global fallback reviewer accountIds, used ONLY for projects with no
+   * configured managers. Explicitly configured: the app does not enumerate
+   * site admins (that lookup needs scopes we deliberately do not request).
+   */
+  fallbackReviewerIds: string[];
   /** Days without evidence refresh before R-STALE fires (potential). */
   staleDays: number;
   /** Comment substrings that raise a potential contradiction item. */

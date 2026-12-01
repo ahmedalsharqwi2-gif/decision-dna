@@ -28,7 +28,6 @@ export async function resolveIssuePanel(
     projectKey: string;
     /** accountId of the user viewing the panel. */
     actorId: string;
-    siteAdminIds: string[];
   },
 ): Promise<PanelModel> {
   const config = await getConfig();
@@ -53,9 +52,9 @@ export async function resolveIssuePanel(
     decisions.push({ decisionId, decision, signals });
   }
 
-  const actorCanAct = isAuthorizedReviewer(config, input.projectKey, input.actorId, input.siteAdminIds);
+  const actorCanAct = isAuthorizedReviewer(config, input.projectKey, input.actorId);
   const routedTo = decisions.length > 0
-    ? routeForProject(config, input.projectKey, input.siteAdminIds).route
+    ? routeForProject(config, input.projectKey).route
     : null;
 
   return buildIssuePanelModel({

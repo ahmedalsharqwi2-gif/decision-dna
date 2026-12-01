@@ -11,13 +11,14 @@ import { InMemoryEntityStore } from '../src/storage/memory-store';
 import { baseDecision, NOW, PROJECT } from './helpers';
 
 const MANAGER = 'acct-manager';
-const ADMIN = 'acct-site-admin';
+const FALLBACK = 'acct-fallback';
 const STRANGER = 'acct-stranger';
 
 const config: DriftConfig = {
   ...DEFAULT_CONFIG,
   watchedProjects: [PROJECT],
   managersByProject: { [PROJECT]: [MANAGER] },
+  fallbackReviewerIds: [FALLBACK],
 };
 
 async function seeded() {
@@ -56,7 +57,6 @@ describe('issue panel resolver', () => {
       issueKey: 'SEC-42',
       projectKey: PROJECT,
       actorId: MANAGER,
-      siteAdminIds: [ADMIN],
     });
     assert.equal(model.empty, false);
     assert.equal(model.sections.length, 1);
@@ -70,17 +70,17 @@ describe('issue panel resolver', () => {
 
   it('marks a manager as able to act and a stranger as read-only', async () => {
     const { store } = await seeded();
-    const managerModel = await resolveIssuePanel(store, () => config, { issueKey: 'SEC-42', projectKey: PROJECT, actorId: MANAGER, siteAdminIds: [ADMIN] });
+    const managerModel = await resolveIssuePanel(store, () => config, { issueKey: 'SEC-42', projectKey: PROJECT, actorId: MANAGER });
     assert.equal(managerModel.actorCanAct, true);
-    const strangerModel = await resolveIssuePanel(store, () => config, { issueKey: 'SEC-42', projectKey: PROJECT, actorId: STRANGER, siteAdminIds: [ADMIN] });
+    const strangerModel = await resolveIssuePanel(store, () => config, { issueKey: 'SEC-42', projectKey: PROJECT, actorId: STRANGER });
     assert.equal(strangerModel.actorCanAct, false);
   });
 
   it('shows the review state on each signal', async () => {
     const { store, decisionId } = await seeded();
     const approval = new ApprovalService(store, () => config);
-    await approval.requestApproval(PROJECT, decisionId, 'fp-crit-new', { actorId: 'acct-owner', siteAdminIds: [ADMIN], now: NOW });
-    const model = await resolveIssuePanel(store, () => config, { issueKey: 'SEC-42', projectKey: PROJECT, actorId: MANAGER, siteAdminIds: [ADMIN] });
+    await approval.requestApproval(PROJECT, decisionId, 'fp-crit-new', { actorId: 'acct-owner', now: NOW });
+    const model = await resolveIssuePanel(store, () => config, { issueKey: 'SEC-42', projectKey: PROJECT, actorId: MANAGER });
     const rows = model.sections[0]!.rows;
     assert.equal(rows.find((r) => r.signalId === 'fp-crit-new')!.reviewState, 'awaiting-manager');
     assert.equal(rows.find((r) => r.signalId === 'fp-low-old')!.reviewState, 'none');
@@ -88,7 +88,7 @@ describe('issue panel resolver', () => {
 
   it('returns the empty model for an unlinked issue', async () => {
     const { store } = await seeded();
-    const model = await resolveIssuePanel(store, () => config, { issueKey: 'UNRELATED-9', projectKey: PROJECT, actorId: MANAGER, siteAdminIds: [ADMIN] });
+    const model = await resolveIssuePanel(store, () => config, { issueKey: 'UNRELATED-9', projectKey: PROJECT, actorId: MANAGER });
     assert.equal(model.empty, true);
     assert.equal(model.sections.length, 0);
     assert.equal(model.routedTo, null);

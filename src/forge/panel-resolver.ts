@@ -4,7 +4,6 @@ import { createReviewIssueAsApp } from '../approval/issue-creator';
 import type { Assumption } from '../domain/types';
 import { resolveIssuePanel } from '../panels/resolver';
 import { loadDriftConfig } from './config-loader';
-import { fetchSiteAdminAccountIds } from './site-admins';
 import { KvsEntityStore } from './storage-adapter';
 
 /**
@@ -36,19 +35,14 @@ function requireContext(context: ResolverContext): { actorId: string; issueKey: 
 
 async function actorCtx(context: ResolverContext): Promise<ActorContext & { actorId: string }> {
   const { actorId } = requireContext(context);
-  return { actorId, siteAdminIds: await fetchSiteAdminAccountIds(), now: new Date().toISOString() };
+  return { actorId, now: new Date().toISOString() };
 }
 
 const resolver = new Resolver();
 
 resolver.define('getPanelData', async ({ context }: { context: ResolverContext }) => {
   const { actorId, issueKey, projectKey } = requireContext(context);
-  return resolveIssuePanel(store, loadDriftConfig, {
-    issueKey,
-    projectKey,
-    actorId,
-    siteAdminIds: await fetchSiteAdminAccountIds(),
-  });
+  return resolveIssuePanel(store, loadDriftConfig, { issueKey, projectKey, actorId });
 });
 
 resolver.define('requestApproval', async ({ payload, context }: { payload: { decisionId: string; signalId: string }; context: ResolverContext }) => {

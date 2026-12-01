@@ -40,8 +40,6 @@ export type ConfigProvider = () => Promise<DriftConfig> | DriftConfig;
 export interface ActorContext {
   /** accountId of the person performing the action. */
   actorId: string;
-  /** Site-admin accountIds resolved from Jira by the caller. */
-  siteAdminIds: string[];
   now: string;
 }
 
@@ -66,15 +64,15 @@ export class ApprovalService {
     const existing = await this.store.get<ReviewRecord>(ENTITY.review, reviewKey(signalId));
     if (existing) {
       if (existing.state === 'awaiting-manager') {
-        const routing = routeForProject(config, projectKey, ctx.siteAdminIds);
+        const routing = routeForProject(config, projectKey);
         return { review: existing, routing, created: false };
       }
       throw new StateTransitionError(`Signal ${signalId} already has a ${existing.state} review`);
     }
-    const routing = routeForProject(config, projectKey, ctx.siteAdminIds);
+    const routing = routeForProject(config, projectKey);
     if (routing.recipientIds.length === 0) {
       throw new StateTransitionError(
-        `No managers configured for project ${projectKey} and no site admins available; cannot route approval`,
+        `No managers configured for project ${projectKey} and no fallback reviewers configured; cannot route approval`,
       );
     }
     const review: ReviewRecord = {
@@ -232,7 +230,7 @@ export class ApprovalService {
 
   private async assertAuthorized(projectKey: string, ctx: ActorContext): Promise<void> {
     const config = await this.getConfig();
-    if (!isAuthorizedReviewer(config, projectKey, ctx.actorId, ctx.siteAdminIds)) {
+    if (!isAuthorizedReviewer(config, projectKey, ctx.actorId)) {
       throw new AuthorizationError(
         `Account ${ctx.actorId} is not an authorized reviewer for project ${projectKey}`,
       );

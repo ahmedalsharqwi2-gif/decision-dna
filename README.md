@@ -10,23 +10,29 @@ manager-approval workflow and the Jira issue panel.
 
 | Area | Path | Status |
 | --- | --- | --- |
-| Reviewer authorization (per-project managers; site-admin FALLBACK only) | `src/approval/authz.ts` | unit-tested |
+| Reviewer authorization (per-project managers; configured fallback reviewers only) | `src/approval/authz.ts` | unit-tested |
 | Approval workflow (request / confirm / dismiss / update-assumptions / close) | `src/approval/service.ts` | unit-tested |
 | Jira review-issue payload builder (pure) | `src/approval/issue-creator.ts` | unit-tested |
 | Jira review-issue creation asApp | `src/approval/issue-creator.ts` | integration-pending |
 | Issue-panel view-model (pure) | `src/panels/model.ts` | unit-tested |
 | Issue-panel data resolver over EntityStore | `src/panels/resolver.ts` | unit-tested |
 | Forge resolver glue (@forge/resolver) | `src/forge/panel-resolver.ts` | integration-pending |
-| Site-admin group lookup | `src/forge/site-admins.ts` | integration-pending |
 | Drift config loader (KVS) | `src/forge/config-loader.ts` | integration-pending |
 | Issue panel UI (UI Kit, plain JSX) | `src/frontend/panel.jsx` | integration-pending |
 
 Hard rules enforced by the Tier 2 tests: only a listed per-project manager can
-confirm, dismiss, or update assumptions (site admins only when the project has
-NO managers); a Jira review issue is created ONLY after manager confirm, always
-asApp; dismissal requires a recorded reason; confirm on a non-awaiting review
-cannot create a second issue; every workflow step lands in the hash-chained
-audit log, which still verifies.
+confirm, dismiss, or update assumptions; a Jira review issue is created ONLY
+after manager confirm, always asApp; dismissal requires a recorded reason;
+confirm on a non-awaiting review cannot create a second issue; every workflow
+step lands in the hash-chained audit log, which still verifies.
+
+Fallback design (behavior change, post-lint): projects with NO configured
+managers route approvals to `config.fallbackReviewerIds`, an explicitly
+configured global list. The earlier design listed site admins live via
+GET /rest/api/3/group/member, but that endpoint requires the broad
+manage:jira-configuration scope, which this app deliberately does not request.
+If a project has no managers and no fallback reviewers are configured, approval
+requests are refused with a clear error instead of being silently misrouted.
 
 ## Lint-fix notes (post-register)
 
