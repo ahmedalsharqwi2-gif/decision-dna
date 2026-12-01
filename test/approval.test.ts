@@ -11,7 +11,7 @@ import { InMemoryEntityStore } from '../src/storage/memory-store';
 import { baseDecision, NOW, PROJECT } from './helpers';
 
 const MANAGER = 'acct-manager';
-const ADMIN = 'acct-site-admin';
+const FALLBACK = 'acct-fallback';
 const STRANGER = 'acct-stranger';
 const SIGNAL_ID = 'fp-test-signal-1';
 const LATER = '2026-12-10T12:30:00.000Z';
@@ -20,6 +20,7 @@ const config: DriftConfig = {
   ...DEFAULT_CONFIG,
   watchedProjects: [PROJECT],
   managersByProject: { [PROJECT]: [MANAGER] },
+  fallbackReviewerIds: [FALLBACK],
 };
 
 async function seeded(cfg: DriftConfig = config) {
@@ -53,13 +54,13 @@ describe('approval workflow', () => {
     const { approval, decisionId } = await seeded();
     const calls: CreateIssuePayload[] = [];
 
-    const req = await approval.requestApproval(PROJECT, decisionId, SIGNAL_ID, { actorId: 'acct-owner', siteAdminIds: [ADMIN], now: NOW });
+    const req = await approval.requestApproval(PROJECT, decisionId, SIGNAL_ID, { actorId: 'acct-owner', now: NOW });
     assert.equal(req.created, true);
     assert.equal(req.routing.route, 'manager');
     assert.deepEqual(req.routing.recipientIds, [MANAGER]);
     assert.equal(calls.length, 0, 'no issue before manager confirm');
 
-    const confirmed = await approval.confirm(PROJECT, decisionId, SIGNAL_ID, { actorId: MANAGER, siteAdminIds: [ADMIN], now: LATER }, fakeCreator(calls));
+    const confirmed = await approval.confirm(PROJECT, decisionId, SIGNAL_ID, { actorId: MANAGER, now: LATER }, fakeCreator(calls));
     assert.equal(calls.length, 1, 'issue created once, after confirm');
     assert.equal(confirmed.issueKey, `${PROJECT}-999`);
     assert.equal(confirmed.review.state, 'open');
@@ -69,8 +70,8 @@ describe('approval workflow', () => {
 
   it('requestApproval is idempotent while awaiting a manager', async () => {
     const { approval, decisionId } = await seeded();
-    const first = await approval.requestApproval(PROJECT, decisionId, SIGNAL_ID, { actorId: 'acct-owner', siteAdminIds: [], now: NOW });
-    const second = await approval.requestApproval(PROJECT, decisionId, SIGNAL_ID, { actorId: 'acct-owner', siteAdminIds: [], now: LATER });
+    const first = await approval.requestApproval(PROJECT, decisionId, SIGNAL_ID, { actorId: 'acct-owner', now: NOW });
+    const second = await approval.requestApproval(PROJECT, decisionId, SIGNAL_ID, { actorId: 'acct-owner', now: LATER });
     assert.equal(first.created, true);
     assert.equal(second.created, false);
     assert.equal(second.review.state, 'awaiting-manager');
@@ -78,52 +79,53 @@ describe('approval workflow', () => {
 
   it('blocks a non-manager from confirming, and creates NO issue', async () => {
     const { approval, decisionId } = await seeded();
-    await approval.requestApproval(PROJECT, decisionId, SIGNAL_ID, { actorId: 'acct-owner', siteAdminIds: [ADMIN], now: NOW });
+    await approval.requestApproval(PROJECT, decisionId, SIGNAL_ID, { actorId: 'acct-owner', now: NOW });
     const calls: CreateIssuePayload[] = [];
     await assert.rejects(
-      approval.confirm(PROJECT, decisionId, SIGNAL_ID, { actorId: STRANGER, siteAdminIds: [ADMIN], now: LATER }, fakeCreator(calls)),
+      approval.confirm(PROJECT, decisionId, SIGNAL_ID, { actorId: STRANGER, now: LATER }, fakeCreator(calls)),
       AuthorizationError,
     );
     assert.equal(calls.length, 0, 'unauthorized confirm must not create an issue');
   });
 
-  it('blocks a site admin from acting when the project HAS managers', async () => {
+  it('blocks a fallback reviewer from acting when the project HAS managers', async () => {
     const { approval, decisionId } = await seeded();
-    await approval.requestApproval(PROJECT, decisionId, SIGNAL_ID, { actorId: 'acct-owner', siteAdminIds: [ADMIN], now: NOW });
+    await approval.requestApproval(PROJECT, decisionId, SIGNAL_ID, { actorId: 'acct-owner', now: NOW });
     await assert.rejects(
-      approval.dismiss(PROJECT, decisionId, SIGNAL_ID, 'not real drift', { actorId: ADMIN, siteAdminIds: [ADMIN], now: LATER }),
+      approval.dismiss(PROJECT, decisionId, SIGNAL_ID, 'not real drift', { actorId: FALLBACK, now: LATER }),
       AuthorizationError,
     );
   });
 
-  it('site-admin fallback works when no managers are configured', async () => {
+  it('configured fallback reviewers can act when no managers are configured', async () => {
     const fallbackCfg: DriftConfig = { ...config, managersByProject: {} };
     const { approval, decisionId } = await seeded(fallbackCfg);
-    const req = await approval.requestApproval(PROJECT, decisionId, SIGNAL_ID, { actorId: 'acct-owner', siteAdminIds: [ADMIN], now: NOW });
-    assert.equal(req.routing.route, 'site-admin');
+    const req = await approval.requestApproval(PROJECT, decisionId, SIGNAL_ID, { actorId: 'acct-owner', now: NOW });
+    assert.equal(req.routing.route, 'fallback');
+    assert.deepEqual(req.routing.recipientIds, [FALLBACK]);
     const calls: CreateIssuePayload[] = [];
-    const confirmed = await approval.confirm(PROJECT, decisionId, SIGNAL_ID, { actorId: ADMIN, siteAdminIds: [ADMIN], now: LATER }, fakeCreator(calls));
+    const confirmed = await approval.confirm(PROJECT, decisionId, SIGNAL_ID, { actorId: FALLBACK, now: LATER }, fakeCreator(calls));
     assert.equal(confirmed.review.state, 'open');
     assert.equal(calls.length, 1);
   });
 
-  it('refuses to route when neither managers nor site admins exist', async () => {
-    const fallbackCfg: DriftConfig = { ...config, managersByProject: {} };
-    const { approval, decisionId } = await seeded(fallbackCfg);
+  it('refuses to route when neither managers nor fallback reviewers exist', async () => {
+    const noRouteCfg: DriftConfig = { ...config, managersByProject: {}, fallbackReviewerIds: [] };
+    const { approval, decisionId } = await seeded(noRouteCfg);
     await assert.rejects(
-      approval.requestApproval(PROJECT, decisionId, SIGNAL_ID, { actorId: 'acct-owner', siteAdminIds: [], now: NOW }),
+      approval.requestApproval(PROJECT, decisionId, SIGNAL_ID, { actorId: 'acct-owner', now: NOW }),
       StateTransitionError,
     );
   });
 
   it('dismiss requires a reason and moves signal to dismissed', async () => {
     const { approval, store, decisionId } = await seeded();
-    await approval.requestApproval(PROJECT, decisionId, SIGNAL_ID, { actorId: 'acct-owner', siteAdminIds: [], now: NOW });
+    await approval.requestApproval(PROJECT, decisionId, SIGNAL_ID, { actorId: 'acct-owner', now: NOW });
     await assert.rejects(
-      approval.dismiss(PROJECT, decisionId, SIGNAL_ID, '   ', { actorId: MANAGER, siteAdminIds: [], now: LATER }),
+      approval.dismiss(PROJECT, decisionId, SIGNAL_ID, '   ', { actorId: MANAGER, now: LATER }),
       /reason is required/,
     );
-    const review = await approval.dismiss(PROJECT, decisionId, SIGNAL_ID, 'Duplicate of SEC-7', { actorId: MANAGER, siteAdminIds: [], now: LATER });
+    const review = await approval.dismiss(PROJECT, decisionId, SIGNAL_ID, 'Duplicate of SEC-7', { actorId: MANAGER, now: LATER });
     assert.equal(review.state, 'dismissed');
     assert.equal(review.dismissReason, 'Duplicate of SEC-7');
     const signal = await store.get<DriftSignalRecord>(ENTITY.driftSignal, signalKey(decisionId, SIGNAL_ID));
@@ -132,13 +134,13 @@ describe('approval workflow', () => {
 
   it('update-assumptions resolves the signal and closes the review', async () => {
     const { approval, store, decisionId } = await seeded();
-    await approval.requestApproval(PROJECT, decisionId, SIGNAL_ID, { actorId: 'acct-owner', siteAdminIds: [], now: NOW });
+    await approval.requestApproval(PROJECT, decisionId, SIGNAL_ID, { actorId: 'acct-owner', now: NOW });
     const review = await approval.resolveByAssumptionUpdate(
       PROJECT,
       decisionId,
       SIGNAL_ID,
       [{ id: 'a-1', statement: 'Capacity reduced to 1 dev', status: 'valid' }],
-      { actorId: MANAGER, siteAdminIds: [], now: LATER },
+      { actorId: MANAGER, now: LATER },
     );
     assert.equal(review.state, 'closed');
     assert.deepEqual(review.verdict, { action: 'assumptions-updated', assumptionCount: 1 });
@@ -148,11 +150,11 @@ describe('approval workflow', () => {
 
   it('confirm on a non-awaiting review throws (no double issue creation)', async () => {
     const { approval, decisionId } = await seeded();
-    await approval.requestApproval(PROJECT, decisionId, SIGNAL_ID, { actorId: 'acct-owner', siteAdminIds: [], now: NOW });
+    await approval.requestApproval(PROJECT, decisionId, SIGNAL_ID, { actorId: 'acct-owner', now: NOW });
     const calls: CreateIssuePayload[] = [];
-    await approval.confirm(PROJECT, decisionId, SIGNAL_ID, { actorId: MANAGER, siteAdminIds: [], now: LATER }, fakeCreator(calls));
+    await approval.confirm(PROJECT, decisionId, SIGNAL_ID, { actorId: MANAGER, now: LATER }, fakeCreator(calls));
     await assert.rejects(
-      approval.confirm(PROJECT, decisionId, SIGNAL_ID, { actorId: MANAGER, siteAdminIds: [], now: '2026-12-10T12:45:00.000Z' }, fakeCreator(calls)),
+      approval.confirm(PROJECT, decisionId, SIGNAL_ID, { actorId: MANAGER, now: '2026-12-10T12:45:00.000Z' }, fakeCreator(calls)),
       StateTransitionError,
     );
     assert.equal(calls.length, 1);
@@ -160,10 +162,10 @@ describe('approval workflow', () => {
 
   it('every workflow step lands in a still-verifiable audit chain', async () => {
     const { approval, registry, decisionId } = await seeded();
-    await approval.requestApproval(PROJECT, decisionId, SIGNAL_ID, { actorId: 'acct-owner', siteAdminIds: [], now: NOW });
+    await approval.requestApproval(PROJECT, decisionId, SIGNAL_ID, { actorId: 'acct-owner', now: NOW });
     const calls: CreateIssuePayload[] = [];
-    await approval.confirm(PROJECT, decisionId, SIGNAL_ID, { actorId: MANAGER, siteAdminIds: [], now: LATER }, fakeCreator(calls));
-    await approval.close(PROJECT, decisionId, SIGNAL_ID, { actorId: MANAGER, siteAdminIds: [], now: '2026-12-10T13:00:00.000Z' });
+    await approval.confirm(PROJECT, decisionId, SIGNAL_ID, { actorId: MANAGER, now: LATER }, fakeCreator(calls));
+    await approval.close(PROJECT, decisionId, SIGNAL_ID, { actorId: MANAGER, now: '2026-12-10T13:00:00.000Z' });
     const chain = await registry.getAuditChain(decisionId);
     const actions = chain.map((e) => e.action);
     assert.ok(actions.includes('review-requested'));

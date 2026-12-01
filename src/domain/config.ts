@@ -5,6 +5,7 @@ export const DEFAULT_CONFIG: DriftConfig = {
   doneStatuses: ['Done', 'Closed', 'Resolved'],
   blockedStatuses: ['Blocked'],
   managersByProject: {},
+  fallbackReviewerIds: [],
   staleDays: 30,
   contradictionPatterns: [
     'reconsider',
