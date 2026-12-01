@@ -7,6 +7,7 @@ import { SignalWriter } from '../registry/signal-writer';
 import type { EntityStore } from '../storage/entity-store';
 import type { ConfluencePageEventPayload, JiraIssueEventPayload, JiraVersionEventPayload } from './payloads';
 import { loadDriftConfig } from './config-loader';
+import { asStringId, parseEventTime } from './parse';
 import { withBackoff } from './retry';
 import { KvsEntityStore } from './storage-adapter';
 
@@ -80,7 +81,7 @@ export async function issueEvents(event: JiraIssueEventPayload): Promise<void> {
   if (event.selfGenerated) return;
   const store = new KvsEntityStore();
   const config = await loadDriftConfig();
-  const now = event.timestamp ? new Date(event.timestamp).toISOString() : new Date().toISOString();
+  const now = parseEventTime(event.timestamp);
   const issueKey = event.issue.key;
 
   let driftEvent: DriftEvent;
@@ -93,7 +94,7 @@ export async function issueEvents(event: JiraIssueEventPayload): Promise<void> {
       kind: 'issue-commented',
       issueKey,
       at: now,
-      commentId: event.comment?.id ?? 'unknown',
+      commentId: asStringId(event.comment?.id) ?? 'unknown',
       body: event.comment?.body ?? '',
     };
   } else {
@@ -122,8 +123,8 @@ export async function versionEvents(event: JiraVersionEventPayload): Promise<voi
     kind: 'version-updated',
     at: now,
     version: {
-      id: event.version.id,
-      name: event.version.name ?? event.version.id,
+      id: asStringId(event.version?.id) ?? 'unknown',
+      name: event.version.name ?? asStringId(event.version?.id) ?? 'unknown',
       releaseDate: event.version.releaseDate ?? null,
     },
   };
@@ -134,11 +135,12 @@ export async function versionEvents(event: JiraVersionEventPayload): Promise<voi
 }
 
 export async function pageEvents(event: ConfluencePageEventPayload): Promise<void> {
-  if (event.selfGenerated || !event.content?.id) return;
+  const pageIdEarly = asStringId(event.content?.id);
+  if (event.selfGenerated || !pageIdEarly) return;
   const store = new KvsEntityStore();
   const config = await loadDriftConfig();
-  const now = event.eventCreatedDate ?? new Date().toISOString();
-  const pageId = event.content.id;
+  const now = parseEventTime(event.eventCreatedDate);
+  const pageId = pageIdEarly;
   const driftEvent: DriftEvent = {
     kind: event.eventType === 'avi:confluence:created:page' ? 'page-created' : 'page-updated',
     pageId,

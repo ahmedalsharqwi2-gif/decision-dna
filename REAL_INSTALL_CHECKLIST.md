@@ -95,22 +95,26 @@ Expected: nothing to observe yet; do not report a problem here.
 
 Paste back: nothing (covered by E when unblocked).
 
-## E. Signals, approval workflow, Jira issue creation — BLOCKED on seed data
+## E. Signals, approval workflow, Jira issue creation — UNBLOCKED (seed shipped)
 
-These steps need one decision, one linked evidence record, and one open
-signal in storage. Nothing deployed can create a decision (creation UI is
-Tier 3), so E1-E4 CANNOT run against v2.0.0.
+Seed how-to: NO webtrigger, no URL, no manifest change. The seed is a panel
+resolver. Steps:
 
-Options, integrator's choice:
-1. We ship a dev-only seed function in the next bundle (a webtrigger that
-   writes a labelled synthetic decision + evidence + signal; free, no new
-   scopes, clearly marked dev-only). Then E1-E4 run fully.
-2. Defer E to Tier 3, when the creation UI exists.
+1. Open any issue in project PAY on the dev site.
+2. In the DecisionDNA issue panel, click "Load demo data (PAY, synthetic)".
+   Expected: "Demo decision seeded (<decisionId>)". Clicking again shows
+   "Demo decision already seeded" (idempotent, writes nothing).
+3. This creates one SYNTHETIC-labelled decision for project PAY (source page
+   Confluence DEC/65686) with evidence links to PAY-1, PAY-2, PAY-3. It
+   creates NO drift signals: signals come only from real events, which is
+   what E1 produces.
+4. The decision now appears under "All decisions in this project" on any PAY
+   issue panel, and the panel on PAY-1..3 shows its full section.
 
-When unblocked, the checks are:
+The checks are:
 
-- E1. Link the seeded evidence issue to a real Jira issue, reopen that
-  issue (Done -> To Do). Expected: one `decision-dna: 1 new signal(s)`
+- E1. The seed already links PAY-1..3 as evidence. Reopen one of them
+  (Done -> To Do) - or transition it back and forth. Expected: one `decision-dna: 1 new signal(s)`
   log line; replaying the same event produces NO second line (idempotency).
 - E2. Reload the panel on that issue. Expected: the seeded decision section
   appears with a red/violated tone and the signal row, severity first.

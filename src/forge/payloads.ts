@@ -6,25 +6,28 @@
 
 export interface JiraIssueEventPayload {
   eventType: string;
-  timestamp?: number;
+  /** Documented as a STRING of epoch milliseconds - never pass to new Date() directly. */
+  timestamp?: unknown;
   selfGenerated?: boolean;
   issue: { id: string; key: string };
   changelog?: { items: { field: string; fromString?: string | null; toString?: string | null }[] };
-  comment?: { id: string; body?: string };
+  comment?: { id: unknown; body?: string };
   atlassianId?: string;
 }
 
 export interface JiraVersionEventPayload {
   eventType: string;
   selfGenerated?: boolean;
-  version: { id: string; name?: string; releaseDate?: string | null };
+  version: { id: unknown; name?: string; releaseDate?: string | null };
   atlassianId?: string;
 }
 
 export interface ConfluencePageEventPayload {
   eventType: string;
   selfGenerated?: boolean;
-  eventCreatedDate?: string;
-  content?: { id: string; type?: string };
+  /** ISO 8601 per docs; still parsed defensively. */
+  eventCreatedDate?: unknown;
+  /** id is a string per docs, coerced defensively (space.id arrives as a number). */
+  content?: { id: unknown; type?: string };
   atlassianId?: string;
 }
