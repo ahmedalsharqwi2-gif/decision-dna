@@ -68,8 +68,10 @@ signal the moment structured facts contradict them.
   [unit-tested] [pending live: subject to Rovo activation on the site]
 - **Confluence integration.** A native "DecisionDNA Decision Health" macro
   that shows the health of decisions sourced from a page, and a global
-  page. Forge storage is scoped per product installation (verified against
-  the official storage reference), so for this release the Confluence
+  page. Forge storage is documented as scoped per product installation
+  (official storage reference), and the dev-site behavior observed so far
+  is consistent with that (not independently proven by a cross-product
+  write), so for this release the Confluence
   surface is health display only and decision registration happens in Jira
   (issue panel or registry pages). A Jira-primary cross-product bridge is
   designed and ready (docs/CROSS_PRODUCT_STORAGE.md) but is not part of
@@ -93,8 +95,9 @@ signal the moment structured facts contradict them.
   permission-boundary, pagination and payload-parsing suites. [unit-tested:
   162/162]
 - Security by construction: per-user project-access gating on every
-  stored-data read (Forge storage is tenant-wide, so the app checks Jira
-  browse permission as the calling user before returning anything), and
+  stored-data read (stored data is shared across all users of the product
+  installation, so the app checks Jira browse permission as the calling
+  user before returning anything), and
   installer identity captured from the app lifecycle event, not from the
   first user to open the app. [unit-tested]
 - Idempotent signal writes (fingerprint + fail-if-exists) and a

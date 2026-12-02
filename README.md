@@ -32,8 +32,9 @@ forge install --site <your-site>.atlassian.net --product confluence
 ```
 
 Confluence scope in this release: the macro and global page are health
-DISPLAY only. Forge storage is scoped per product installation (official
-storage reference, "Partitioning"), so decisions are registered and
+DISPLAY only. Forge storage is documented as scoped per product
+installation (official storage reference, "Partitioning") and observed
+behavior is consistent with that, so decisions are registered and
 managed in Jira; a Jira-primary web-trigger bridge is designed in
 docs/CROSS_PRODUCT_STORAGE.md and intentionally not shipped in this
 submission. The macro's register form shows a paused notice.

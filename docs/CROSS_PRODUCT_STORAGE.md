@@ -16,11 +16,15 @@ Official Forge storage reference
 > from other Atlassian apps. For example, data stored in Jira is not
 > accessible from Confluence or vice versa.
 
-So this app has TWO separate stores on a site: one for the Jira
-installation, one for the Confluence installation. Observed on the dev
-site (app 2.14.0): `getGlobalOverview` on the Confluence global page logs
-`stored=0` while Jira shows 2 decisions. Our earlier "same store"
-statement was wrong; this file supersedes it.
+So per the documentation this app has TWO separate stores on a site: one
+for the Jira installation, one for the Confluence installation. Observed
+on the dev site (app 2.14.0): `getGlobalOverview` on the Confluence
+global page logs `stored=0` while Jira shows 2 decisions. That
+observation is CONSISTENT WITH Forge's documented per-installation
+storage; it is not proof by itself (no cross-product write test was
+possible: the macro frame failed to render before the write could be
+attempted). Our earlier "same store" statement was wrong; this file
+supersedes it.
 
 `read:jira-work` does NOT bridge this: requestJira reaches Jira's REST
 API, not the app installation's own storage.

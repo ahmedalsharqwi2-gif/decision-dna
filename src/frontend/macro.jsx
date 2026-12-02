@@ -45,16 +45,30 @@ const MacroApp = () => {
     load();
   }, [load]);
 
+  // The macro frame can auto-size to 0 height (observed on the dev site as
+  // a 760x0 frame, which also clipped the form's submit button). UI Kit
+  // macros have no manifest height knob (viewportSize is Custom-UI only),
+  // so the root Box carries an explicit minHeight in every render state.
+  const frame = { minHeight: 'size.600' };
   if (error) {
     return (
-      <SectionMessage appearance="error" title="DecisionDNA could not load">
-        <Text>{error}</Text>
-      </SectionMessage>
+      <Box xcss={frame}>
+        <SectionMessage appearance="error" title="DecisionDNA could not load">
+          <Text>{error}</Text>
+        </SectionMessage>
+      </Box>
     );
   }
-  if (!data) return <Text>Loading DecisionDNA...</Text>;
+  if (!data) {
+    return (
+      <Box xcss={frame}>
+        <Text>Loading DecisionDNA...</Text>
+      </Box>
+    );
+  }
 
   return (
+    <Box xcss={frame}>
     <Stack space="space.200">
       <Inline space="space.100" alignBlock="center">
         <Heading size="small">DecisionDNA</Heading>
@@ -85,6 +99,7 @@ const MacroApp = () => {
         </SectionMessage>
       )}
     </Stack>
+    </Box>
   );
 };
 
