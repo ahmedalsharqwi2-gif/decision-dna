@@ -48,3 +48,18 @@ describe('project decisions read view', () => {
     assert.deepEqual(await listProjectDecisions(store, 'EMPTY'), []);
   });
 });
+
+describe('project decision rows', () => {
+  it('include projectKey and the derived risk band (overview rendering fix)', async () => {
+    const store = new InMemoryEntityStore();
+    const registry = new RegistryService(store);
+    const created = await registry.createDecision(PROJECT, baseDecision({ title: 'Row check', driftState: undefined as never, riskScore: undefined as never, createdAt: undefined as never }), 'acct', NOW);
+    const record = await registry.getDecision(PROJECT, created.decisionId);
+    await store.set(ENTITY.decision, created.key, { ...record!, riskScore: 45 });
+    const rows = await listProjectDecisions(store, PROJECT);
+    assert.equal(rows.length, 1);
+    assert.equal(rows[0]!.projectKey, PROJECT);
+    assert.equal(rows[0]!.riskScore, 45);
+    assert.equal(rows[0]!.riskBand, 'moderate');
+  });
+});

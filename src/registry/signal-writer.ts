@@ -91,6 +91,39 @@ export class SignalWriter {
   }
 
   /**
+   * Migration/backfill (section 16 advice): decisions written before the
+   * risk model was persisted have a scalar score but no factor breakdown.
+   * Recomputes from current open signals and persists score + factors,
+   * auditing a risk-recalculated event when the score moves. Idempotent:
+   * a decision whose breakdown is already current is left untouched.
+   */
+  async backfillRiskFactors(
+    projectKey: string,
+    decisionId: string,
+    now: string,
+  ): Promise<'unchanged' | 'backfilled'> {
+    const dKey = decisionKey(projectKey, decisionId);
+    const decision = await this.store.get<DecisionRecord>(ENTITY.decision, dKey);
+    if (!decision) throw new Error(`Decision ${decisionId} not found in ${projectKey}`);
+    if (decision.riskFactors && decision.riskFactors.length > 0) return 'unchanged';
+    const risk = await this.computeRiskResult(decision, decisionId, now);
+    if (risk.score !== decision.riskScore) {
+      await appendDecisionAudit(this.store, {
+        decisionId,
+        at: now,
+        actorId: 'app',
+        action: 'risk-recalculated',
+        field: 'riskScore',
+        summary: `Risk recalculated: ${decision.riskScore} -> ${risk.score} (${risk.band})`,
+      });
+    }
+    decision.riskScore = risk.score;
+    decision.riskFactors = risk.factors;
+    await this.store.set(ENTITY.decision, dKey, decision);
+    return 'backfilled';
+  }
+
+  /**
    * Scores the decision from its open signals using the documented risk model.
    * Open confirmed signals drive the violations factor; the worst of their
    * severities stands in for contradicted-evidence criticality and change

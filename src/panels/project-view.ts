@@ -1,4 +1,5 @@
 import { ENTITY, type DecisionRecord, type DriftSignalRecord } from '../domain/types';
+import { riskBand, type RiskBand } from '../risk/model';
 import type { EntityStore } from '../storage/entity-store';
 
 /**
@@ -9,10 +10,12 @@ import type { EntityStore } from '../storage/entity-store';
 
 export interface ProjectDecisionRow {
   decisionId: string;
+  projectKey: string;
   title: string;
   status: DecisionRecord['status'];
   driftState: DecisionRecord['driftState'];
   riskScore: number;
+  riskBand: RiskBand;
   openSignals: number;
   totalSignals: number;
 }
@@ -31,10 +34,12 @@ export async function listProjectDecisions(
     const openSignals = signals.filter((s) => s.value.state === 'open' || s.value.state === 'under-review').length;
     out.push({
       decisionId,
+      projectKey,
       title: row.value.title,
       status: row.value.status,
       driftState: row.value.driftState,
       riskScore: row.value.riskScore,
+      riskBand: riskBand(row.value.riskScore),
       openSignals,
       totalSignals: signals.length,
     });

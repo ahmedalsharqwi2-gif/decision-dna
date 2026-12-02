@@ -58,3 +58,30 @@ describe('demo seed', () => {
     assert.equal(chain.length, 4, 'created + 3 evidence links on the first decision, nothing more');
   });
 });
+
+describe('demo seed repair (older installs)', () => {
+  it('backfills risk factors and creates the missing downstream decision, idempotently', async () => {
+    const store = new InMemoryEntityStore();
+    const registry = new RegistryService(store);
+    // Simulate an old-build seed: main decision with NO riskFactors, no downstream.
+    const seed = buildDemoSeed(NOW);
+    const { decisionId } = await registry.createDecision(DEMO.projectKey, seed.decision, 'acct-tester', NOW);
+
+    const first = await seedDemo(store, 'acct-tester', NOW);
+    assert.equal(first.created, false);
+    assert.equal(first.decisionId, decisionId);
+    assert.equal(first.repaired, true);
+
+    const repaired = await registry.getDecision(DEMO.projectKey, decisionId);
+    assert.ok(repaired!.riskFactors && repaired!.riskFactors.length === 6, 'risk breakdown backfilled');
+
+    const rows = await store.queryByPartition<DecisionRecord>(ENTITY.decision, 'by-project-status', DEMO.projectKey);
+    assert.ok(rows.some((r) => r.value.title === DEMO.downstreamTitle), 'downstream decision created');
+
+    // Second run repairs nothing and appends no further audit entries.
+    const chainLength = (await registry.getAuditChain(decisionId)).length;
+    const second = await seedDemo(store, 'acct-tester', NOW);
+    assert.equal(second.repaired, false);
+    assert.equal((await registry.getAuditChain(decisionId)).length, chainLength, 'no repeat backfill');
+  });
+});

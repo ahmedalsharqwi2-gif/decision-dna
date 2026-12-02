@@ -230,7 +230,13 @@ const SeedButton = ({ busy, onDone, onError }) => {
   const run = async () => {
     try {
       const r = await invoke('seedDemo');
-      setResult(r.created ? `Demo decision seeded (${r.decisionId})` : 'Demo decision already seeded');
+      setResult(
+        r.created
+          ? `Demo decision seeded (${r.decisionId})`
+          : r.repaired
+            ? 'Demo decision repaired: risk breakdown backfilled and/or dependent decision added'
+            : 'Demo decision already seeded',
+      );
       await onDone();
     } catch (e) {
       onError(e instanceof Error ? e.message : 'Seed failed');

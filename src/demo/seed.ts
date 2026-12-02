@@ -1,6 +1,7 @@
 import { decisionKey } from '../domain/keys';
 import { ENTITY, type DecisionRecord, type EvidenceRecord } from '../domain/types';
 import { RegistryService } from '../registry/service';
+import { SignalWriter } from '../registry/signal-writer';
 import type { EntityStore } from '../storage/entity-store';
 
 /**
@@ -76,13 +77,25 @@ export async function seedDemo(
   store: EntityStore,
   actorId: string,
   now: string,
-): Promise<{ decisionId: string; created: boolean }> {
+): Promise<{ decisionId: string; created: boolean; repaired: boolean }> {
   const registry = new RegistryService(store);
   // Idempotency: a decision with the demo title already in PAY means we ran before.
   const existing = await store.queryByPartition<DecisionRecord>(ENTITY.decision, 'by-project-status', DEMO.projectKey);
   const found = existing.find((r) => r.value.title === DEMO.title);
   if (found) {
-    return { decisionId: found.key.split('#')[2]!, created: false };
+    // Repair-in-place for installs seeded by an older build (documented
+    // alternative to wiping and reseeding): backfill the persisted risk
+    // breakdown and create the downstream decision if it is missing.
+    const decisionId = found.key.split('#')[2]!;
+    let repaired = false;
+    const writer = new SignalWriter(store);
+    if ((await writer.backfillRiskFactors(DEMO.projectKey, decisionId, now)) === 'backfilled') repaired = true;
+    const hasDownstream = existing.some((r) => r.value.title === DEMO.downstreamTitle);
+    if (!hasDownstream) {
+      await createDownstream(registry, decisionId, actorId, now);
+      repaired = true;
+    }
+    return { decisionId, created: false, repaired };
   }
   const seed = buildDemoSeed(now);
   const { decisionId } = await registry.createDecision(DEMO.projectKey, seed.decision, actorId, now);
@@ -95,14 +108,25 @@ export async function seedDemo(
 
   // Downstream decision depending on the first, so impact analysis and the
   // evidence graph show a real dependency path in the demo scenario.
+  await createDownstream(registry, decisionId, actorId, now);
+  const checkDownstream = await store.queryByPartition<DecisionRecord>(ENTITY.decision, 'by-project-status', DEMO.projectKey);
+  if (!checkDownstream.some((r) => r.value.title === DEMO.downstreamTitle)) {
+    throw new Error('seed verification failed: downstream decision not readable after write');
+  }
+  return { decisionId, created: true, repaired: false };
+}
+
+async function createDownstream(
+  registry: RegistryService,
+  sourceDecisionId: string,
+  actorId: string,
+  now: string,
+): Promise<void> {
   const downstream = {
-    ...seed.downstream,
+    ...buildDemoSeed(now).downstream,
     dependencies: [
-      { type: 'decision' as const, refId: decisionId, importance: 'critical' as const, note: 'SYNTHETIC: phase 2 builds on the approved PAY rollout' },
+      { type: 'decision' as const, refId: sourceDecisionId, importance: 'critical' as const, note: 'SYNTHETIC: phase 2 builds on the approved PAY rollout' },
     ],
   };
-  const { decisionId: downstreamId } = await registry.createDecision(DEMO.projectKey, downstream, actorId, now);
-  const checkDownstream = await store.get<DecisionRecord>(ENTITY.decision, decisionKey(DEMO.projectKey, downstreamId));
-  if (!checkDownstream) throw new Error('seed verification failed: downstream decision not readable after write');
-  return { decisionId, created: true };
+  await registry.createDecision(DEMO.projectKey, downstream, actorId, now);
 }
