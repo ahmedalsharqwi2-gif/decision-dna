@@ -1,14 +1,30 @@
-# Cross-product storage: the problem and the bridge plan
+# Cross-product storage: current architecture and limits
 
-STATUS (DECIDED 2026-12-02, project owner): the scoped-down variant is FINAL for
-the competition submission. No webtrigger bridge, no manifest or consent
-changes. Confluence modules are health display only, macro registration
-stays paused in the UI, and no document claims a shared cross-product
-registry. This file plus docs/POST_COMPETITION_BRIDGE_TEXT.md are kept as
-the archived post-competition option; nothing here is to be built for the
-submission.
+STATUS (re-reviewed 2026-12-02 for the V4 audit): **the architecture is kept, not changed, and it is labelled honestly.**
 
-## Documented fact (verified 2026-12-02)
+- The Jira registry is the primary registry. Drift detection, risk, review, audit chain, Rovo actions and the Jira panels/pages use the Jira installation's store.
+- The Confluence modules (global page and macro) use the Confluence installation's own, separate store. The macro's register form creates decisions in that **Confluence-side registry**. It does NOT write to the Jira registry and the Jira drift engine does not see those decisions.
+- DecisionDNA makes **no claim of a shared cross-product registry** anywhere in its docs or UI.
+- No webtrigger bridge, no new scopes, no external egress were added. A bridge would add new permissions and egress, which the project owner has not approved.
+
+## Mechanisms investigated (free, supported)
+
+| Mechanism | Result |
+|---|---|
+| Forge storage / KVS / custom entities | Per Atlassian's storage reference, data stored for one Atlassian app is not accessible from the other. Official reference: developer.atlassian.com/platform/forge/storage-reference/entities/ ("Partitioning"). |
+| App properties | Reported as not shared between products (community thread, 2025-09-16: community.developer.atlassian.com/t/share-data-of-the-same-app-between-a-confluence-module-and-a-jira-module/95391). |
+| Entity properties on issues/pages | Possible but needs product REST access across products; not available to a Confluence module for Jira data without extra scopes. Not adopted. |
+| Web trigger bridge from the Jira side | The only workable pattern found. Needs a web trigger module, a stored URL and calls between products (new egress and permissions). Not adopted; archived below as a post-competition option. |
+
+I did not test cross-product writes with a proof run; the statements above rest on the documentation and on the observation that the Confluence overview showed 0 decisions while Jira showed registered decisions (consistent with separate stores, not a proof by itself).
+
+## Confluence macro on the production installation
+
+The production app on decisiondna-dev1 includes the Confluence macro. Its live behaviour on the production installation is to be verified by a screenshot and recorded in the evidence index; until that entry exists it must not be described as verified on production. (Verified live so far on the dev app only.)
+
+## Archived: the earlier bridge analysis
+
+### Documented fact (verified 2026-12-02)
 
 Official Forge storage reference
 (developer.atlassian.com/platform/forge/storage-reference/entities/,
