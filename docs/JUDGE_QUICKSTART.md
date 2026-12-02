@@ -11,7 +11,7 @@ Install links: see docs/INSTALLATION.md (Jira-only link is the main one).
 Open any Jira issue and find **DecisionDNA** in the
 right sidebar. Click **Load demo data (synthetic)**, choose a project, then **Create demo data in <KEY>**.
 
-You should see: a decision card appear ("Demo decision: PAY rollout approved (SYNTHETIC)") with a risk score, its band, and the per-factor
+You should see: a decision card appear ("Demo decision: <KEY> rollout approved (SYNTHETIC)") with a risk score, its band, and the per-factor
 breakdown under it.
 
 ## 2. Trigger real drift (about 2 minutes)

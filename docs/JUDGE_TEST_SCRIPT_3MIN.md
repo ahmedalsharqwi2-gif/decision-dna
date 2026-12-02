@@ -17,7 +17,7 @@ Verified on a fresh free Jira-only site (see docs/JUDGING_EVIDENCE.md).
 2. Find **DecisionDNA** in the right sidebar, click **Load demo data
    (synthetic)**, choose a project and click **Create demo data in <KEY>**.
 
-Expected: a decision card appears - "Demo decision: PAY rollout approved
+Expected: a decision card appears - "Demo decision: <KEY> rollout approved
 (SYNTHETIC)" - with a 0-100 risk score, its band, and a per-factor
 breakdown. [verified on install: seed flow]
 
@@ -28,7 +28,7 @@ breakdown. [verified on install: seed flow]
 
 Expected: the decision is flagged as drifted, the risk score and band
 have moved, and the breakdown shows the violations factor driving the
-change. Transition PAY-3 again if you like: no duplicate signal appears.
+change. Transition it again if you like: no duplicate signal appears.
 [verified on install: R-REOPEN fired from a real reopen, replay-safe, 2026-12-02]
 
 ## Minute 3 - See the human decision (2:00-3:00)
