@@ -237,7 +237,7 @@ modules:
           title: Decision id
           type: string
           required: true
-          description: DecisionDNA decision id (uuid) as shown in panels and other action results
+          description: DecisionDNA decision id (uuid) as shown in panels and other action results, or the linked Jira issue key (for example PAY-12), or the exact decision title
     - key: dd-drift-signals
       name: Drift signals
       function: rovo-drift-signals

@@ -130,3 +130,25 @@ describe('Rovo read-only actions (section 10)', () => {
     }
   });
 });
+
+describe('resolveDecisionRef (issue key and title lookups)', () => {
+  it('finds a decision by linked Jira issue key and by exact title, and still reports not-found', async () => {
+    const { resolveDecisionRef } = await import('../src/rovo/actions');
+    const store = new InMemoryEntityStore();
+    const registry = new RegistryService(store);
+    const { decisionId } = await registry.createDecision(
+      PROJECT,
+      baseDecision({ title: 'Ship release 2.0 only with no open critical security issues', createdAt: undefined as never }),
+      'acct-1',
+      NOW,
+    );
+    await registry.linkEvidence(PROJECT, decisionId, baseEvidence({ type: 'jira-issue', refId: 'SEC-42', capturedAt: NOW }), 'acct-1', NOW);
+    assert.equal(await resolveDecisionRef(store, PROJECT, decisionId), decisionId);
+    assert.equal(await resolveDecisionRef(store, PROJECT, 'sec-42'), decisionId);
+    assert.equal(await resolveDecisionRef(store, PROJECT, 'ship release 2.0 only with no open critical security issues'), decisionId);
+    assert.equal(await resolveDecisionRef(store, PROJECT, 'NOPE-1'), 'NOPE-1');
+    assert.equal(await resolveDecisionRef(store, 'OTHER', 'SEC-42'), 'SEC-42');
+    const r = await getDecisionDetails(store, PROJECT, 'SEC-42');
+    assert.equal(r.ok, true);
+  });
+});
