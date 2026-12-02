@@ -1,0 +1,240 @@
+{
+  "synthetic": true,
+  "model": "docs/RISK_MODEL.md",
+  "cases": [
+    {
+      "name": "no-active-signals",
+      "note": "All signals dismissed or resolved: only time factors remain (the PAY-2 regression baseline).",
+      "input": {
+        "openConfirmedViolations": 0,
+        "decidedAt": "2026-11-20T09:00:00.000Z",
+        "now": "2026-12-10T12:00:00.000Z"
+      },
+      "expected": {
+        "score": 2,
+        "band": "low",
+        "factors": [
+          {
+            "name": "violations",
+            "weight": 0.3,
+            "value": 0,
+            "contribution": 0,
+            "explanation": "0 open confirmed violation(s), saturates at 3"
+          },
+          {
+            "name": "evidenceCriticality",
+            "weight": 0.2,
+            "value": 0,
+            "contribution": 0,
+            "explanation": "no contradicted evidence"
+          },
+          {
+            "name": "dependencyImportance",
+            "weight": 0.15,
+            "value": 0,
+            "contribution": 0,
+            "explanation": "no affected dependencies"
+          },
+          {
+            "name": "changeSeverity",
+            "weight": 0.15,
+            "value": 0,
+            "contribution": 0,
+            "explanation": "triggering change severity 0"
+          },
+          {
+            "name": "decisionAge",
+            "weight": 0.1,
+            "value": 0.22361111111111112,
+            "contribution": 0.022361111111111113,
+            "explanation": "decision is 20 days old, saturates at 90"
+          },
+          {
+            "name": "reviewDeadline",
+            "weight": 0.1,
+            "value": 0,
+            "contribution": 0,
+            "explanation": "no review deadline set"
+          }
+        ]
+      }
+    },
+    {
+      "name": "one-confirmed-critical-evidence",
+      "note": "One confirmed violation with critical evidence contradicted.",
+      "input": {
+        "openConfirmedViolations": 1,
+        "worstContradictedEvidenceCriticality": "critical",
+        "changeSeverity": 1,
+        "decidedAt": "2026-11-20T09:00:00.000Z",
+        "now": "2026-12-10T12:00:00.000Z"
+      },
+      "expected": {
+        "score": 47,
+        "band": "moderate",
+        "factors": [
+          {
+            "name": "violations",
+            "weight": 0.3,
+            "value": 0.3333333333333333,
+            "contribution": 0.09999999999999999,
+            "explanation": "1 open confirmed violation(s), saturates at 3"
+          },
+          {
+            "name": "evidenceCriticality",
+            "weight": 0.2,
+            "value": 1,
+            "contribution": 0.2,
+            "explanation": "worst contradicted evidence is critical"
+          },
+          {
+            "name": "dependencyImportance",
+            "weight": 0.15,
+            "value": 0,
+            "contribution": 0,
+            "explanation": "no affected dependencies"
+          },
+          {
+            "name": "changeSeverity",
+            "weight": 0.15,
+            "value": 1,
+            "contribution": 0.15,
+            "explanation": "triggering change severity 1"
+          },
+          {
+            "name": "decisionAge",
+            "weight": 0.1,
+            "value": 0.22361111111111112,
+            "contribution": 0.022361111111111113,
+            "explanation": "decision is 20 days old, saturates at 90"
+          },
+          {
+            "name": "reviewDeadline",
+            "weight": 0.1,
+            "value": 0,
+            "contribution": 0,
+            "explanation": "no review deadline set"
+          }
+        ]
+      }
+    },
+    {
+      "name": "two-confirmed-blocker-dependency",
+      "note": "Two confirmed violations, blocker dependency affected.",
+      "input": {
+        "openConfirmedViolations": 2,
+        "worstContradictedEvidenceCriticality": "critical",
+        "worstAffectedDependencyImportance": "blocker",
+        "changeSeverity": 1,
+        "decidedAt": "2026-11-20T09:00:00.000Z",
+        "now": "2026-12-10T12:00:00.000Z"
+      },
+      "expected": {
+        "score": 72,
+        "band": "high",
+        "factors": [
+          {
+            "name": "violations",
+            "weight": 0.3,
+            "value": 0.6666666666666666,
+            "contribution": 0.19999999999999998,
+            "explanation": "2 open confirmed violation(s), saturates at 3"
+          },
+          {
+            "name": "evidenceCriticality",
+            "weight": 0.2,
+            "value": 1,
+            "contribution": 0.2,
+            "explanation": "worst contradicted evidence is critical"
+          },
+          {
+            "name": "dependencyImportance",
+            "weight": 0.15,
+            "value": 1,
+            "contribution": 0.15,
+            "explanation": "worst affected dependency is blocker"
+          },
+          {
+            "name": "changeSeverity",
+            "weight": 0.15,
+            "value": 1,
+            "contribution": 0.15,
+            "explanation": "triggering change severity 1"
+          },
+          {
+            "name": "decisionAge",
+            "weight": 0.1,
+            "value": 0.22361111111111112,
+            "contribution": 0.022361111111111113,
+            "explanation": "decision is 20 days old, saturates at 90"
+          },
+          {
+            "name": "reviewDeadline",
+            "weight": 0.1,
+            "value": 0,
+            "contribution": 0,
+            "explanation": "no review deadline set"
+          }
+        ]
+      }
+    },
+    {
+      "name": "overdue-review-no-violation",
+      "note": "Review deadline passed, nothing contradicted.",
+      "input": {
+        "openConfirmedViolations": 0,
+        "decidedAt": "2026-10-01T09:00:00.000Z",
+        "reviewDeadline": "2026-12-01T00:00:00.000Z",
+        "now": "2026-12-10T12:00:00.000Z"
+      },
+      "expected": {
+        "score": 18,
+        "band": "low",
+        "factors": [
+          {
+            "name": "violations",
+            "weight": 0.3,
+            "value": 0,
+            "contribution": 0,
+            "explanation": "0 open confirmed violation(s), saturates at 3"
+          },
+          {
+            "name": "evidenceCriticality",
+            "weight": 0.2,
+            "value": 0,
+            "contribution": 0,
+            "explanation": "no contradicted evidence"
+          },
+          {
+            "name": "dependencyImportance",
+            "weight": 0.15,
+            "value": 0,
+            "contribution": 0,
+            "explanation": "no affected dependencies"
+          },
+          {
+            "name": "changeSeverity",
+            "weight": 0.15,
+            "value": 0,
+            "contribution": 0,
+            "explanation": "triggering change severity 0"
+          },
+          {
+            "name": "decisionAge",
+            "weight": 0.1,
+            "value": 0.7791666666666667,
+            "contribution": 0.07791666666666668,
+            "explanation": "decision is 70 days old, saturates at 90"
+          },
+          {
+            "name": "reviewDeadline",
+            "weight": 0.1,
+            "value": 1,
+            "contribution": 0.1,
+            "explanation": "review overdue by 10 day(s)"
+          }
+        ]
+      }
+    }
+  ]
+}
