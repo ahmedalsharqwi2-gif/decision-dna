@@ -26,7 +26,7 @@
 > | 15. Professional interface | Done: UI Kit panel + Custom UI SPA with empty/loading/error/permission states, accessible graph fallback; visual check on install not yet verified |
 > | 16. Synthetic judge demo | Scenario scripted in docs/DEMO_SCRIPT.md (PAY synthetic, labelled); recording not yet done |
 > | 17. Testing | 165/165 unit + tsc clean; forge lint clean 2026-12-02; full real-install E2E not yet verified |
-> | 18. Competition compliance | Rules re-verified 2026-12-02 from codegeist2026.devpost.com/rules (deadline Dec 22 2026 12:00 PT, video <5min public YouTube English, sharing-link install, Best Agents via rovo:agent); no app.licensing block kept. Fresh judge-link install not yet verified |
+> | 18. Competition compliance | Rules re-verified 2026-12-02 from codegeist2026.devpost.com/rules (deadline Dec 22 2026 12:00 PT, video <5min public YouTube English, sharing-link install, Best Agents via rovo:agent); no app.licensing block kept. Fresh judge-link install verified on a Jira-only site 2026-12-02 |
 > | 19. Video | Script final (4:20 target) in docs/DEMO_SCRIPT.md; recording + subtitles + master not yet done (needs dev-site footage) |
 > | 20. Documentation | Done: README + docs/ (this matrix, ARCHITECTURE, DRIFT_RULES, RISK_MODEL, DATA_MODEL, SECURITY_PRIVACY, MANIFEST, JUDGING_EVIDENCE, INSTALLATION, DEVPOST_DESCRIPTION, DEMO_SCRIPT, VIDEO_NARRATION, CROSS_PRODUCT_STORAGE, POST_COMPETITION_BRIDGE_TEXT, COMMERCIAL_ROADMAP + docs/verification/ captured outputs) |
 > | 21. Final delivery | Pending: delivery after live verification completes |
@@ -233,7 +233,7 @@ A-D.
 | --- | --- |
 | Verify current official Codegeist 2026 rules (deadline, eligibility, categories, video, installation link, repo, disclosures, originality, licensing) | **Pending** — research from official rules page next |
 | Judge-installable via supported sharing mechanism; no licensing/Marketplace | **Implemented** — no `app.licensing` block, sharing-link model documented |
-| Fresh-install verification via judge distribution link | **Blocked** — needs a fresh-site install via the sharing link |
+| Fresh-install verification via judge distribution link | **Verified** 2026-12-02 on a fresh Jira-only site using the Jira-only link; seed (needs PAY space) and R-REOPEN risk 45 verified; Confluence-side, Rovo and review steps not run there |
 
 ## 19. Competition video
 

@@ -4,13 +4,16 @@ Installed the app? These three steps show the core story fastest.
 Full walkthrough: docs/DEMO_SCRIPT.md. Full installation guide:
 docs/INSTALLATION.md.
 
+Install links: see docs/INSTALLATION.md (Jira-only link is the main one).
+
 ## 1. Load the demo decision (about 1 minute)
 
-Open any Jira issue in the PAY project and find **DecisionDNA** in the
+Prerequisite on a fresh site: create a team-managed Jira space with key
+**PAY** and three work items (PAY-1..3); the demo data is fixed to PAY.
+Then open PAY-1 and find **DecisionDNA** in the
 right sidebar. Click **Load demo data (PAY, synthetic)**.
 
-You should see: a decision card appear ("Approve v2.4 release", clearly
-labelled synthetic) with a risk score, its band, and the per-factor
+You should see: a decision card appear ("Demo decision: PAY rollout approved (SYNTHETIC)") with a risk score, its band, and the per-factor
 breakdown under it.
 
 ## 2. Trigger real drift (about 2 minutes)

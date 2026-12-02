@@ -1,12 +1,32 @@
 # DecisionDNA installation
 
-## For competition judges (developer-console sharing link)
+## Judge install links (developer-console sharing links)
+
+- **Main link (Jira-only site, or any site with Jira):**
+  https://developer.atlassian.com/console/install/571dcd5e-3f9d-4408-8ddf-4ddaf2331fca?signature=AYABeNDDqoTO9P3nt3znBbM5lSUAAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucB5YaJfuJiEqN2ntYvB8I98QAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDEyNnnmo%2F9SKChxEbwIBEIA7I5rSUGw%2BcB0uGTBeDznahCAK3UKfnVH3sBHZQ%2BuM1tTMXoE4mN%2BQmi%2F6DBsQDy2xsJlB%2FTQ7BgId%2BRwAB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgFNWLLUs7Bn1V2OlsXx0zFFAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQMEEKbySZwQ5ZahF9%2BAgEQgDsl3Lik%2BTzm7H8O0lEvE18w8FCu4UpHXhr%2F2sEOr5G6KVQO%2B%2F6roSJxBw3ha1HExyHV1E0FLBL0qDm0SQAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEAV1etWSO%2BtO1A82LtRcJb0oAAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAysHWWkG7ZZPnR9u%2BoCARCAOxbbeDcEJlROsNjgNVfr2AZHyZM1x9yadUhHxOcaT6B05gYPebyPM%2BtcQeRbF6%2Btivz16MllejMCVW%2FrAgAAAAAMAAAQAAAAAAAAAAAAAAAAAFwxFAPEAhffWZZL9MxJzRT%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADJHS0EcpY7K2tQFyJxnav52Jg7j8bZAvJpxtakBITvrCE7WzLUnD1SMniXfB2SpPaqotAd50Otuhgaj554W1cHbVZs%3D&product=jira
+- **Secondary link (site that has both Jira and Confluence):**
+  https://developer.atlassian.com/console/install/571dcd5e-3f9d-4408-8ddf-4ddaf2331fca?signature=AYABeNDDqoTO9P3nt3znBbM5lSUAAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucB5YaJfuJiEqN2ntYvB8I98QAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDEyNnnmo%2F9SKChxEbwIBEIA7I5rSUGw%2BcB0uGTBeDznahCAK3UKfnVH3sBHZQ%2BuM1tTMXoE4mN%2BQmi%2F6DBsQDy2xsJlB%2FTQ7BgId%2BRwAB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgFNWLLUs7Bn1V2OlsXx0zFFAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQMEEKbySZwQ5ZahF9%2BAgEQgDsl3Lik%2BTzm7H8O0lEvE18w8FCu4UpHXhr%2F2sEOr5G6KVQO%2B%2F6roSJxBw3ha1HExyHV1E0FLBL0qDm0SQAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEAV1etWSO%2BtO1A82LtRcJb0oAAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAysHWWkG7ZZPnR9u%2BoCARCAOxbbeDcEJlROsNjgNVfr2AZHyZM1x9yadUhHxOcaT6B05gYPebyPM%2BtcQeRbF6%2Btivz16MllejMCVW%2FrAgAAAAAMAAAQAAAAAAAAAAAAAAAAAFwxFAPEAhffWZZL9MxJzRT%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADJHS0EcpY7K2tQFyJxnav52Jg7j8bZAvJpxtakBITvrCE7WzLUnD1SMniXfB2SpPaqotAd50Otuhgaj554W1cHbVZs%3D&product=confluence&product=jira
+
+Why two links: the install picker lists only sites that have every product
+named in the link. On a fresh free Jira-only site the Jira + Confluence link
+did not list the site; the Jira-only link listed it and the install
+succeeded (verified 2026-12-02). The links carry only the app's public
+install id and a distribution signature; they grant no access to any data.
+
+## For competition judges (steps)
 
 1. Open the installation link from the Devpost submission (it starts with
    `https://developer.atlassian.com/console/install/`).
 2. Sign in with your Atlassian account and pick the cloud site you want to
-   install on (any site where you are an admin; a free Jira + Confluence
-   site works).
+   install on (any site where you are an admin). The install picker only
+   lists sites that have every product named in the link. Verified on a
+   fresh free Jira-only site: the Jira + Confluence link did not list it,
+   while the Jira-only link listed it and installed successfully. So:
+   - Jira-only site: use the **Jira-only link** (main judge link).
+   - Site with Jira and Confluence: use the Jira + Confluence link (secondary).
+   Both links are in the Devpost submission text.
+   Before step 5, create a Jira space with the key **PAY** (see "Demo data
+   prerequisite" below).
 3. Approve the requested scopes (listed and explained in
    docs/MANIFEST.md#permissions; the app makes no external calls).
 4. When the install finishes, enable the app on the site if prompted.
@@ -17,6 +37,17 @@
 6. Explore: the project page and global page (Apps -> DecisionDNA), the
    Confluence global page (route `decisiondna`), and the "DecisionDNA
    Decision Health" macro in Confluence.
+
+### Demo data prerequisite: a PAY project
+
+The synthetic demo data is fixed to project key **PAY** and issues PAY-1,
+PAY-2 and PAY-3. On a site without a PAY project, "Load demo data" still
+reports success, but issues in other projects (for example KAN-1) show the
+empty state, because the demo decisions belong to project PAY. Verified on a
+fresh site. To use the demo: create a team-managed Jira space with key PAY
+(free, Kanban template), create three work items (they become PAY-1..3),
+then open PAY-1 and use the DecisionDNA panel. Reopening PAY-1
+(Done -> To Do) was verified live to raise rule R-REOPEN with risk 45.
 
 ### Rovo agent (Best Agents bonus)
 
