@@ -70,24 +70,61 @@ export class SignalWriter {
 
     if (written.length > 0 || skippedDuplicates.length > 0) {
       // Also runs for duplicates so decisions scored before this model was wired in self-heal.
-      const risk = await this.computeRiskResult(decision, decisionId, now);
-      if (risk.score !== decision.riskScore) {
-        await appendDecisionAudit(this.store, {
-          decisionId,
-          at: now,
-          actorId: 'app',
-          action: 'risk-recalculated',
-          field: 'riskScore',
-          summary: `Risk recalculated: ${decision.riskScore} -> ${risk.score} (${risk.band})`,
-        });
-      }
-      if (written.length > 0 || risk.score !== decision.riskScore) {
-        decision.riskScore = risk.score;
-        decision.riskFactors = risk.factors;
-        await this.store.set(ENTITY.decision, dKey, decision);
-      }
+      // Recompute re-reads the decision and all signals, so a concurrent dismissal is not overwritten with stale data.
+      await this.recompute(projectKey, decisionId, now);
     }
     return { written, skippedDuplicates };
+  }
+
+  /**
+   * Recomputes score, per-factor breakdown, band-driving state and drift state
+   * from the decision's ACTIVE signals (open or under-review) only. Dismissed
+   * and resolved signals stay in storage and in the audit chain but no longer
+   * contribute. Idempotent and self-healing: safe to call after any signal
+   * state change, and re-running it after a partial failure converges to the
+   * same result. It re-reads the decision and signals at call time.
+   */
+  async recompute(projectKey: string, decisionId: string, now: string): Promise<{ changed: boolean; riskScore: number; driftState: DecisionRecord['driftState'] }> {
+    const dKey = decisionKey(projectKey, decisionId);
+    const decision = await this.store.get<DecisionRecord>(ENTITY.decision, dKey);
+    if (!decision) throw new Error(`Decision ${decisionId} not found in ${projectKey}`);
+    const rows = await this.store.queryByPartition<DriftSignalRecord>(ENTITY.driftSignal, 'by-decision', decisionId);
+    const active = rows.map((r) => r.value).filter((v) => v.state === 'open' || v.state === 'under-review');
+    const driftState: DecisionRecord['driftState'] = active.some((v) => v.kind === 'confirmed')
+      ? 'violated'
+      : active.some((v) => v.kind === 'potential')
+        ? 'flagged'
+        : 'clear';
+    const risk = await this.computeRiskResult(decision, decisionId, now);
+    const scoreChanged = risk.score !== decision.riskScore;
+    const stateChanged = driftState !== decision.driftState;
+    const factorsChanged = JSON.stringify(risk.factors) !== JSON.stringify(decision.riskFactors ?? []);
+    if (scoreChanged) {
+      await appendDecisionAudit(this.store, {
+        decisionId,
+        at: now,
+        actorId: 'app',
+        action: 'risk-recalculated',
+        field: 'riskScore',
+        summary: `Risk recalculated: ${decision.riskScore} -> ${risk.score} (${risk.band})`,
+      });
+    }
+    const rank = { clear: 0, flagged: 1, violated: 2 } as const;
+    // Raising is already audited as signal-raised; only a downgrade needs its own audit entry.
+    if (stateChanged && rank[driftState] < rank[decision.driftState]) {
+      await appendDecisionAudit(this.store, {
+        decisionId,
+        at: now,
+        actorId: 'app',
+        action: 'risk-recalculated',
+        field: 'driftState',
+        summary: `Drift state recalculated from active signals: ${decision.driftState} -> ${driftState}`,
+      });
+    }
+    if (scoreChanged || stateChanged || factorsChanged) {
+      await this.store.set(ENTITY.decision, dKey, { ...decision, riskScore: risk.score, riskFactors: risk.factors, driftState });
+    }
+    return { changed: scoreChanged || stateChanged || factorsChanged, riskScore: risk.score, driftState };
   }
 
   /**

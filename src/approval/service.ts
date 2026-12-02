@@ -1,3 +1,4 @@
+import { SignalWriter } from '../registry/signal-writer';
 import { appendDecisionAudit } from '../audit/writer';
 import { assertNoEmptyStrings, decisionKey, opLockKey, reviewKey, signalKey } from '../domain/keys';
 import {
@@ -204,6 +205,7 @@ export class ApprovalService {
       `Signal ${signalId} dismissed by ${review.routedTo ?? 'reviewer'}: ${reason}`);
     await this.store.set(ENTITY.review, reviewKey(signalId), updated);
     await this.saveSignal(decisionId, signalId, { ...signal, state: 'dismissed' });
+    await new SignalWriter(this.store).recompute(projectKey, decisionId, ctx.now);
     return updated;
   }
 
@@ -246,6 +248,7 @@ export class ApprovalService {
       `Signal ${signalId} resolved by assumption update`);
     await this.store.set(ENTITY.review, reviewKey(signalId), updated);
     await this.saveSignal(decisionId, signalId, { ...signal, state: 'resolved' });
+    await new SignalWriter(this.store).recompute(projectKey, decisionId, ctx.now);
     return updated;
   }
 
@@ -267,6 +270,7 @@ export class ApprovalService {
       `Review for signal ${signalId} closed${review.jiraIssueKey ? ` (Jira issue ${review.jiraIssueKey})` : ''}`);
     await this.store.set(ENTITY.review, reviewKey(signalId), updated);
     await this.saveSignal(decisionId, signalId, { ...signal, state: 'resolved' });
+    await new SignalWriter(this.store).recompute(projectKey, decisionId, ctx.now);
     return updated;
   }
 

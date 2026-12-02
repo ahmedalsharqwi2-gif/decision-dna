@@ -131,6 +131,8 @@ describe('decision timeline (section 6)', () => {
       'review-requested',
       'review-confirmed',
       'verdict-recorded',
+      'risk-recalculated',
+      'risk-recalculated',
     ]);
     // Chronological order
     const ats = timeline.map((e) => e.at);
