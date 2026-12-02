@@ -6,6 +6,7 @@ import ForgeReconciler, {
   Form,
   Heading,
   Inline,
+  Label,
   Lozenge,
   SectionMessage,
   Stack,
@@ -109,9 +110,12 @@ const RegisterForm = ({ onRegistered }) => {
     <Box>
       <Heading size="xsmall">Register this page as a decision source</Heading>
       <Form onSubmit={handleSubmit(onSubmit)} submitButtonText={submitting ? 'Registering...' : 'Register decision'}>
-        <Textfield label="Decision title" name="title" {...register('title')} />
-        <Textfield label="Jira project key (for manager routing)" name="projectKey" {...register('projectKey')} placeholder="PAY" />
-        <Textfield label="Review deadline (optional, YYYY-MM-DD)" name="reviewDeadline" {...register('reviewDeadline')} />
+        <Label labelFor={getFieldId('title')}>Decision title</Label>
+        <Textfield name="title" {...register('title')} placeholder="Approve v2.4 release" />
+        <Label labelFor={getFieldId('projectKey')}>Jira project key (for manager routing)</Label>
+        <Textfield name="projectKey" {...register('projectKey')} placeholder="PAY" />
+        <Label labelFor={getFieldId('reviewDeadline')}>Review deadline (optional, YYYY-MM-DD)</Label>
+        <Textfield name="reviewDeadline" {...register('reviewDeadline')} placeholder="2027-03-31" />
       </Form>
       {formError && (
         <SectionMessage appearance="error" title="Registration failed">

@@ -31,6 +31,28 @@ forge install --site <your-site>.atlassian.net --product jira
 forge install --site <your-site>.atlassian.net --product confluence
 ```
 
+
+## If the DecisionDNA panel does not appear in a project
+
+The work-item layout is configured per space (project) and per work type,
+so a new space can hide the app's panel even when it shows elsewhere. You
+must be a Jira or space admin to change it
+(source: https://support.atlassian.com/jira-cloud-administration/docs/configure-issue-layout/):
+
+1. Open any work item in that space, select Configure (gear) in the
+   sidebar, then Work item view; or go to the space sidebar ->
+   More actions (...) -> Space settings -> Work items -> Layout ->
+   Edit work item layout.
+2. Entries in the hidden "Fields" section do not appear on the work item.
+   Use the search bar there to find the DecisionDNA entry and drag it into
+   the "Context fields" section (above the "hide when empty" line to keep
+   it in the Details group).
+3. Select Save changes and reload the work item.
+
+Repeat per work type if the space uses separate layouts. The sidebar glance
+("DecisionDNA") is always registered by the app itself; only its position
+in the layout is space-managed.
+
 License: MIT (see LICENSE). No secrets are stored in this repository.
 
 ## Tier 2 additions
