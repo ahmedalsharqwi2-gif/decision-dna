@@ -11,6 +11,7 @@ import {
   type Citation,
 } from '../rovo/actions';
 import { KvsEntityStore } from './storage-adapter';
+import { projectAccess } from './project-access';
 
 /**
  * Forge-facing wrappers for the DecisionDNA Analyst's read-only actions.
@@ -65,6 +66,12 @@ function str(inputs: Inputs, key: string): string | undefined {
   return typeof v === 'string' && v.trim().length > 0 ? v.trim() : undefined;
 }
 
+/** Section 11: Rovo answers only cover projects the asking user can browse. */
+async function gate(projectKey: string): Promise<{ ok: false; error: string; citations: []; data: Record<string, never> } | null> {
+  if (await projectAccess.canBrowseProject(projectKey)) return null;
+  return { ok: false, error: `Access denied: you cannot browse project ${projectKey}`, citations: [], data: {} };
+}
+
 async function finish(result: ActionResult) {
   const baseUrl = await siteBaseUrl();
   return { ...result, citations: withUrls(result.citations, baseUrl) };
@@ -75,6 +82,7 @@ export const decisionDetails = async (request: unknown) => {
   const projectKey = str(inputs, 'projectKey');
   const decisionId = str(inputs, 'decisionId');
   if (!projectKey || !decisionId) return { ok: false, error: 'projectKey and decisionId are required', citations: [], data: {} };
+  const denied = await gate(projectKey); if (denied) return denied;
   return finish(await getDecisionDetails(store, projectKey, decisionId));
 };
 
@@ -82,6 +90,7 @@ export const driftSignals = async (request: unknown) => {
   const inputs = inputsOf(request);
   const projectKey = str(inputs, 'projectKey');
   if (!projectKey) return { ok: false, error: 'projectKey is required', citations: [], data: {} };
+  const denied = await gate(projectKey); if (denied) return denied;
   return finish(await getDriftSignals(store, projectKey, str(inputs, 'decisionId')));
 };
 
@@ -90,6 +99,7 @@ export const riskBreakdown = async (request: unknown) => {
   const projectKey = str(inputs, 'projectKey');
   const decisionId = str(inputs, 'decisionId');
   if (!projectKey || !decisionId) return { ok: false, error: 'projectKey and decisionId are required', citations: [], data: {} };
+  const denied = await gate(projectKey); if (denied) return denied;
   return finish(await getRiskBreakdown(store, projectKey, decisionId));
 };
 
@@ -98,6 +108,7 @@ export const decisionTimeline = async (request: unknown) => {
   const projectKey = str(inputs, 'projectKey');
   const decisionId = str(inputs, 'decisionId');
   if (!projectKey || !decisionId) return { ok: false, error: 'projectKey and decisionId are required', citations: [], data: {} };
+  const denied = await gate(projectKey); if (denied) return denied;
   return finish(await getDecisionTimeline(store, projectKey, decisionId));
 };
 
@@ -106,12 +117,24 @@ export const impactedDecisions = async (request: unknown) => {
   const projectKey = str(inputs, 'projectKey');
   const decisionId = str(inputs, 'decisionId');
   if (!projectKey || !decisionId) return { ok: false, error: 'projectKey and decisionId are required', citations: [], data: {} };
+  const denied = await gate(projectKey); if (denied) return denied;
   return finish(await getImpactedDecisions(store, projectKey, decisionId));
 };
 
 export const decisionsForReview = async (request: unknown) => {
   const inputs = inputsOf(request);
-  return finish(await getDecisionsForReview(store, str(inputs, 'projectKey')));
+  const projectKey = str(inputs, 'projectKey');
+  if (projectKey) {
+    const denied = await gate(projectKey);
+    if (denied) return denied;
+    return finish(await getDecisionsForReview(store, projectKey));
+  }
+  const result = await getDecisionsForReview(store, undefined);
+  const items = (result.data as { decisionsRequiringReview?: { projectKey?: string }[] }).decisionsRequiringReview ?? [];
+  const keys = [...new Set(items.map((i) => i.projectKey).filter((k): k is string => typeof k === 'string'))];
+  const accessible = new Set(await projectAccess.filterAccessibleProjects(keys));
+  const filtered = items.filter((i) => i.projectKey && accessible.has(i.projectKey));
+  return finish({ ...result, data: { ...(result.data as object), decisionsRequiringReview: filtered } });
 };
 
 export const ownerQuestions = async (request: unknown) => {
@@ -119,5 +142,6 @@ export const ownerQuestions = async (request: unknown) => {
   const projectKey = str(inputs, 'projectKey');
   const decisionId = str(inputs, 'decisionId');
   if (!projectKey || !decisionId) return { ok: false, error: 'projectKey and decisionId are required', citations: [], data: {} };
+  const denied = await gate(projectKey); if (denied) return denied;
   return finish(await getOwnerQuestions(store, projectKey, decisionId));
 };

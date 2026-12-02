@@ -11,6 +11,7 @@ import { riskBand } from '../risk/model';
 import { listProjectDecisions } from '../panels/project-view';
 import { loadDriftConfig } from './config-loader';
 import { KvsEntityStore } from './storage-adapter';
+import { projectAccess } from './project-access';
 
 /**
  * Forge-facing resolver behind the Jira project page, Jira global page and
@@ -76,7 +77,10 @@ async function decisionSummary(projectKey: string, decisionId: string, record: D
 
 /** Global overview: registry, health, risk distribution, open signals, review queue. */
 resolver.define('getGlobalOverview', async ({ context }: { context: PageContext }) => {
-  const decisions = await loadAllDecisions(store);
+  actorIdOf(context);
+  const all = await loadAllDecisions(store);
+  const accessible = new Set(await projectAccess.filterAccessibleProjects([...new Set(all.map((d) => d.projectKey))]));
+  const decisions = all.filter((d) => accessible.has(d.projectKey));
   const summaries = [] as Awaited<ReturnType<typeof decisionSummary>>[];
   for (const d of decisions) summaries.push(await decisionSummary(d.projectKey, d.decisionId, d.record));
 
@@ -123,32 +127,39 @@ resolver.define('getGlobalOverview', async ({ context }: { context: PageContext 
 });
 
 resolver.define('getProjectOverview', async ({ payload, context }: { payload: { projectKey: string }; context: PageContext }) => {
+  actorIdOf(context);
+  await projectAccess.assertProjectAccess(payload.projectKey);
   const rows = await listProjectDecisions(store, payload.projectKey);
   return { projectKey: payload.projectKey, decisions: rows };
 });
 
 resolver.define('getDecisionGraph', async ({ payload, context }: { payload: { projectKey: string; decisionId: string }; context: PageContext }) => {
   actorIdOf(context);
+  await projectAccess.assertProjectAccess(payload.projectKey);
   return buildDecisionGraph(store, payload.projectKey, payload.decisionId);
 });
 
 resolver.define('getProjectGraph', async ({ payload, context }: { payload: { projectKey: string }; context: PageContext }) => {
   actorIdOf(context);
+  await projectAccess.assertProjectAccess(payload.projectKey);
   return buildProjectGraph(store, payload.projectKey);
 });
 
 resolver.define('getImpact', async ({ payload, context }: { payload: { projectKey: string; decisionId: string }; context: PageContext }) => {
   actorIdOf(context);
+  await projectAccess.assertProjectAccess(payload.projectKey);
   return analyzeImpact(store, payload.projectKey, payload.decisionId);
 });
 
 resolver.define('getTimeline', async ({ payload, context }: { payload: { projectKey: string; decisionId: string }; context: PageContext }) => {
   actorIdOf(context);
+  await projectAccess.assertProjectAccess(payload.projectKey);
   return buildTimeline(store, payload.projectKey, payload.decisionId);
 });
 
 resolver.define('getDecisionDetail', async ({ payload, context }: { payload: { projectKey: string; decisionId: string }; context: PageContext }) => {
   actorIdOf(context);
+  await projectAccess.assertProjectAccess(payload.projectKey);
   const decision = await store.get<DecisionRecord>(ENTITY.decision, decisionKey(payload.projectKey, payload.decisionId));
   if (!decision) throw new Error(`Decision ${payload.decisionId} not found in ${payload.projectKey}`);
   const versions = await registry.getVersionHistory(payload.decisionId);
@@ -164,7 +175,13 @@ resolver.define('getDecisionDetail', async ({ payload, context }: { payload: { p
 resolver.define('searchDecisions', async ({ payload, context }: { payload: { query?: string; projectKey?: string; driftState?: string }; context: PageContext }) => {
   actorIdOf(context);
   let decisions = await loadAllDecisions(store);
-  if (payload.projectKey) decisions = decisions.filter((d) => d.projectKey === payload.projectKey);
+  if (payload.projectKey) {
+    await projectAccess.assertProjectAccess(payload.projectKey);
+    decisions = decisions.filter((d) => d.projectKey === payload.projectKey);
+  } else {
+    const accessible = new Set(await projectAccess.filterAccessibleProjects([...new Set(decisions.map((d) => d.projectKey))]));
+    decisions = decisions.filter((d) => accessible.has(d.projectKey));
+  }
   if (payload.driftState) decisions = decisions.filter((d) => d.record.driftState === payload.driftState);
   const q = payload.query?.trim().toLowerCase();
   if (q) {
@@ -180,6 +197,7 @@ resolver.define('searchDecisions', async ({ payload, context }: { payload: { que
 /** The one mutation exposed to pages: per-field audited, authz-enforced update. */
 resolver.define('updateDecision', async ({ payload, context }: { payload: { projectKey: string; decisionId: string; patch: DecisionPatch }; context: PageContext }) => {
   const actorId = actorIdOf(context);
+  await projectAccess.assertProjectAccess(payload.projectKey);
   return registry.updateDecision(payload.projectKey, payload.decisionId, payload.patch, actorId, new Date().toISOString());
 });
 
