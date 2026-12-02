@@ -59,7 +59,7 @@ cross-product synchronization claim. See docs/CROSS_PRODUCT_STORAGE.md.
 | Panel in company-managed project (DEM) | **OPEN ISSUE** - layout Fields search did not list the entry; cause under investigation |
 | Macro frame height retest (editor + view mode) | **PENDING LIVE** after the a66f9f7 minHeight fix |
 | Two-account manager/non-manager workflow | **PENDING LIVE** - second test account approved 2026-12-02 15:53 |
-| Rovo agent answering on the site | **PENDING LIVE** - owner approval given 2026-12-02 16:03 Cairo (relayed to the integrator); on activation, redeploy/reinstall (ROVO-1239) and test all 7 actions, mutation refusal, prompt-injection resistance, and which installation's store the actions read |
+| Rovo agent answering on the site | **PENDING LIVE** - approved by Ahmed 2026-12-02 16:05 Cairo on the integrator channel, free only, NOT RUN. Atlassian docs say Rovo needs a paid plan and a non-gmail org domain, so live Rovo is not enabled; the Rovo actions are covered by unit tests with synthetic content only |
 | Fresh judge-link install | **PENDING LIVE** - production deploy + sharing link approved 2026-12-02 15:53 |
 
 ## Demo evidence
