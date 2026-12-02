@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "description": "DecisionDNA: decision drift detection for Jira and Confluence (Codegeist 2026)",
-  "license": "UNLICENSED",
+  "license": "MIT",
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "test": "npm run build && node --test dist/test/*.test.js"

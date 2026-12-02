@@ -6,6 +6,19 @@ drift rule engine, the audit hash chain, the risk model, and the dependency
 graph, all unit-tested locally with no Forge dev site required. Tier 2 adds the
 manager-approval workflow and the Jira issue panel.
 
+## Setup (Forge)
+
+```sh
+npm ci && npm run build && npm test     # 90 tests
+npm i -g @forge/cli && forge login
+forge register                           # first time only; keeps your own app id in manifest.yml
+forge lint && forge deploy
+forge install --site <your-site>.atlassian.net --product jira
+forge install --site <your-site>.atlassian.net --product confluence
+```
+
+License: MIT (see LICENSE). No secrets are stored in this repository.
+
 ## Tier 2 additions
 
 | Area | Path | Status |
