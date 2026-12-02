@@ -4,7 +4,7 @@ Every competition claim maps to verifiable evidence. Nothing below claims
 an unverified result: each live item is marked Verified (with date and
 evidence) or Not yet verified.
 
-Code head: 7433028 (2026-12-02). Later commits are documentation-only.
+Deployed code: commit 09cab34 (development 2.24.0, production 2.4.0); test and manifest evidence captured at an equivalent code state (file names carry the capture ID 7433028). Later commits are documentation-only.
 Test count: **165/165** (clean-environment run, capture:
 docs/verification/test-output-7433028.txt). The 165 count includes the
 Rovo decision-reference lookup regressions (issue-key / exact-title /
@@ -65,7 +65,7 @@ cross-product synchronization claim. See docs/CROSS_PRODUCT_STORAGE.md.
 | Panel in a company-managed project (DEM) | **Open issue** - the panel entry did not appear in the layout Fields search; not verified, not claimed |
 | Macro frame height retest (editor + view mode) | **Not yet verified** |
 | Two-account manager / non-manager workflow | **Not yet verified** live (covered by automated tests: non-manager rejection, manager confirm, single issue) |
-| Rovo agent answering on the site | **Partially verified**. All seven action functions were invoked 2026-12-02 14:52-15:03Z (log capture: docs/FORGE_LOG_CAPTURE.txt; two actions succeeded on retry after one transient failure). Rovo chat verified for the decision-details action: the DecisionDNA Analyst answered "Decision Details: EO-2" with the correct stored fields (screenshot evidence, 2026-12-02); this also verifies the issue-key lookup (EO-2, not a uuid). Mutation-refusal, prompt-injection and store-affinity checks: **not yet verified** |
+| Rovo agent answering on the site | **Partially verified**. All seven action functions were invoked 2026-12-02 14:52-15:03Z (log capture: docs/FORGE_LOG_CAPTURE.txt; two actions failed on the first try at 15:00:16Z and succeeded on retry at 15:00:19Z; root cause inferred, not proven). Rovo chat verified for the decision-details action: the DecisionDNA Analyst answered "Decision Details: EO-2" with the correct stored fields (screenshot evidence, 2026-12-02); this also verifies the issue-key lookup (EO-2, not a uuid). Mutation-refusal, prompt-injection and store-affinity checks: **not yet verified** |
 | Fresh install via the judge sharing link | **Not yet verified** - the official installation link is generated and the install page loads; a fresh-site install run is in progress |
 | Rovo live on a fresh site | **Not yet verified** |
 
