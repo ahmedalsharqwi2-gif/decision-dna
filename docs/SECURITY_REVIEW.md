@@ -1,10 +1,10 @@
 # DecisionDNA security review (pre-submission)
 
-Scope: the Forge app at head 90d96bd. Live verification site (integrator-reported): one-atlas-mcjn.atlassian.net development; installs on decisiondna-dev1.atlassian.net.
+Scope: the Forge app at head 7433028 (later commits are documentation-only).
+Live verification site: one-atlas-mcjn.atlassian.net (development);
+installs also on decisiondna-dev1.atlassian.net.
 Status tags: [unit-tested] = covered by the 165-test local suite;
-[PENDING LIVE: X] = live verification item from the integrator checklist
-(A baseline+deploy, B macro retest, C Jira matrix, D sweep, E concurrency,
-F second account, G production+judge link, H footage, I Rovo, J lifecycle).
+[not yet verified] = built and unit-tested; live verification outstanding.
 Companion doc: docs/SECURITY_PRIVACY.md (data residency, storage,
 authorization details).
 
@@ -19,12 +19,12 @@ Mitigation: every resolver that returns stored data passes through the
 per-user project-access gate (src/forge/project-access.ts), which checks
 Jira browse permission AS THE CALLING USER, fail-closed. Applied to the
 pages SPA, the macro, and all seven Rovo action handlers.
-[unit-tested: test/project-access.test.ts] [PENDING LIVE: F - two-account
+[unit-tested: test/project-access.test.ts] [not yet verified: two-account
 matrix incl. Project A user vs private Project B records, restricted
 issues, restricted Confluence content, and stored-summary bypass attempts]
 
 Known boundary: project-level access checks alone are not treated as proof
-of issue-level or page-level authorization; the live matrix in F records
+of issue-level or page-level authorization; the live verification matrix records
 the actual behavior per surface.
 
 ### T2. Approval authorization bypass
@@ -40,10 +40,9 @@ reviewer comes only from the trusted app lifecycle event payload
 resolvers record nothing about openers.
 [unit-tested: test/authz.test.ts, test/approval.test.ts,
 test/lifecycle-installer.test.ts, test/fallback-default.test.ts]
-[PENDING LIVE: F - unauthorized confirm attempt, manager confirm,
-fallback-hijack attempt; J - lifecycle log line still unexplained on
-2.13->2.14, integrator confirms the trigger module in the developer
-console]
+[not yet verified: unauthorized confirm attempt, manager confirm,
+fallback-hijack attempt; lifecycle log line still unexplained on
+2.13->2.14; trigger module confirmation in the developer console pending]
 
 ### T3. Concurrent or interrupted writes
 
@@ -57,7 +56,7 @@ stale-lock reclamation, lock release on Jira failure; per-decision
 serialized audit writer with FAIL_IF_EXISTS + jittered retry.
 [unit-tested: test/audit-concurrency.test.ts - "two overlapping confirms
 create exactly one Jira issue", orphan adoption, stale-lock reclaim]
-[PENDING LIVE: E - live simultaneous-confirm run, kill-window test,
+[not yet verified: live simultaneous-confirm run, kill-window test,
 exactly-one-issue verification, chain-consistency check after concurrent
 writes]
 
@@ -85,7 +84,7 @@ Mitigation (Rovo): the agent is structurally read-only - only GET actions
 are registered, so there is no mutation action to invoke; its prompt
 forbids mutations and unsourced claims; actions apply the asking user's
 permissions (T1). [unit-tested: test/rovo-actions.test.ts]
-[PENDING LIVE: I - live mutation-refusal test, prompt-injection test with
+[not yet verified: live mutation-refusal test, prompt-injection test with
 hostile instructions planted in synthetic Jira/Confluence content,
 citation-verbatim check, and confirmation of which installation's store
 the actions read]
@@ -105,9 +104,9 @@ Decision (owner, 2026-12-02): NO webtrigger bridge and no
 external.fetch.backend for this submission, specifically to keep the
 consent screen and egress surface unchanged; the bridge design is archived
 as a post-competition option (docs/CROSS_PRODUCT_STORAGE.md,
-docs/POST_COMPETITION_BRIDGE_TEXT.md). This also forecloses the insecure
-public-webtrigger workaround the owner's directive forbids.
-[PENDING LIVE: A - forge lint + deploy record; G - consent-screen wording
+docs/POST_COMPETITION_BRIDGE_TEXT.md). No public
+webtrigger endpoint is used.
+[not yet verified: forge lint + deploy record; consent-screen wording
 verbatim from the production install]
 
 ### T7. Cross-product storage assumption
@@ -122,7 +121,7 @@ stored=0 vs 2 Jira-side) but was not independently proven by a write.
 Confluence is scoped to health display only (final owner decision);
 macro-side registration is paused with a user-visible note so no write can
 silently land in the wrong store. All docs use the documented/consistent
-wording. [PENDING LIVE: B - macro retest incl. paused-notice render]
+wording. [not yet verified: macro retest incl. paused-notice render]
 
 ### T8. Demo-data contamination
 
@@ -137,8 +136,8 @@ test project (PAY). [unit-tested] [verified on install: seed flow]
 
 - Audit chain is tamper-evident within the Forge trust boundary (T4).
 - Company-managed (DEM) panel visibility unresolved; disclosed in README,
-  INSTALLATION and the submission text instead of claimed [PENDING LIVE: C].
+  INSTALLATION and the submission text instead of claimed [not yet verified].
 - Rovo action storage-installation affinity unverified until activation;
-  if actions read an empty store, that is surfaced, not worked around (I).
+  if actions read an empty store, that is surfaced, not worked around (not yet verified).
 - Lifecycle log line absence after 2.13/2.14 upgrades unexplained;
-  fallback identity capture is code-verified, live log confirmation is J.
+  fallback identity capture is code-verified; live log confirmation not yet verified.

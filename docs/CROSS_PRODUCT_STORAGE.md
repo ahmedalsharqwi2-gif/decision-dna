@@ -1,6 +1,6 @@
 # Cross-product storage: the problem and the bridge plan
 
-STATUS (DECIDED 2026-12-02, Ahmed): the scoped-down variant is FINAL for
+STATUS (DECIDED 2026-12-02, project owner): the scoped-down variant is FINAL for
 the competition submission. No webtrigger bridge, no manifest or consent
 changes. Confluence modules are health display only, macro registration
 stays paused in the UI, and no document claims a shared cross-product
@@ -72,7 +72,7 @@ Confluence" thread; an Atlassian RFC for a native solution is pending):
   trigger URL (Confluence side calls it via fetch). OAuth scopes stay
   exactly the 7 we have; `external.fetch` is a separate permission
   section, not a scope. This changes the consent screen's wording
-  ("send data out of Atlassian" to our own app's URL) - Ahmed must see
+  ("send data out of Atlassian" to our own app's URL) - the project owner must see
   this before we build it.
 - Alternative to external.fetch: none within Forge for same-app
   cross-installation calls today.

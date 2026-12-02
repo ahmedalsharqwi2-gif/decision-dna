@@ -38,7 +38,7 @@ Prerequisites: Node 22+, Forge CLI v16+ (`npm i -g @forge/cli`), logged in
 git clone https://github.com/ahmedalsharqwi2-gif/decision-dna
 cd decision-dna
 git checkout dev/decision-dna
-npm ci && npm run build && npm test     # 149 tests
+npm ci && npm run build && npm test     # 165 tests
 forge lint                              # manifest gate
 forge deploy                            # dev environment
 forge install --upgrade                 # pick your dev site
@@ -48,9 +48,8 @@ The Custom UI bundle (static/pages-ui/app.js) is committed; rebuild it only
 after editing src/frontend/spa: `esbuild src/frontend/spa/main.js --bundle
 --minify --format=iife --outfile=static/pages-ui/app.js`.
 
-After install, run the integrator verification checklist
-(REAL_INSTALL_CHECKLIST.md, updated for the final head) and capture the
-outputs for docs/JUDGING_EVIDENCE.md.
+After install, walk the live verification list in
+docs/JUDGING_EVIDENCE.md and capture the outputs there.
 
 ## Uninstall / data
 

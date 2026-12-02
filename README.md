@@ -114,7 +114,7 @@ silently misrouted.
 
 ## Lint-fix notes (post-register)
 
-- Manifest is based on the integrator's registered copy (app id kept).
+- Manifest is based on the registered app copy (app id kept).
 - Every named storage index now declares the required `range` attribute
   (Forge requires `name` + `range`; `partition` is optional).
 - `ignoreSelf` removed from the Confluence trigger (Jira-only filter); the
@@ -129,7 +129,7 @@ silently misrouted.
 
 Verified locally with the CLI's own validator package
 (`@forge/manifest.validate(false, 'manifest.yml')`, 0 errors); `forge lint`
-itself requires the integrator's login, so rerun it after pulling this bundle.
+itself requires the app's Forge login; rerun it after pulling these changes.
 
 ## What is in this chunk
 

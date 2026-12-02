@@ -4,7 +4,7 @@ Target: 4 minutes 20 seconds total, hard limit under 5:00 (official rules,
 re-checked 2026-12-02). Narration voice: Charon (synthetic), authorized by
 the owner's directive section 12; the published rules contain no own-voice
 requirement and no synthetic-narration prohibition. Footage: dev site,
-recorded by the integrator after gates G1-G5 in docs/DEMO_SCRIPT.md are
+recorded after gates G1-G5 in docs/DEMO_SCRIPT.md are
 green. This file is the narration master; docs/video/narration.srt carries
 the same text as timed subtitles.
 

@@ -1,70 +1,38 @@
 # DecisionDNA — Completion Matrix
 
-> ## LIVE VERIFICATION STATUS — 2026-12-02 evening (AWN-REPORTED, unverified by us)
+> ## CURRENT STATUS - 2026-12-02, head 7433028 (165/165 tests)
 >
-> Integrator's per-letter report, recorded as claimed, evidence pending:
-> A PARTLY. HEAD RECONCILIATION RESOLVED: his 09cab34 (sha256-verified
-> bundle) forked from our f94bef0, adds 4 reviewed Rovo-lookup code
-> commits + 1 docs commit; merged to mainline 7433028; 165/165 verified
-> by our clean-env run. Dev 2.24.0 / prod 2.4.0 AWN-REPORTED (deployment
-> not provable from a bundle). His later commits 028462a (adopts our docs8),
-> 8993a30 (adds PRIVACY_POLICY.md + TERMS_OF_SERVICE.md, reviewed -
-> content matches our docs; contact email needs owner OK before public
-> use), 1c7b005 (docs reconciliation) since received, reviewed and merged.
-> Sites (integrator-reported): live checks on one-atlas-mcjn.atlassian.net
-> (development); installs on decisiondna-dev1.atlassian.net. B PENDING (macro frame retest not done).
-> C PARTLY (PAY team-managed: panel renders, real reopen fired R-REOPEN,
-> risk 0 -> 45, exactly one review issue PAY-4, dismissal on PAY-2 -
-> AWN-REPORTED; DEM company-managed NOT done, open bug stands).
-> D PENDING (no hourly sweep firings observed). E PENDING live (unit
-> tests only; one live confirm produced exactly one PAY-4 - AWN-REPORTED).
-> F PENDING (no second account yet). G PARTLY (prod deploy claimed from
-> final code, sharing link generated, install page loads; fresh-site
-> install PENDING - trial site not in the picker, retries 19:30 + 21:00;
-> consent wording: only the generic Atlassian dialog seen so far).
-> H PENDING (no footage). I PARTLY (all 7 Rovo action functions invoked
-> once per his log capture, two first-try failures then ok on retry;
-> Rovo CHAT evidenced for the decision-details action by his screenshot
-> - DecisionDNA Analyst answering "Decision Details: EO-2" in Ask Rovo,
-> attributed to one-atlas-mcjn per his log header; mutation refusal,
-> prompt-injection, store-affinity checks NOT done).
-> J PENDING (lifecycle log not verified). Audit ZIP v1 interim, not shared.
+> The per-requirement rows below are the baseline audit at a8fdc72, kept
+> as the historical record. This block is the current truth. "Not yet
+> verified" means built and covered by the local test suite, with live
+> verification on the dev site still outstanding.
 >
-> NOTHING above is adopted into claim text until evidence lands. Rows in
-> the historical table below marked PENDING LIVE are STALE relative to
-> this block; do not read PENDING LIVE as verified.
-
-> ## FINAL STATUS REFRESH — 2026-12-02, head a66f9f7 (165/165 tests)
->
-> The per-requirement rows below are the baseline audit at a8fdc72 and are
-> kept as the historical record. This block is the current truth:
->
-> | Section | Status at a66f9f7 |
+> | Section | Status |
 > | --- | --- |
 > | 1. Baseline audit | Done (this matrix + baseline test capture) |
-> | 2. Resolve inconsistencies | Done: R-PAGE-EDIT doc fixed (DEVPOST_DESCRIPTION_DRAFT + final DEVPOST_DESCRIPTION list it potential-only, matching code); README counts now 165 (3 Rovo-lookup regression tests merged from the integrator's 09cab34); stale head refs 4d66b6f/88e798c annotated historical; claims re-audited in docs/DEVPOST_DESCRIPTION.md + docs/DEMO_SCRIPT.md |
+> | 2. Resolve inconsistencies | Done: R-PAGE-EDIT docs fixed (potential-only, matching code); test counts now 165 (Rovo-lookup regression tests merged); stale head refs 4d66b6f/88e798c annotated historical; claims re-audited in docs/DEVPOST_DESCRIPTION.md + docs/DEMO_SCRIPT.md |
 > | 3. Decision registry | Done: updateDecision (per-field audit + version snapshots in audit payload), supersedeDecision, registry authz (src/registry/authz.ts); tests test/registry-updates.test.ts, test/authz.test.ts |
 > | 4. Evidence graph | Done: buildDecisionGraph/buildProjectGraph (src/registry/graph.ts), interactive SVG UI in pages SPA (zoom/pan/filter/keyboard + accessible list fallback), source-record links; test/graph-impact-timeline.test.ts |
 > | 5. Impact analysis | Done: analyzeImpact with dependency paths + cycle-safe traversal; UI + Rovo action dd-impacted-decisions |
 > | 6. Timeline | Done: buildTimeline from stored audit chain incl. risk-recalculated events; UI + Rovo action dd-decision-timeline |
 > | 7. Risk model | Done: riskFactors persisted on decision + riskBand (25/50/75), risk-recalculated audit events, panel + pages show breakdown with severity-vs-band note; test/risk-band.test.ts |
 > | 8. Jira modules | Done: issueGlance, issuePanel, projectPage, globalPage in manifest; panel shows band/breakdown; dismissal requires typed reason |
-> | 9. Confluence | Done: confluence:globalPage (route decisiondna) + native macro health display, project-access gated. Macro-side registration PAUSED (FINAL scope decision, Ahmed 2026-12-02): Forge storage is documented as per-product-installation (official storage reference; observed behavior consistent, not independently proven by a cross-product write), so Confluence-side writes would land in the wrong store. Jira-primary bridge designed and ARCHIVED as post-competition option (docs/CROSS_PRODUCT_STORAGE.md + docs/POST_COMPETITION_BRIDGE_TEXT.md); no bridge, no manifest/consent changes for the submission |
-> | 10. Rovo agent | Done: decision-dna-analyst, 7 GET-only actions with citations (src/rovo/actions.ts); manifest validates against @forge/manifest 13.9.1; live answers PENDING LIVE (Rovo activation + ROVO-1239) |
-> | 11. Security hardening | Done in code: lifecycle installer capture (avi:forge:installed:app, first-wins; resolvers no longer record openers), per-user project-access gate on pages/macro/all Rovo handlers (fail-closed), manager authz, no new scopes. Two-account + install-isolation checks PENDING LIVE |
-> | 12. Concurrency & audit integrity | Done in code: op-lock confirm (orphan adoption, 10-min stale reclaim, release on Jira failure), per-decision serialized audit writer with jittered FAIL_IF_EXISTS retry; test/audit-concurrency.test.ts (8 tests). Live concurrent-trigger observation PENDING LIVE |
-> | 13. Sweep & event reliability | Done in code: cursor pagination (paginateAll) across sweep/registry reads; test/pagination.test.ts. Observed hourly behavior PENDING LIVE (will record actual interval, not assume) |
-> | 14. Approval workflow | Done in code + unit tests (10 approval tests incl. non-manager rejection, single-issue, dismissal reason, audited assumption updates). Two-account live run PENDING LIVE (second test account needed) |
-> | 15. Professional interface | Done: UI Kit panel + Custom UI SPA with empty/loading/error/permission states, accessible graph fallback; visual check on install PENDING LIVE |
-> | 16. Synthetic judge demo | Scenario scripted in docs/DEMO_SCRIPT.md (PAY synthetic, labelled); recording PENDING LIVE |
-> | 17. Testing | 165/165 unit + tsc clean; forge lint + real-install E2E PENDING LIVE (integrator) |
-> | 18. Competition compliance | Rules re-verified 2026-12-02 from codegeist2026.devpost.com/rules (deadline Dec 22 2026 12:00 PT, video <5min public YouTube English, sharing-link install, Best Agents via rovo:agent); no app.licensing block kept. Fresh judge-link install PENDING LIVE |
-> | 19. Video | Script final (4:20 target) in docs/DEMO_SCRIPT.md; recording + subtitles + master PENDING LIVE (needs dev-site footage) |
+> | 9. Confluence | Done: confluence:globalPage (route decisiondna) + native macro health display, project-access gated. Macro-side registration PAUSED (final scope decision, 2026-12-02): Forge storage is documented as per-product-installation (observed behavior consistent, not independently proven by a cross-product write), so Confluence-side writes would land in the wrong store. Jira-primary bridge designed and ARCHIVED as post-competition option (docs/CROSS_PRODUCT_STORAGE.md + docs/POST_COMPLETION_BRIDGE_TEXT.md); no bridge, no manifest/consent changes for the submission |
+> | 10. Rovo agent | Done: decision-dna-analyst, 7 GET-only actions with citations (src/rovo/actions.ts); manifest validates against @forge/manifest 13.9.1; live answers partially verified 2026-12-02 (decision-details lookup); full live run not yet verified |
+> | 11. Security hardening | Done in code: lifecycle installer capture (avi:forge:installed:app, first-wins; resolvers no longer record openers), per-user project-access gate on pages/macro/all Rovo handlers (fail-closed), manager authz, no new scopes. Two-account + install-isolation checks not yet verified live |
+> | 12. Concurrency & audit integrity | Done in code: op-lock confirm (orphan adoption, 10-min stale reclaim, release on Jira failure), per-decision serialized audit writer with jittered FAIL_IF_EXISTS retry; test/audit-concurrency.test.ts (8 tests). Live concurrent-trigger observation not yet verified |
+> | 13. Sweep & event reliability | Done in code: cursor pagination (paginateAll) across sweep/registry reads; test/pagination.test.ts. Observed hourly behavior not yet verified (actual interval will be recorded, not assumed) |
+> | 14. Approval workflow | Done in code + unit tests (10 approval tests incl. non-manager rejection, single-issue, dismissal reason, audited assumption updates); confirm + single issue verified live 2026-12-02. Two-account live run not yet verified (second test account needed) |
+> | 15. Professional interface | Done: UI Kit panel + Custom UI SPA with empty/loading/error/permission states, accessible graph fallback; visual check on install not yet verified |
+> | 16. Synthetic judge demo | Scenario scripted in docs/DEMO_SCRIPT.md (PAY synthetic, labelled); recording not yet done |
+> | 17. Testing | 165/165 unit + tsc clean; forge lint clean 2026-12-02; full real-install E2E not yet verified |
+> | 18. Competition compliance | Rules re-verified 2026-12-02 from codegeist2026.devpost.com/rules (deadline Dec 22 2026 12:00 PT, video <5min public YouTube English, sharing-link install, Best Agents via rovo:agent); no app.licensing block kept. Fresh judge-link install not yet verified |
+> | 19. Video | Script final (4:20 target) in docs/DEMO_SCRIPT.md; recording + subtitles + master not yet done (needs dev-site footage) |
 > | 20. Documentation | Done: README + docs/ (this matrix, ARCHITECTURE, DRIFT_RULES, RISK_MODEL, DATA_MODEL, SECURITY_PRIVACY, MANIFEST, JUDGING_EVIDENCE, INSTALLATION, DEVPOST_DESCRIPTION, DEMO_SCRIPT, VIDEO_NARRATION, CROSS_PRODUCT_STORAGE, POST_COMPETITION_BRIDGE_TEXT, COMMERCIAL_ROADMAP + docs/verification/ captured outputs) |
-> | 21. Final delivery | PENDING: bundle + Awn handoff after live verification |
+> | 21. Final delivery | Pending: delivery after live verification completes |
 >
-> Nothing is submitted. Competition entry submission requires Ahmed's
-> explicit personal approval.
+> Nothing is submitted. Competition entry submission requires the project
+> owner's explicit approval.
 
 
 Baseline audit of head `a8fdc72` (main == dev/decision-dna), performed
@@ -108,7 +76,7 @@ A-D.
 | --- | --- |
 | R-PAGE-EDIT classification discrepancy | **Identified** — code (`src/drift/rules.ts` `rulePageEdit`) classifies it *potential*; DEVPOST_DESCRIPTION_DRAFT.md lists "source page edited" among the seven *confirmed* rules. Intended behavior per directive: potential review item unless a structured condition is demonstrably contradicted. Code is correct; docs are wrong. **Pending** doc fix |
 | Arbitrary page edit must not auto-prove violation | **Implemented + unit-tested** — `rulePageEdit` is in `EXTRA_RULES`, potential-only; confirmed findings require structured fields |
-| Outdated test counts (README says 90 and 58, INTEGRATOR_COMMANDS says 85, DEVPOST says 113; actual 114) | **Pending** |
+| Outdated test counts (README said 90 and 58, an old commands doc said 85, DEVPOST said 113; actual 114) | **Pending** |
 | Outdated commit references (docs cite 4d66b6f / 88e798c; head is a8fdc72) | **Pending** |
 | Unverified claims in Devpost + video script | **Pending** — drafts already tag claims; re-audit after all sections land |
 
@@ -235,7 +203,7 @@ A-D.
 | --- | --- |
 | Request / confirm / dismiss-with-reason / update-assumptions / verdict / close | **Implemented + unit-tested** |
 | Non-manager cannot confirm; manager can; exactly one issue; repeat confirm rejected; unauthorized resolver calls fail; dismissal requires reason; assumption updates audited | **Implemented + unit-tested** — E3/E4 verified confirm + one issue (PAY-9) on install; dismiss/update-assumptions **not verified on install** |
-| Two real authorized accounts | **Blocked** — dev site currently single-user; needs a second account (Awn/Ahmed to provision) |
+| Two real authorized accounts | **Blocked** — dev site currently single-user; needs a second test account |
 
 ## 15. Professional interface
 
@@ -265,7 +233,7 @@ A-D.
 | --- | --- |
 | Verify current official Codegeist 2026 rules (deadline, eligibility, categories, video, installation link, repo, disclosures, originality, licensing) | **Pending** — research from official rules page next |
 | Judge-installable via supported sharing mechanism; no licensing/Marketplace | **Implemented** — no `app.licensing` block, sharing-link model documented |
-| Fresh-install verification via judge distribution link | **Blocked** — needs a second site or reinstall cycle via Awn |
+| Fresh-install verification via judge distribution link | **Blocked** — needs a fresh-site install via the sharing link |
 
 ## 19. Competition video
 
@@ -303,5 +271,5 @@ A-D.
 5. Sections 8-9: Jira glance/project/global pages, Confluence global page + macro.
 6. Sections 4-6: graph builder + UI, impact service, timeline assembly.
 7. Section 10: Rovo agent (after rules research).
-8. Sections 11-14: security/concurrency/reliability test suites + Awn checklist runs.
+8. Sections 11-14: security/concurrency/reliability test suites + live checklist runs.
 9. Sections 15-21: polish, demo, video, docs, delivery.

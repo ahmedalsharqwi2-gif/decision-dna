@@ -1,5 +1,5 @@
 # Version B (bridge) - text deltas, ARCHIVED post-competition option
-# DECIDED 2026-12-02 (Ahmed): Version A is final for the submission.
+# DECIDED 2026-12-02 (project owner): Version A is final for the submission.
 # This file is archive only - nothing here ships for the competition.
 # Base: 678b6fe + the Version A docs commit. Apply INSTEAD of Version A's
 # scoped-down Confluence wording where the two conflict.
@@ -44,11 +44,11 @@ the single Jira-primary registry through the app's web-trigger bridge
 
 > | 9. Confluence | Done: confluence:globalPage + native macro (health
 > display + page-sourced registration, project-access gated) via
-> Jira-primary web-trigger bridge | [not verified - pending live check]
+> Jira-primary web-trigger bridge | [not yet verified - live check pending]
 
 ## docs/CROSS_PRODUCT_STORAGE.md - status header (bridge version)
 
-STATUS: bridge APPROVED by Ahmed on <date>. Built in commit <hash>;
+STATUS: bridge APPROVED by the project owner on <date>. Built in commit <hash>;
 verified on dev site <date> (macro registration from Confluence visible in
 Jira registry; page-edit trigger fired for Jira-registered decision).
 Until those blanks are filled, every claim above stays [not verified].

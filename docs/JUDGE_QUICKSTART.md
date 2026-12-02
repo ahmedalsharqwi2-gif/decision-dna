@@ -40,8 +40,7 @@ refuses until you give one.
 Ask the DecisionDNA Analyst (Rovo): "Which approved decisions are at
 risk?" It answers from the same records with citations that open the real
 Jira issues. It is strictly read-only: it cannot approve, dismiss or
-change anything. [PENDING LIVE: I - available once Rovo is enabled on the
-site]
+change anything. (available once Rovo is enabled on the site)
 
 ## Good to know
 
@@ -50,4 +49,4 @@ site]
   page show decision health (this release is Jira-primary by design).
 - The panel is verified on team-managed projects; if you use a
   company-managed project and the panel does not appear, that is a known
-  open item, not a failed install [PENDING LIVE: C].
+  open item, not a failed install (company-managed visibility is still being verified).

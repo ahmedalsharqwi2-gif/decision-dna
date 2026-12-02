@@ -102,10 +102,10 @@ No fabricated screens anywhere in the video.
 - 4:13-4:20: closing card: "DecisionDNA. Built on Forge, for Codegeist
   2026."
 
-## What the editor still needs from the dev site (integrator)
+## What the editor still needs from the dev site
 
 - All screen footage per DEMO_SCRIPT.md scenes at 1080p or better,
-  browser chrome hidden, large font. [PENDING LIVE: H]
+  browser chrome hidden, large font. [not yet recorded]
 - `forge logs` capture of the signal line during Scene 3's take.
 - The exact on-screen wording of the risk badge, factor rows, issue
   labels and Rovo citation, so overlays quote them verbatim.

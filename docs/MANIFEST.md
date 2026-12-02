@@ -2,7 +2,7 @@
 
 Every module, function, resource and permission in manifest.yml, and why it
 exists. App id: `ari:cloud:ecosystem::app/571dcd5e-3f9d-4408-8ddf-4ddaf2331fca`
-(kept from the integrator's registered manifest). No `app.licensing` block on
+(kept from the registered manifest). No `app.licensing` block on
 purpose: the judged competition copy must stay installable via the developer
 console sharing link.
 
@@ -89,4 +89,4 @@ changes are additive only.
 
 Validated locally against @forge/manifest 13.9.1 (the rovo-aware schema
 version) with zero errors. Final gate is `forge lint` (CLI v16) run by the
-integrator before deploy.
+the deploying account owner before deploy.

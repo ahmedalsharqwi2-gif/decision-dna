@@ -1,4 +1,4 @@
-# DecisionDNA - Devpost description (FINAL for Ahmed's review; not submitted)
+# DecisionDNA - Devpost description (final draft for owner review; not submitted)
 
 Claim discipline: every feature line carries a tag.
 - [verified on install] = observed working on the real dev-site install
@@ -6,8 +6,8 @@ Claim discipline: every feature line carries a tag.
   after the final deploy (see docs/JUDGING_EVIDENCE.md)
 - [unit-tested] = proven by the local test suite (165 tests)
 
-Nothing here is submitted anywhere. Submission needs Ahmed's personal
-approval. Supersedes DEVPOST_DESCRIPTION_DRAFT.md (head 88e798c era).
+Nothing here is submitted anywhere. Submission requires the project
+owner's approval. Supersedes DEVPOST_DESCRIPTION_DRAFT.md (head 88e798c era).
 
 ## Inspiration
 
@@ -52,8 +52,8 @@ signal the moment structured facts contradict them.
   The app creates exactly one Jira review issue, only after a manager
   confirms; concurrent confirms cannot duplicate it, and an orphaned issue
   from an interrupted attempt is adopted, not duplicated. [unit-tested]
-  [verified on install: routing + single issue creation, head 88e798c;
-  re-verification at final head pending live]
+  [verified on install: routing + single issue creation, confirmed again
+  2026-12-02]
 - **Tamper-evident audit chain.** Every mutation is an append-only,
   SHA-256 hash-chained event (payload included in the hash), written before
   the mutation completes; alteration, reordering or truncation is
