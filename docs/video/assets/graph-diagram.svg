@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="450" viewBox="0 0 800 450" font-family="Helvetica, Arial, sans-serif">
+<rect width="800" height="450" fill="#0B1220"/>
+<text x="400" y="34" font-size="20" fill="#E8EDF7" text-anchor="middle" font-weight="bold">Evidence graph</text>
+<text x="400" y="56" font-size="13" fill="#9FB1D1" text-anchor="middle" font-weight="normal">one decision, the evidence it stands on, and what depends on it</text>
+<rect x="310" y="180" width="180" height="64" rx="10" fill="#16213A" stroke="#4C9AFF" stroke-width="1.5"/>
+<text x="400" y="206" font-size="12" fill="#9FB1D1" text-anchor="middle" font-weight="normal">DECISION</text>
+<text x="400" y="228" font-size="14" fill="#E8EDF7" text-anchor="middle" font-weight="normal">"Approve v2.4 release"</text>
+<rect x="40" y="90" width="170" height="52" rx="10" fill="#16213A" stroke="#36B37E" stroke-width="1.5"/>
+<text x="125" y="113" font-size="12" fill="#E8EDF7" text-anchor="middle" font-weight="normal">PAY-1 requirement</text>
+<text x="125" y="131" font-size="11" fill="#9FB1D1" text-anchor="middle" font-weight="normal">supports - Done</text>
+<rect x="40" y="180" width="170" height="52" rx="10" fill="#16213A" stroke="#36B37E" stroke-width="1.5"/>
+<text x="125" y="203" font-size="12" fill="#E8EDF7" text-anchor="middle" font-weight="normal">PAY-2 security fix</text>
+<text x="125" y="221" font-size="11" fill="#9FB1D1" text-anchor="middle" font-weight="normal">supports - Done</text>
+<rect x="40" y="270" width="170" height="52" rx="10" fill="#16213A" stroke="#FF5630" stroke-width="1.5"/>
+<text x="125" y="293" font-size="12" fill="#E8EDF7" text-anchor="middle" font-weight="normal">PAY-3 perf issue</text>
+<text x="125" y="311" font-size="11" fill="#FF5630" text-anchor="middle" font-weight="normal">supports - REOPENED</text>
+<rect x="40" y="360" width="170" height="52" rx="10" fill="#16213A" stroke="#36B37E" stroke-width="1.5"/>
+<text x="125" y="383" font-size="12" fill="#E8EDF7" text-anchor="middle" font-weight="normal">Confluence page</text>
+<text x="125" y="401" font-size="11" fill="#9FB1D1" text-anchor="middle" font-weight="normal">source record</text>
+<line x1="210" y1="116" x2="310" y2="212" stroke="#36B37E" stroke-width="2"/><polygon points="310,212 301.2,210.0 307.6,203.3" fill="#36B37E"/>
+<line x1="210" y1="206" x2="310" y2="212" stroke="#36B37E" stroke-width="2"/><polygon points="310,212 302.0,216.2 302.6,206.9" fill="#36B37E"/>
+<line x1="210" y1="296" x2="310" y2="224" stroke="#FF5630" stroke-width="2"/><polygon points="310,224 306.5,232.3 301.0,224.7" fill="#FF5630"/>
+<line x1="210" y1="386" x2="310" y2="224" stroke="#36B37E" stroke-width="2"/><polygon points="310,224 309.9,233.0 302.0,228.1" fill="#36B37E"/>
+<rect x="590" y="180" width="180" height="64" rx="10" fill="#16213A" stroke="#FFAB00" stroke-width="1.5"/>
+<text x="680" y="206" font-size="12" fill="#9FB1D1" text-anchor="middle" font-weight="normal">DOWNSTREAM</text>
+<text x="680" y="228" font-size="14" fill="#E8EDF7" text-anchor="middle" font-weight="normal">"Ship mobile beta"</text>
+<line x1="490" y1="212" x2="590" y2="212" stroke="#FFAB00" stroke-width="2"/><polygon points="590,212 582.3,216.6 582.3,207.4" fill="#FFAB00"/>
+<text x="540" y="200" font-size="11" fill="#9FB1D1" text-anchor="middle" font-weight="normal">depends on</text>
+<rect x="330" y="300" width="140" height="40" rx="10" fill="#2A1A1A" stroke="#FF5630" stroke-width="1.5"/>
+<text x="400" y="325" font-size="13" fill="#FF5630" text-anchor="middle" font-weight="bold">risk 82 - critical</text>
+<line x1="400" y1="244" x2="400" y2="300" stroke="#FF5630" stroke-width="1.5"/>
+<text x="400" y="420" font-size="11" fill="#9FB1D1" text-anchor="middle" font-weight="normal">Red edge = confirmed drift signal (R-REOPEN). Illustration of the graph the app renders;</text>
+<text x="400" y="437" font-size="11" fill="#9FB1D1" text-anchor="middle" font-weight="normal">the live interactive graph is shown on screen in Scene 5.</text>
+</svg>
