@@ -19,11 +19,14 @@ export const DEMO = {
   sourcePageId: '65686',
   issueKeys: ['PAY-1', 'PAY-2', 'PAY-3'] as const,
   title: 'Demo decision: PAY rollout approved (SYNTHETIC)',
+  downstreamTitle: 'Demo decision: PAY phase-2 onboarding rollout (SYNTHETIC)',
 } as const;
 
 export function buildDemoSeed(now: string): {
   decision: Omit<DecisionRecord, 'createdAt' | 'riskScore' | 'driftState'>;
   evidence: Omit<EvidenceRecord, 'decisionId'>[];
+  /** Second decision that depends on the first, so the evidence graph and impact analysis have real structure to show (section 16 scenario). */
+  downstream: Omit<DecisionRecord, 'createdAt' | 'riskScore' | 'driftState'>;
 } {
   return {
     decision: {
@@ -51,6 +54,21 @@ export function buildDemoSeed(now: string): {
       projectKey: DEMO.projectKey,
       snapshotSummary: `SYNTHETIC: ${key} linked at seed time`,
     })),
+    downstream: {
+      title: DEMO.downstreamTitle,
+      description:
+        'SYNTHETIC demo data for install verification. Decision: start the phase-2 onboarding rollout, which depends on the approved PAY rollout decision. Safe to delete.',
+      status: 'approved',
+      ownerId: 'demo',
+      projectKey: DEMO.projectKey,
+      conditions: [],
+      assumptions: [
+        { id: 'a-1', statement: 'SYNTHETIC: the PAY rollout decision remains approved and undrifted', status: 'valid' },
+      ],
+      // refId is filled in at seed time with the first decision's id.
+      dependencies: [],
+      expectedOutcomes: [],
+    },
   };
 }
 
@@ -74,5 +92,17 @@ export async function seedDemo(
   // Sanity: the record must be readable back through the same store.
   const check = await store.get<DecisionRecord>(ENTITY.decision, decisionKey(DEMO.projectKey, decisionId));
   if (!check) throw new Error('seed verification failed: decision not readable after write');
+
+  // Downstream decision depending on the first, so impact analysis and the
+  // evidence graph show a real dependency path in the demo scenario.
+  const downstream = {
+    ...seed.downstream,
+    dependencies: [
+      { type: 'decision' as const, refId: decisionId, importance: 'critical' as const, note: 'SYNTHETIC: phase 2 builds on the approved PAY rollout' },
+    ],
+  };
+  const { decisionId: downstreamId } = await registry.createDecision(DEMO.projectKey, downstream, actorId, now);
+  const checkDownstream = await store.get<DecisionRecord>(ENTITY.decision, decisionKey(DEMO.projectKey, downstreamId));
+  if (!checkDownstream) throw new Error('seed verification failed: downstream decision not readable after write');
   return { decisionId, created: true };
 }

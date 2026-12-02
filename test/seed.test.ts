@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { DEMO, buildDemoSeed, seedDemo } from '../src/demo/seed';
-import { ENTITY, type EvidenceRecord } from '../src/domain/types';
+import { ENTITY, type DecisionRecord, type EvidenceRecord } from '../src/domain/types';
 import { RegistryService } from '../src/registry/service';
 import { InMemoryEntityStore } from '../src/storage/memory-store';
 import { NOW } from './helpers';
@@ -31,6 +31,22 @@ describe('demo seed', () => {
     assert.equal(verification.ok, true, verification.problems.join('; '));
   });
 
+  it('creates a downstream decision depending on the first (impact path exists)', async () => {
+    const store = new InMemoryEntityStore();
+    const { decisionId } = await seedDemo(store, 'acct-tester', NOW);
+    const rows = await store.queryByPartition<DecisionRecord>(ENTITY.decision, 'by-project-status', DEMO.projectKey);
+    const downstream = rows.find((r) => r.value.title === DEMO.downstreamTitle);
+    assert.ok(downstream, 'downstream decision seeded');
+    assert.ok(downstream!.value.title.includes('SYNTHETIC'));
+    assert.deepEqual(downstream!.value.dependencies, [
+      { type: 'decision', refId: decisionId, importance: 'critical', note: 'SYNTHETIC: phase 2 builds on the approved PAY rollout' },
+    ]);
+    const { analyzeImpact } = await import('../src/registry/impact');
+    const impact = await analyzeImpact(store, DEMO.projectKey, decisionId);
+    assert.equal(impact.direct.length, 1);
+    assert.equal(impact.direct[0]!.decisionId, downstream!.key.split('#')[2]!);
+  });
+
   it('is idempotent: a second run returns the same decision and writes nothing new', async () => {
     const store = new InMemoryEntityStore();
     const registry = new RegistryService(store);
@@ -39,6 +55,6 @@ describe('demo seed', () => {
     assert.equal(second.created, false);
     assert.equal(second.decisionId, first.decisionId);
     const chain = await registry.getAuditChain(first.decisionId);
-    assert.equal(chain.length, 4, 'created + 3 evidence links, nothing more');
+    assert.equal(chain.length, 4, 'created + 3 evidence links on the first decision, nothing more');
   });
 });
