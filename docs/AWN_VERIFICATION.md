@@ -11,7 +11,7 @@ already visible in Jira.
 ```sh
 npm ci && npm run build && npm test
 ```
-Expected: `pass 161`, `fail 0`. (Reference capture:
+Expected: `pass 162`, `fail 0`. (Reference capture:
 docs/verification/test-output-final.txt.)
 
 ```sh

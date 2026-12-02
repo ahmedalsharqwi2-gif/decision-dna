@@ -27,9 +27,16 @@ export async function loadInstallerAccountId(): Promise<string | null> {
  */
 export async function recordFromLifecycle(payload: unknown): Promise<'recorded' | 'kept' | 'no-account-id'> {
   const accountId = installerAccountIdFromPayload(payload);
-  if (!accountId) return 'no-account-id';
+  if (!accountId) {
+    console.log('decision-dna lifecycle: event received without installerAccountId; fallback reviewer unchanged');
+    return 'no-account-id';
+  }
   const existing = await loadInstallerAccountId();
-  if (existing) return 'kept';
+  if (existing) {
+    console.log('decision-dna lifecycle: installer already recorded; keeping existing (first-wins)');
+    return 'kept';
+  }
   await kvs.set(configKey('installer'), { accountId, recordedAt: new Date().toISOString() });
+  console.log('decision-dna lifecycle: installer recorded from lifecycle event');
   return 'recorded';
 }

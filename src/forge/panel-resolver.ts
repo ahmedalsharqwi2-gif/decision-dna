@@ -46,9 +46,16 @@ const resolver = new Resolver();
 
 resolver.define('getPanelData', async ({ context }: { context: ResolverContext }) => {
   const { actorId, issueKey, projectKey } = requireContext(context);
-  const model = await resolveIssuePanel(store, loadDriftConfig, { issueKey, projectKey, actorId });
-  const projectDecisions = await listProjectDecisions(store, projectKey);
-  return { ...model, projectDecisions };
+  console.log(`decision-dna panel: getPanelData issue=${issueKey} project=${projectKey}`);
+  try {
+    const model = await resolveIssuePanel(store, loadDriftConfig, { issueKey, projectKey, actorId });
+    const projectDecisions = await listProjectDecisions(store, projectKey);
+    console.log(`decision-dna panel: rendered issue=${issueKey} linked=${model.sections.length} projectDecisions=${projectDecisions.length}`);
+    return { ...model, projectDecisions };
+  } catch (err) {
+    console.log(`decision-dna panel: getPanelData FAILED issue=${issueKey} project=${projectKey}: ${err instanceof Error ? err.message : String(err)}`);
+    throw err;
+  }
 });
 
 // Capture path: register the viewed issue as a decision (audited via RegistryService).

@@ -8,7 +8,7 @@ dev site; nothing below claims an unverified result.
 
 | Claim | Evidence |
 | --- | --- |
-| 161 unit tests pass | `npm test` output (docs/verification/test-output-final.txt, captured at final head) |
+| 162 unit tests pass | `npm test` output (docs/verification/test-output-final.txt, captured at final head) |
 | TypeScript strict build clean | `npm run build` (tsc) |
 | Manifest valid incl. rovo modules | Local validation against @forge/manifest 13.9.1; final gate `forge lint` **PENDING LIVE** |
 | Baseline before this work: 114/114 at a8fdc72 | docs/verification/test-output-baseline-a8fdc72.txt |

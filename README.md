@@ -23,7 +23,7 @@ manager-approval workflow and the Jira issue panel.
 ## Setup (Forge)
 
 ```sh
-npm ci && npm run build && npm test     # 161 tests
+npm ci && npm run build && npm test     # 162 tests
 npm i -g @forge/cli && forge login
 forge register                           # first time only; keeps your own app id in manifest.yml
 forge lint && forge deploy
@@ -107,7 +107,7 @@ itself requires the integrator's login, so rerun it after pulling this bundle.
 | Trigger/scheduled handlers | `src/forge/handlers.ts` | integration-pending |
 | Forge manifest (5 storage entities, triggers, 7 scopes) | `manifest.yml` | integration-pending |
 
-"Unit-tested" means covered by the 161 tests in `test/` (see
+"Unit-tested" means covered by the 162 tests in `test/` (see
 `test-output.txt` for the exact run). "Integration-pending" means the code
 compiles and is reviewed against the current Forge docs, but needs a dev site
 (`forge deploy` / `forge install`) to be exercised for real. Nothing in this
@@ -133,7 +133,7 @@ chunk has been deployed.
 ```sh
 npm ci
 npm run build   # tsc, strict mode
-npm test        # build + node --test, 161 tests
+npm test        # build + node --test, 162 tests
 ```
 
 Node 22+ required (developed on v22.23.5). No secrets anywhere; all runtime

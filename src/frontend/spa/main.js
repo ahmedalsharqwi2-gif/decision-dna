@@ -77,6 +77,13 @@ async function renderOverview() {
   const c = content();
   c.innerHTML = '';
   c.setAttribute('aria-busy', 'false');
+  if (data && data.accessError) {
+    c.append(el('div', { class: 'empty-state' },
+      el('h2', { text: 'Could not verify project access' }),
+      el('p', { text: 'DecisionDNA could not confirm which projects you can browse (the access check itself failed, usually a cross-product API issue on this module). No data is shown rather than risking disclosure. Refresh to retry; if it persists, check the app logs for access-check lines.' }),
+      el('button', { class: 'btn', type: 'button', onclick: () => loadOverview() }, 'Retry')));
+    return;
+  }
   if (!data || data.decisionCount === 0) {
     c.append(el('div', { class: 'empty-state' },
       el('h2', { text: 'No decisions recorded yet' }),

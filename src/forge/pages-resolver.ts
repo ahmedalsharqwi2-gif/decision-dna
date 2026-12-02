@@ -79,8 +79,13 @@ async function decisionSummary(projectKey: string, decisionId: string, record: D
 resolver.define('getGlobalOverview', async ({ context }: { context: PageContext }) => {
   actorIdOf(context);
   const all = await loadAllDecisions(store);
-  const accessible = new Set(await projectAccess.filterAccessibleProjects([...new Set(all.map((d) => d.projectKey))]));
+  const checks = await projectAccess.checkProjects([...new Set(all.map((d) => d.projectKey))]);
+  const accessible = new Set(checks.filter((c) => c.outcome === 'allowed').map((c) => c.key));
   const decisions = all.filter((d) => accessible.has(d.projectKey));
+  // Distinguish "no decisions" from "access verification failed": when the
+  // store holds decisions but every project check errored (not denied),
+  // the UI must not claim the registry is empty.
+  const accessError = all.length > 0 && decisions.length === 0 && checks.some((c) => c.outcome === 'error');
   const summaries = [] as Awaited<ReturnType<typeof decisionSummary>>[];
   for (const d of decisions) summaries.push(await decisionSummary(d.projectKey, d.decisionId, d.record));
 
@@ -116,6 +121,7 @@ resolver.define('getGlobalOverview', async ({ context }: { context: PageContext 
 
   const projects = [...new Set(decisions.map((d) => d.projectKey))];
   return {
+    accessError,
     decisionCount: summaries.length,
     byDriftState: byDrift,
     byRiskBand: byBand,

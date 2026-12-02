@@ -21,15 +21,24 @@ const jiraProjectRequest: ProjectRequestFn = async (projectKey) => {
   return { status: res.status };
 };
 
-export function makeProjectAccessChecker(requestFn: ProjectRequestFn = jiraProjectRequest) {
-  async function canBrowseProject(projectKey: string): Promise<boolean> {
+export interface ProjectCheck { key: string; outcome: 'allowed' | 'denied' | 'error' }
+
+export function makeProjectAccessChecker(requestFn: ProjectRequestFn = jiraProjectRequest, log: (msg: string) => void = console.log) {
+  async function checkProject(projectKey: string): Promise<ProjectCheck> {
     try {
       const res = await requestFn(projectKey);
-      return res.status === 200;
-    } catch {
+      if (res.status === 200) return { key: projectKey, outcome: 'allowed' };
+      log(`decision-dna access-check: project ${projectKey} denied (status ${res.status})`);
+      return { key: projectKey, outcome: 'denied' };
+    } catch (err) {
       // Fail closed: an unreachable Jira means no data is disclosed.
-      return false;
+      log(`decision-dna access-check: project ${projectKey} check errored: ${err instanceof Error ? err.message : String(err)}`);
+      return { key: projectKey, outcome: 'error' };
     }
+  }
+
+  async function canBrowseProject(projectKey: string): Promise<boolean> {
+    return (await checkProject(projectKey)).outcome === 'allowed';
   }
 
   async function assertProjectAccess(projectKey: string): Promise<void> {
@@ -39,11 +48,15 @@ export function makeProjectAccessChecker(requestFn: ProjectRequestFn = jiraProje
   }
 
   async function filterAccessibleProjects(projectKeys: string[]): Promise<string[]> {
-    const checks = await Promise.all(projectKeys.map(async (k) => ((await canBrowseProject(k)) ? k : null)));
-    return checks.filter((k): k is string => k !== null);
+    const checks = await checkProjects(projectKeys);
+    return checks.filter((c) => c.outcome === 'allowed').map((c) => c.key);
   }
 
-  return { canBrowseProject, assertProjectAccess, filterAccessibleProjects };
+  async function checkProjects(projectKeys: string[]): Promise<ProjectCheck[]> {
+    return Promise.all(projectKeys.map((k) => checkProject(k)));
+  }
+
+  return { canBrowseProject, assertProjectAccess, filterAccessibleProjects, checkProjects };
 }
 
 export const projectAccess = makeProjectAccessChecker();

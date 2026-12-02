@@ -39,3 +39,21 @@ describe('project access gate', () => {
     assert.deepEqual(await c.filterAccessibleProjects(['PAY', 'SEC', 'OPS']), ['PAY', 'OPS']);
   });
 });
+
+describe('project access diagnostics', () => {
+  it('checkProjects distinguishes allowed, denied and errored', async () => {
+    const logs: string[] = [];
+    const c = makeProjectAccessChecker(async (key) => {
+      if (key === 'DOWN') throw new Error('connect ECONNREFUSED');
+      return { status: key === 'PAY' ? 200 : 403 };
+    }, (m) => logs.push(m));
+    const checks = await c.checkProjects(['PAY', 'SEC', 'DOWN']);
+    assert.deepEqual(checks, [
+      { key: 'PAY', outcome: 'allowed' },
+      { key: 'SEC', outcome: 'denied' },
+      { key: 'DOWN', outcome: 'error' },
+    ]);
+    assert.equal(logs.length, 2, 'denied and errored projects are logged');
+    assert.ok(logs.some((m) => m.includes('DOWN') && m.includes('ECONNREFUSED')));
+  });
+});

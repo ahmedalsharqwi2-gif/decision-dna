@@ -1,6 +1,6 @@
 # DecisionDNA — Completion Matrix
 
-> ## FINAL STATUS REFRESH — 2026-12-02, head pending (159/161 tests)
+> ## FINAL STATUS REFRESH — 2026-12-02, head pending (159/162 tests)
 >
 > The per-requirement rows below are the baseline audit at a8fdc72 and are
 > kept as the historical record. This block is the current truth:
@@ -23,7 +23,7 @@
 > | 14. Approval workflow | Done in code + unit tests (10 approval tests incl. non-manager rejection, single-issue, dismissal reason, audited assumption updates). Two-account live run PENDING LIVE (second test account needed) |
 > | 15. Professional interface | Done: UI Kit panel + Custom UI SPA with empty/loading/error/permission states, accessible graph fallback; visual check on install PENDING LIVE |
 > | 16. Synthetic judge demo | Scenario scripted in docs/DEMO_SCRIPT.md (PAY synthetic, labelled); recording PENDING LIVE |
-> | 17. Testing | 161/161 unit + tsc clean; forge lint + real-install E2E PENDING LIVE (integrator) |
+> | 17. Testing | 162/162 unit + tsc clean; forge lint + real-install E2E PENDING LIVE (integrator) |
 > | 18. Competition compliance | Rules re-verified 2026-12-02 from codegeist2026.devpost.com/rules (deadline Dec 22 2026 12:00 PT, video <5min public YouTube English, sharing-link install, Best Agents via rovo:agent); no app.licensing block kept. Fresh judge-link install PENDING LIVE |
 > | 19. Video | Script final (4:20 target) in docs/DEMO_SCRIPT.md; recording + subtitles + master PENDING LIVE (needs dev-site footage) |
 > | 20. Documentation | Done: README + 12 docs under docs/ (this matrix, ARCHITECTURE, DRIFT_RULES, RISK_MODEL, DATA_MODEL, SECURITY_PRIVACY, MANIFEST, JUDGING_EVIDENCE, INSTALLATION, DEVPOST_DESCRIPTION, DEMO_SCRIPT, COMMERCIAL_ROADMAP) |
