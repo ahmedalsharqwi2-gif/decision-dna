@@ -169,3 +169,17 @@ describe('resolveDecisionRef ambiguity', () => {
     assert.equal(await resolveDecisionRef(store, PROJECT, ids[0]!), ids[0]);
   });
 });
+
+describe('resolveDecisionRef shortened titles (first-try failure regression)', () => {
+  it('resolves a unique partial title, refuses ambiguous partials, never crosses projects', async () => {
+    const { resolveDecisionRef, AmbiguousDecisionRef } = await import('../src/rovo/actions');
+    const store = new InMemoryEntityStore();
+    const registry = new RegistryService(store);
+    const a = await registry.createDecision(PROJECT, baseDecision({ title: 'Demo decision: PAY rollout approved (SYNTHETIC)', createdAt: undefined as never }), 'acct-1', NOW);
+    await registry.createDecision(PROJECT, baseDecision({ title: 'Demo decision: PAY phase-2 onboarding rollout (SYNTHETIC)', createdAt: undefined as never }), 'acct-1', NOW);
+    assert.equal(await resolveDecisionRef(store, PROJECT, 'PAY rollout approved'), a.decisionId);
+    await assert.rejects(() => resolveDecisionRef(store, PROJECT, 'Demo decision'), AmbiguousDecisionRef);
+    assert.equal(await resolveDecisionRef(store, 'OTHER', 'PAY rollout approved'), 'PAY rollout approved');
+    assert.equal(await resolveDecisionRef(store, PROJECT, 'abc'), 'abc');
+  });
+});

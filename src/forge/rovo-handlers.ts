@@ -81,9 +81,11 @@ async function finish(result: ActionResult) {
 async function finishSafe(action: string, run: () => Promise<ActionResult>) {
   try {
     const result = await run();
-    console.log(`decision-dna rovo: action=${action} ok=${result.ok} citations=${result.citations.length}`);
+    const why = result.ok ? '' : ` error="${String((result as { error?: string }).error ?? '').slice(0, 160)}"`;
+    console.log(`decision-dna rovo: action=${action} ok=${result.ok} citations=${result.citations.length}${why}`);
     return await finish(result);
   } catch (e) {
+    if (e instanceof AmbiguousDecisionRef) console.log(`decision-dna rovo: action=${action} ok=false citations=0 error="ambiguous reference"`);
     if (e instanceof AmbiguousDecisionRef) return { ok: false, error: e.message, citations: [], data: { candidates: e.candidates } };
     throw e;
   }

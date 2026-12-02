@@ -1,0 +1,82 @@
+▶ approval workflow
+  ✔ request -> confirm creates the Jira issue exactly once, and only after confirm (2.716997ms)
+  ✔ requestApproval is idempotent while awaiting a manager (0.384448ms)
+  ✔ blocks a non-manager from confirming, and creates NO issue (0.586142ms)
+  ✔ blocks a fallback reviewer from acting when the project HAS managers (0.463993ms)
+  ✔ configured fallback reviewers can act when no managers are configured (0.539924ms)
+  ✔ refuses to route when neither managers nor fallback reviewers exist (0.240573ms)
+  ✔ dismiss requires a reason and moves signal to dismissed (0.478545ms)
+  ✔ update-assumptions resolves the signal and closes the review (0.639936ms)
+  ✔ confirm on a non-awaiting review throws (no double issue creation) (0.597959ms)
+  ✔ every workflow step lands in a still-verifiable audit chain (0.98072ms)
+✔ approval workflow (8.998474ms)
+▶ approval routing
+  ✔ routes to the per-project manager list when configured (0.804668ms)
+  ✔ falls back to configured fallback reviewers only when the project has no managers (0.107144ms)
+  ✔ returns an empty recipient list when neither managers nor fallback reviewers exist (0.122099ms)
+✔ approval routing (1.734077ms)
+▶ reviewer authorization
+  ✔ authorizes a listed manager (0.984586ms)
+  ✔ denies a stranger (0.128886ms)
+  ✔ denies a fallback reviewer when the project HAS managers (fallback is not an override) (0.072602ms)
+  ✔ authorizes a fallback reviewer when the project has NO managers (0.139623ms)
+  ✔ denies everyone when neither managers nor fallback reviewers exist (0.201102ms)
+✔ reviewer authorization (1.819193ms)
+▶ drift engine
+  ✔ keeps confirmed violations and potential items in separate classes (1.738869ms)
+  ✔ produces no findings for unrelated events (0.136858ms)
+  ✔ produces stable idempotency fingerprints for identical facts (0.211113ms)
+  ✔ fingerprints differ when the underlying facts differ (0.295269ms)
+✔ drift engine (3.079534ms)
+▶ R-REOPEN
+  ✔ fires confirmed when a linked issue reopens after approval (0.947246ms)
+  ✔ stays silent when the issue was not done before (0.161101ms)
+  ✔ stays silent when the decision is not approved yet (0.103255ms)
+  ✔ stays silent for an unlinked issue (0.094007ms)
+✔ R-REOPEN (1.970782ms)
+▶ R-BLOCKED-DEP
+  ✔ fires when a blocker dependency is flagged as impediment (0.32524ms)
+  ✔ fires when a critical dependency gains a blocking link (0.180216ms)
+  ✔ ignores normal-importance dependencies (0.160041ms)
+✔ R-BLOCKED-DEP (0.917945ms)
+▶ R-REMOVED-REQ
+  ✔ fires when a linked supporting issue is deleted (1.254764ms)
+  ✔ fires when the issue loses the decision release version (0.380972ms)
+  ✔ stays silent when the version is kept alongside others (0.262359ms)
+✔ R-REMOVED-REQ (2.063594ms)
+▶ R-DEADLINE-CHANGE
+  ✔ fires on a version event with a changed releaseDate (0.461563ms)
+  ✔ fires from the sweep using re-read snapshots (0.136528ms)
+  ✔ stays silent when the date is unchanged (0.063235ms)
+✔ R-DEADLINE-CHANGE (0.75413ms)
+▶ R-INVALID-ASSUMPTION
+  ✔ fires confirmed when the expected structured fact changes (0.207976ms)
+  ✔ stays silent when the value still matches the expectation (0.07388ms)
+  ✔ raises only a potential item when the assumption source page is edited (0.137659ms)
+✔ R-INVALID-ASSUMPTION (0.546625ms)
+▶ R-OVERDUE-REVIEW
+  ✔ fires when the review deadline has passed (0.145579ms)
+  ✔ stays silent before the deadline (0.057513ms)
+  ✔ stays silent when no deadline is set (0.045374ms)
+✔ R-OVERDUE-REVIEW (0.331842ms)
+▶ R-PAGE-EDIT
+  ✔ fires potential when the source page is edited after the decision (0.118528ms)
+  ✔ stays silent for edits at or before the decision time (0.054256ms)
+✔ R-PAGE-EDIT (0.221113ms)
+▶ R-CONTRADICT-COMMENT (extra, potential)
+  ✔ fires on contradicting language in a linked issue comment (0.148065ms)
+  ✔ ignores neutral comments (0.056749ms)
+  ✔ never treats free text as confirmed, even hostile text (0.087275ms)
+✔ R-CONTRADICT-COMMENT (extra, potential) (0.36184ms)
+▶ R-STALE (extra, potential)
+  ✔ fires when evidence is older than the threshold (0.149913ms)
+  ✔ stays silent with fresh evidence (0.074652ms)
+✔ R-STALE (extra, potential) (0.274563ms)
+ℹ tests 48
+ℹ suites 13
+ℹ pass 48
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 241.370627

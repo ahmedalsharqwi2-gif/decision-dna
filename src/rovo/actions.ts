@@ -67,6 +67,14 @@ export async function resolveDecisionRef(store: EntityStore, projectKey: string,
   const byTitle = inProject.filter((d) => d.record.title.trim().toLowerCase() === wanted).map((d) => d.decisionId);
   if (byTitle.length === 1) return byTitle[0]!;
   if (byTitle.length > 1) throw new AmbiguousDecisionRef(ref, byTitle);
+  // A model often passes a shortened title ("PAY rollout approved" for
+  // "Demo decision: PAY rollout approved (SYNTHETIC)"). Accept a unique
+  // substring match; several matches stay ambiguous and are refused.
+  if (wanted.length >= 4) {
+    const bySubstring = inProject.filter((d) => d.record.title.toLowerCase().includes(wanted)).map((d) => d.decisionId);
+    if (bySubstring.length === 1) return bySubstring[0]!;
+    if (bySubstring.length > 1) throw new AmbiguousDecisionRef(ref, bySubstring);
+  }
   return ref;
 }
 
