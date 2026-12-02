@@ -3,7 +3,6 @@ import ForgeReconciler, {
   Badge,
   Box,
   Button,
-  Form,
   Heading,
   Inline,
   Label,
@@ -11,8 +10,8 @@ import ForgeReconciler, {
   SectionMessage,
   Stack,
   Text,
+  TextArea,
   Textfield,
-  useForm,
   useProductContext,
 } from '@forge/react';
 import React, { useCallback, useEffect, useState } from 'react';
@@ -104,34 +103,57 @@ const MacroApp = () => {
 };
 
 const RegisterForm = ({ onRegistered }) => {
-  const { handleSubmit, register, getFieldId } = useForm();
-  const [submitting, setSubmitting] = useState(false);
+  const [projectKey, setProjectKey] = useState('');
+  const [title, setTitle] = useState('');
+  const [assumptions, setAssumptions] = useState('');
+  const [busy, setBusy] = useState(false);
   const [formError, setFormError] = useState(null);
 
-  const onSubmit = async (formData) => {
-    setSubmitting(true);
+  const submit = async () => {
+    setBusy(true);
     setFormError(null);
     try {
-      const result = await invoke('registerDecisionFromPage', formData);
+      const result = await invoke('registerDecisionFromPage', { projectKey, title, assumptions });
+      setTitle('');
+      setAssumptions('');
       await onRegistered(result.decisionId);
     } catch (e) {
-      setFormError(e.message);
+      setFormError(e instanceof Error ? e.message : 'Registration failed');
     } finally {
-      setSubmitting(false);
+      setBusy(false);
     }
   };
 
-  // CONTAINMENT (docs/CROSS_PRODUCT_STORAGE.md): Forge storage is scoped
-  // per product installation, so registering from Confluence would write
-  // into the Confluence-side store, invisible to the Jira-primary
-  // registry and drift engine. Disabled until the web-trigger bridge
-  // ships; the form code above is kept for the bridge version.
+  // Storage is scoped per product installation (docs/CROSS_PRODUCT_STORAGE.md):
+  // a decision registered here lives in the Confluence-side store and is
+  // tracked by the Confluence page events. It is separate from decisions
+  // registered in Jira. The label below says so to the user.
   return (
     <Box>
       <Heading size="xsmall">Register this page as a decision source</Heading>
-      <SectionMessage appearance="information" title="Temporarily unavailable">
-        <Text>Registration from Confluence is not available in this release (decisions are registered and managed in Jira). Register from the Jira issue panel instead; this page will show the decision's health once linked.</Text>
-      </SectionMessage>
+      <Stack space="space.100">
+        <SectionMessage appearance="information" title="Confluence-side registry">
+          <Text>Decisions registered here are stored in the Confluence install and watched through this page's edits. They are separate from decisions registered in Jira.</Text>
+        </SectionMessage>
+        <Box>
+          <Label labelFor="dd-project">Jira project key (for routing)</Label>
+          <Textfield name="dd-project" value={projectKey} onChange={(e) => setProjectKey(e.target.value)} />
+        </Box>
+        <Box>
+          <Label labelFor="dd-title">Title</Label>
+          <Textfield name="dd-title" value={title} onChange={(e) => setTitle(e.target.value)} />
+        </Box>
+        <Box>
+          <Label labelFor="dd-assumptions">Assumptions (one per line)</Label>
+          <TextArea name="dd-assumptions" value={assumptions} onChange={(e) => setAssumptions(e.target.value)} />
+        </Box>
+        <Button appearance="primary" isDisabled={busy || title.trim().length === 0 || projectKey.trim().length === 0} onClick={submit}>Register</Button>
+        {formError && (
+          <SectionMessage appearance="error" title="Could not register">
+            <Text>{formError}</Text>
+          </SectionMessage>
+        )}
+      </Stack>
     </Box>
   );
 };
