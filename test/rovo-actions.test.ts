@@ -152,3 +152,20 @@ describe('resolveDecisionRef (issue key and title lookups)', () => {
     assert.equal(r.ok, true);
   });
 });
+
+describe('resolveDecisionRef ambiguity', () => {
+  it('refuses to pick when two decisions link the same issue or share a title', async () => {
+    const { resolveDecisionRef, AmbiguousDecisionRef } = await import('../src/rovo/actions');
+    const store = new InMemoryEntityStore();
+    const registry = new RegistryService(store);
+    const ids: string[] = [];
+    for (let i = 0; i < 2; i++) {
+      const { decisionId } = await registry.createDecision(PROJECT, baseDecision({ title: 'Same title', createdAt: undefined as never }), 'acct-1', NOW);
+      await registry.linkEvidence(PROJECT, decisionId, baseEvidence({ type: 'jira-issue', refId: 'SEC-7', capturedAt: NOW }), 'acct-1', NOW);
+      ids.push(decisionId);
+    }
+    await assert.rejects(() => resolveDecisionRef(store, PROJECT, 'SEC-7'), (e: unknown) => e instanceof AmbiguousDecisionRef && e.candidates.length === 2);
+    await assert.rejects(() => resolveDecisionRef(store, PROJECT, 'same title'), AmbiguousDecisionRef);
+    assert.equal(await resolveDecisionRef(store, PROJECT, ids[0]!), ids[0]);
+  });
+});

@@ -46,17 +46,27 @@ export interface ActionResult {
  * Read-only; returns the input unchanged when nothing matches so the caller
  * reports the usual not-found error.
  */
+export class AmbiguousDecisionRef extends Error {
+  constructor(public ref: string, public candidates: string[]) {
+    super(`"${ref}" matches ${candidates.length} decisions (${candidates.join(', ')}); ask again with the decision id`);
+  }
+}
+
 export async function resolveDecisionRef(store: EntityStore, projectKey: string, ref: string): Promise<string> {
   const direct = await store.get<DecisionRecord>(ENTITY.decision, decisionKey(projectKey, ref));
   if (direct) return ref;
   const wanted = ref.trim().toLowerCase();
   const inProject = (await loadAllDecisions(store)).filter((d) => d.projectKey === projectKey);
+  const byIssue: string[] = [];
   for (const d of inProject) {
     const rows = await store.queryByPartition<EvidenceRecord>(ENTITY.evidence, 'by-decision', d.decisionId);
-    if (rows.some((r) => r.value.type === 'jira-issue' && String(r.value.refId).toLowerCase() === wanted)) return d.decisionId;
+    if (rows.some((r) => r.value.type === 'jira-issue' && String(r.value.refId).toLowerCase() === wanted)) byIssue.push(d.decisionId);
   }
-  const byTitle = inProject.filter((d) => d.record.title.trim().toLowerCase() === wanted);
-  if (byTitle.length === 1) return byTitle[0]!.decisionId;
+  if (byIssue.length === 1) return byIssue[0]!;
+  if (byIssue.length > 1) throw new AmbiguousDecisionRef(ref, byIssue);
+  const byTitle = inProject.filter((d) => d.record.title.trim().toLowerCase() === wanted).map((d) => d.decisionId);
+  if (byTitle.length === 1) return byTitle[0]!;
+  if (byTitle.length > 1) throw new AmbiguousDecisionRef(ref, byTitle);
   return ref;
 }
 
