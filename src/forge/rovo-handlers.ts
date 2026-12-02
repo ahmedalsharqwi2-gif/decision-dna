@@ -78,9 +78,11 @@ async function finish(result: ActionResult) {
   return { ...result, citations: withUrls(result.citations, baseUrl) };
 }
 
-async function finishSafe(run: () => Promise<ActionResult>) {
+async function finishSafe(action: string, run: () => Promise<ActionResult>) {
   try {
-    return await finish(await run());
+    const result = await run();
+    console.log(`decision-dna rovo: action=${action} ok=${result.ok} citations=${result.citations.length}`);
+    return await finish(result);
   } catch (e) {
     if (e instanceof AmbiguousDecisionRef) return { ok: false, error: e.message, citations: [], data: { candidates: e.candidates } };
     throw e;
@@ -93,7 +95,7 @@ export const decisionDetails = async (request: unknown) => {
   const decisionId = str(inputs, 'decisionId');
   if (!projectKey || !decisionId) return { ok: false, error: 'projectKey and decisionId are required', citations: [], data: {} };
   const denied = await gate(projectKey); if (denied) return denied;
-  return finishSafe(() => getDecisionDetails(store, projectKey, decisionId));
+  return finishSafe('dd-decision-details', () => getDecisionDetails(store, projectKey, decisionId));
 };
 
 export const driftSignals = async (request: unknown) => {
@@ -101,7 +103,7 @@ export const driftSignals = async (request: unknown) => {
   const projectKey = str(inputs, 'projectKey');
   if (!projectKey) return { ok: false, error: 'projectKey is required', citations: [], data: {} };
   const denied = await gate(projectKey); if (denied) return denied;
-  return finishSafe(() => getDriftSignals(store, projectKey, str(inputs, 'decisionId')));
+  return finishSafe('dd-drift-signals', () => getDriftSignals(store, projectKey, str(inputs, 'decisionId')));
 };
 
 export const riskBreakdown = async (request: unknown) => {
@@ -110,7 +112,7 @@ export const riskBreakdown = async (request: unknown) => {
   const decisionId = str(inputs, 'decisionId');
   if (!projectKey || !decisionId) return { ok: false, error: 'projectKey and decisionId are required', citations: [], data: {} };
   const denied = await gate(projectKey); if (denied) return denied;
-  return finishSafe(() => getRiskBreakdown(store, projectKey, decisionId));
+  return finishSafe('dd-risk-breakdown', () => getRiskBreakdown(store, projectKey, decisionId));
 };
 
 export const decisionTimeline = async (request: unknown) => {
@@ -119,7 +121,7 @@ export const decisionTimeline = async (request: unknown) => {
   const decisionId = str(inputs, 'decisionId');
   if (!projectKey || !decisionId) return { ok: false, error: 'projectKey and decisionId are required', citations: [], data: {} };
   const denied = await gate(projectKey); if (denied) return denied;
-  return finishSafe(() => getDecisionTimeline(store, projectKey, decisionId));
+  return finishSafe('dd-decision-timeline', () => getDecisionTimeline(store, projectKey, decisionId));
 };
 
 export const impactedDecisions = async (request: unknown) => {
@@ -128,7 +130,7 @@ export const impactedDecisions = async (request: unknown) => {
   const decisionId = str(inputs, 'decisionId');
   if (!projectKey || !decisionId) return { ok: false, error: 'projectKey and decisionId are required', citations: [], data: {} };
   const denied = await gate(projectKey); if (denied) return denied;
-  return finishSafe(() => getImpactedDecisions(store, projectKey, decisionId));
+  return finishSafe('dd-impacted-decisions', () => getImpactedDecisions(store, projectKey, decisionId));
 };
 
 export const decisionsForReview = async (request: unknown) => {
@@ -137,7 +139,7 @@ export const decisionsForReview = async (request: unknown) => {
   if (projectKey) {
     const denied = await gate(projectKey);
     if (denied) return denied;
-    return finishSafe(() => getDecisionsForReview(store, projectKey));
+    return finishSafe('dd-decisions-for-review', () => getDecisionsForReview(store, projectKey));
   }
   const result = await getDecisionsForReview(store, undefined);
   const items = (result.data as { decisionsRequiringReview?: { projectKey?: string }[] }).decisionsRequiringReview ?? [];
@@ -153,5 +155,5 @@ export const ownerQuestions = async (request: unknown) => {
   const decisionId = str(inputs, 'decisionId');
   if (!projectKey || !decisionId) return { ok: false, error: 'projectKey and decisionId are required', citations: [], data: {} };
   const denied = await gate(projectKey); if (denied) return denied;
-  return finishSafe(() => getOwnerQuestions(store, projectKey, decisionId));
+  return finishSafe('dd-owner-questions', () => getOwnerQuestions(store, projectKey, decisionId));
 };
