@@ -1,0 +1,17 @@
+# DecisionDNA forge log capture (development, demo site one-atlas-mcjn, synthetic data)
+captured: 2026-12-02T15:03:40Z  commit: deef227d792bc1f7bca1c5ac9c07ac401c96cbbd
+
+Error: unknown option '-e'
+
+Rerunning the command with --verbose may give more details.
+INFO    2026-12-02T14:52:01.578Z 02f0dac5-b192-46ed-a48e-9940664de567 decision-dna: 1 new signal(s) for decision e8f86562-d724-4fe6-9d1f-e5e01d35c7b9 (R-REOPEN:confirmed)
+INFO    2026-12-02T14:55:55.782Z 204aa807-282a-449b-804d-d9c5f1ea34f1 decision-dna rovo: action=dd-owner-questions ok=true citations=1
+INFO    2026-12-02T14:55:55.819Z 7dcfb45f-039e-4322-9c73-ab0abd99f137 decision-dna rovo: action=dd-decision-details ok=true citations=4
+INFO    2026-12-02T14:55:55.914Z f8229899-c4ff-41f0-91df-6c8b8555e397 decision-dna rovo: action=dd-decision-timeline ok=true citations=0
+INFO    2026-12-02T15:00:16.793Z d6515521-3630-42d5-9f31-f27c08ded7cd decision-dna rovo: action=dd-risk-breakdown ok=false citations=0
+INFO    2026-12-02T15:00:16.912Z 1f20b28b-5225-4298-8046-50c4097e4367 decision-dna rovo: action=dd-decisions-for-review ok=true citations=2
+INFO    2026-12-02T15:00:16.941Z 2816a61d-1b4c-4772-8e04-1633e516706c decision-dna rovo: action=dd-drift-signals ok=true citations=0
+INFO    2026-12-02T15:00:16.975Z fa1974f8-d5df-4c49-a1f2-8bf3258b7ab6 decision-dna rovo: action=dd-impacted-decisions ok=false citations=0
+INFO    2026-12-02T15:00:19.323Z 78167eff-f9e0-4f85-b60e-4226bc06b68e decision-dna rovo: action=dd-drift-signals ok=true citations=0
+INFO    2026-12-02T15:00:19.340Z 03fc226b-062c-4a5d-8ac9-cdc6e9193455 decision-dna rovo: action=dd-risk-breakdown ok=true citations=1
+INFO    2026-12-02T15:00:19.591Z e090a1c1-e2ec-4da9-ac0c-8f859a756b93 decision-dna rovo: action=dd-impacted-decisions ok=true citations=2

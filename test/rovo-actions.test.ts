@@ -130,3 +130,56 @@ describe('Rovo read-only actions (section 10)', () => {
     }
   });
 });
+
+describe('resolveDecisionRef (issue key and title lookups)', () => {
+  it('finds a decision by linked Jira issue key and by exact title, and still reports not-found', async () => {
+    const { resolveDecisionRef } = await import('../src/rovo/actions');
+    const store = new InMemoryEntityStore();
+    const registry = new RegistryService(store);
+    const { decisionId } = await registry.createDecision(
+      PROJECT,
+      baseDecision({ title: 'Ship release 2.0 only with no open critical security issues', createdAt: undefined as never }),
+      'acct-1',
+      NOW,
+    );
+    await registry.linkEvidence(PROJECT, decisionId, baseEvidence({ type: 'jira-issue', refId: 'SEC-42', capturedAt: NOW }), 'acct-1', NOW);
+    assert.equal(await resolveDecisionRef(store, PROJECT, decisionId), decisionId);
+    assert.equal(await resolveDecisionRef(store, PROJECT, 'sec-42'), decisionId);
+    assert.equal(await resolveDecisionRef(store, PROJECT, 'ship release 2.0 only with no open critical security issues'), decisionId);
+    assert.equal(await resolveDecisionRef(store, PROJECT, 'NOPE-1'), 'NOPE-1');
+    assert.equal(await resolveDecisionRef(store, 'OTHER', 'SEC-42'), 'SEC-42');
+    const r = await getDecisionDetails(store, PROJECT, 'SEC-42');
+    assert.equal(r.ok, true);
+  });
+});
+
+describe('resolveDecisionRef ambiguity', () => {
+  it('refuses to pick when two decisions link the same issue or share a title', async () => {
+    const { resolveDecisionRef, AmbiguousDecisionRef } = await import('../src/rovo/actions');
+    const store = new InMemoryEntityStore();
+    const registry = new RegistryService(store);
+    const ids: string[] = [];
+    for (let i = 0; i < 2; i++) {
+      const { decisionId } = await registry.createDecision(PROJECT, baseDecision({ title: 'Same title', createdAt: undefined as never }), 'acct-1', NOW);
+      await registry.linkEvidence(PROJECT, decisionId, baseEvidence({ type: 'jira-issue', refId: 'SEC-7', capturedAt: NOW }), 'acct-1', NOW);
+      ids.push(decisionId);
+    }
+    await assert.rejects(() => resolveDecisionRef(store, PROJECT, 'SEC-7'), (e: unknown) => e instanceof AmbiguousDecisionRef && e.candidates.length === 2);
+    await assert.rejects(() => resolveDecisionRef(store, PROJECT, 'same title'), AmbiguousDecisionRef);
+    assert.equal(await resolveDecisionRef(store, PROJECT, ids[0]!), ids[0]);
+  });
+});
+
+describe('resolveDecisionRef shortened titles (first-try failure regression)', () => {
+  it('resolves a unique partial title, refuses ambiguous partials, never crosses projects', async () => {
+    const { resolveDecisionRef, AmbiguousDecisionRef } = await import('../src/rovo/actions');
+    const store = new InMemoryEntityStore();
+    const registry = new RegistryService(store);
+    const a = await registry.createDecision(PROJECT, baseDecision({ title: 'Demo decision: PAY rollout approved (SYNTHETIC)', createdAt: undefined as never }), 'acct-1', NOW);
+    await registry.createDecision(PROJECT, baseDecision({ title: 'Demo decision: PAY phase-2 onboarding rollout (SYNTHETIC)', createdAt: undefined as never }), 'acct-1', NOW);
+    assert.equal(await resolveDecisionRef(store, PROJECT, 'PAY rollout approved'), a.decisionId);
+    await assert.rejects(() => resolveDecisionRef(store, PROJECT, 'Demo decision'), AmbiguousDecisionRef);
+    assert.equal(await resolveDecisionRef(store, 'OTHER', 'PAY rollout approved'), 'PAY rollout approved');
+    assert.equal(await resolveDecisionRef(store, PROJECT, 'abc'), 'abc');
+  });
+});

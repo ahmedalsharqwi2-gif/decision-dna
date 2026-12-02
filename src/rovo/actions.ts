@@ -39,6 +39,45 @@ export interface ActionResult {
   data: Record<string, unknown>;
 }
 
+/**
+ * Judges and users ask by issue key ("EO-2") or title, not by uuid. Resolve a
+ * reference to a decision id inside one project: exact id first, then a linked
+ * Jira issue key (evidence refId), then an exact case-insensitive title.
+ * Read-only; returns the input unchanged when nothing matches so the caller
+ * reports the usual not-found error.
+ */
+export class AmbiguousDecisionRef extends Error {
+  constructor(public ref: string, public candidates: string[]) {
+    super(`"${ref}" matches ${candidates.length} decisions (${candidates.join(', ')}); ask again with the decision id`);
+  }
+}
+
+export async function resolveDecisionRef(store: EntityStore, projectKey: string, ref: string): Promise<string> {
+  const direct = await store.get<DecisionRecord>(ENTITY.decision, decisionKey(projectKey, ref));
+  if (direct) return ref;
+  const wanted = ref.trim().toLowerCase();
+  const inProject = (await loadAllDecisions(store)).filter((d) => d.projectKey === projectKey);
+  const byIssue: string[] = [];
+  for (const d of inProject) {
+    const rows = await store.queryByPartition<EvidenceRecord>(ENTITY.evidence, 'by-decision', d.decisionId);
+    if (rows.some((r) => r.value.type === 'jira-issue' && String(r.value.refId).toLowerCase() === wanted)) byIssue.push(d.decisionId);
+  }
+  if (byIssue.length === 1) return byIssue[0]!;
+  if (byIssue.length > 1) throw new AmbiguousDecisionRef(ref, byIssue);
+  const byTitle = inProject.filter((d) => d.record.title.trim().toLowerCase() === wanted).map((d) => d.decisionId);
+  if (byTitle.length === 1) return byTitle[0]!;
+  if (byTitle.length > 1) throw new AmbiguousDecisionRef(ref, byTitle);
+  // A model often passes a shortened title ("PAY rollout approved" for
+  // "Demo decision: PAY rollout approved (SYNTHETIC)"). Accept a unique
+  // substring match; several matches stay ambiguous and are refused.
+  if (wanted.length >= 4) {
+    const bySubstring = inProject.filter((d) => d.record.title.toLowerCase().includes(wanted)).map((d) => d.decisionId);
+    if (bySubstring.length === 1) return bySubstring[0]!;
+    if (bySubstring.length > 1) throw new AmbiguousDecisionRef(ref, bySubstring);
+  }
+  return ref;
+}
+
 function signalIdFromKey(key: string): string {
   return key.split('#')[2]!;
 }
@@ -61,8 +100,9 @@ function evidenceCitation(ev: EvidenceRecord): Citation | null {
 export async function getDecisionDetails(
   store: EntityStore,
   projectKey: string,
-  decisionId: string,
+  decisionRef: string,
 ): Promise<ActionResult> {
+  const decisionId = await resolveDecisionRef(store, projectKey, decisionRef);
   const decision = await store.get<DecisionRecord>(ENTITY.decision, decisionKey(projectKey, decisionId));
   if (!decision) return { ok: false, error: `Decision ${decisionId} not found in project ${projectKey}`, citations: [], data: {} };
   const evidenceRows = await store.queryByPartition<EvidenceRecord>(ENTITY.evidence, 'by-decision', decisionId);
@@ -102,9 +142,10 @@ export async function getDecisionDetails(
 export async function getDriftSignals(
   store: EntityStore,
   projectKey: string,
-  decisionId?: string,
+  decisionRef?: string,
 ): Promise<ActionResult> {
-  if (decisionId) {
+  if (decisionRef) {
+    const decisionId = await resolveDecisionRef(store, projectKey, decisionRef);
     const signals = await decisionSignals(store, decisionId);
     return {
       ok: true,
@@ -133,8 +174,9 @@ export async function getDriftSignals(
 export async function getRiskBreakdown(
   store: EntityStore,
   projectKey: string,
-  decisionId: string,
+  decisionRef: string,
 ): Promise<ActionResult> {
+  const decisionId = await resolveDecisionRef(store, projectKey, decisionRef);
   const decision = await store.get<DecisionRecord>(ENTITY.decision, decisionKey(projectKey, decisionId));
   if (!decision) return { ok: false, error: `Decision ${decisionId} not found in project ${projectKey}`, citations: [], data: {} };
   const band = riskBand(decision.riskScore);
@@ -153,7 +195,8 @@ export async function getRiskBreakdown(
   };
 }
 
-export async function getDecisionTimeline(store: EntityStore, projectKey: string, decisionId: string): Promise<ActionResult> {
+export async function getDecisionTimeline(store: EntityStore, projectKey: string, decisionRef: string): Promise<ActionResult> {
+  const decisionId = await resolveDecisionRef(store, projectKey, decisionRef);
   const events = await buildTimeline(store, projectKey, decisionId);
   if (events.length === 0) return { ok: false, error: `Decision ${decisionId} not found in project ${projectKey}`, citations: [], data: {} };
   const citations: Citation[] = [];
@@ -165,7 +208,8 @@ export async function getDecisionTimeline(store: EntityStore, projectKey: string
   return { ok: true, citations, data: { events } };
 }
 
-export async function getImpactedDecisions(store: EntityStore, projectKey: string, decisionId: string): Promise<ActionResult> {
+export async function getImpactedDecisions(store: EntityStore, projectKey: string, decisionRef: string): Promise<ActionResult> {
+  const decisionId = await resolveDecisionRef(store, projectKey, decisionRef);
   try {
     const impact = await analyzeImpact(store, projectKey, decisionId);
     const citations = [decisionCitation(projectKey, decisionId, impact.sourceTitle)];
@@ -223,7 +267,8 @@ export async function getDecisionsForReview(store: EntityStore, projectKey?: str
   return { ok: true, citations, data: { decisionsRequiringReview: needingReview } };
 }
 
-export async function getOwnerQuestions(store: EntityStore, projectKey: string, decisionId: string): Promise<ActionResult> {
+export async function getOwnerQuestions(store: EntityStore, projectKey: string, decisionRef: string): Promise<ActionResult> {
+  const decisionId = await resolveDecisionRef(store, projectKey, decisionRef);
   const decision = await store.get<DecisionRecord>(ENTITY.decision, decisionKey(projectKey, decisionId));
   if (!decision) return { ok: false, error: `Decision ${decisionId} not found in project ${projectKey}`, citations: [], data: {} };
   const signals = await decisionSignals(store, decisionId);
