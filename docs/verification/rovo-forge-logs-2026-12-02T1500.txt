@@ -1,0 +1,7 @@
+INFO    2026-12-02T15:00:16.793Z d6515521-3630-42d5-9f31-f27c08ded7cd decision-dna rovo: action=dd-risk-breakdown ok=false citations=0
+INFO    2026-12-02T15:00:16.912Z 1f20b28b-5225-4298-8046-50c4097e4367 decision-dna rovo: action=dd-decisions-for-review ok=true citations=2
+INFO    2026-12-02T15:00:16.941Z 2816a61d-1b4c-4772-8e04-1633e516706c decision-dna rovo: action=dd-drift-signals ok=true citations=0
+INFO    2026-12-02T15:00:16.975Z fa1974f8-d5df-4c49-a1f2-8bf3258b7ab6 decision-dna rovo: action=dd-impacted-decisions ok=false citations=0
+INFO    2026-12-02T15:00:19.323Z 78167eff-f9e0-4f85-b60e-4226bc06b68e decision-dna rovo: action=dd-drift-signals ok=true citations=0
+INFO    2026-12-02T15:00:19.340Z 03fc226b-062c-4a5d-8ac9-cdc6e9193455 decision-dna rovo: action=dd-risk-breakdown ok=true citations=1
+INFO    2026-12-02T15:00:19.591Z e090a1c1-e2ec-4da9-ac0c-8f859a756b93 decision-dna rovo: action=dd-impacted-decisions ok=true citations=2
