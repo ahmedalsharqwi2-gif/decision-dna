@@ -1,0 +1,30 @@
+{
+ "yamlParse": "ok",
+ "appId": true,
+ "checks": [],
+ "fail": 0,
+ "note": "Module keys: schema has pattern ^[a-zA-Z0-9_-]+$, no maxLength (@forge/manifest 13.9.1). Reference integrity checked. Final gate: forge lint on integrator side.",
+ "moduleTypes": [
+  "trigger",
+  "scheduledTrigger",
+  "jira:issueGlance",
+  "jira:issuePanel",
+  "jira:projectPage",
+  "jira:globalPage",
+  "confluence:globalPage",
+  "macro",
+  "rovo:agent",
+  "action",
+  "function"
+ ],
+ "scopes": [
+  "read:jira-work",
+  "write:jira-work",
+  "read:jira-user",
+  "read:confluence-content.summary",
+  "read:confluence-content.all",
+  "search:confluence",
+  "storage:app"
+ ],
+ "result": "PASS"
+}

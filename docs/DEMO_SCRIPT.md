@@ -8,7 +8,7 @@ No rights-encumbered music; only Atlassian product screens the app runs in.
 This script supersedes the root-level DEMO_SCRIPT.md draft. Two of its
 caveats are now obsolete and must NOT be repeated: the per-factor risk
 breakdown IS now persisted and shown (panel + pages), and the test count is
-159, not 113. Everything still unverified at recording day gets cut, not
+162, not 113 or 159. Everything still unverified at recording day gets cut, not
 fudged.
 
 RECORDING GATE (must be green at final head before rolling):
