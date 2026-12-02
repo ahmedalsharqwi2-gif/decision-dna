@@ -55,6 +55,24 @@ const DismissControl = ({ onDismiss }) => {
   );
 };
 
+const FinalReviewControl = ({ onVerdict }) => {
+  const [open, setOpen] = useState(false);
+  const [reason, setReason] = useState('');
+  if (!open) {
+    return <Button appearance="primary" onClick={() => setOpen(true)}>Final review</Button>;
+  }
+  const ok = reason.trim().length > 0;
+  return (
+    <Inline space="space.100" alignBlock="center">
+      <Textfield name="dd-verdict-reason" placeholder="Reason (required)" value={reason} onChange={(e) => setReason(e.target.value)} />
+      <Button appearance="primary" isDisabled={!ok} onClick={() => onVerdict('uphold', reason.trim())}>Uphold</Button>
+      <Button isDisabled={!ok} onClick={() => onVerdict('amend', reason.trim())}>Amend</Button>
+      <Button appearance="warning" isDisabled={!ok} onClick={() => onVerdict('supersede', reason.trim())}>Supersede</Button>
+      <Button onClick={() => setOpen(false)}>Cancel</Button>
+    </Inline>
+  );
+};
+
 const SectionView = ({ section, canAct, onAction }) => (
   <Box>
     <Inline space="space.100" alignBlock="center">
@@ -82,6 +100,9 @@ const SectionView = ({ section, canAct, onAction }) => (
                   <DismissControl onDismiss={(reason) => onAction('dismiss', row.signalId, reason)} />
                   <Button onClick={() => onAction('updateAssumptions', row.signalId)}>Update assumptions</Button>
                 </>
+              )}
+              {row.reviewState === 'open' && (
+                <FinalReviewControl onVerdict={(verdict, reason) => onAction('finalReview', row.signalId, reason, verdict)} />
               )}
             </ButtonGroup>
           )}
@@ -111,13 +132,14 @@ const App = () => {
   }, [refresh]);
 
   const onAction = useCallback(
-    async (action, signalId, reason) => {
+    async (action, signalId, reason, verdict) => {
       const section = model?.sections.find((s) => s.rows.some((r) => r.signalId === signalId));
       if (!section) return;
       setBusy(true);
       try {
         const payload = { decisionId: section.decisionId, signalId };
         if (action === 'dismiss') payload.reason = reason ?? '';
+        if (action === 'finalReview') { payload.reason = reason ?? ''; payload.verdict = verdict; }
         if (action === 'updateAssumptions') {
           payload.assumptions = section.rows
             .filter((r) => r.signalId === signalId)

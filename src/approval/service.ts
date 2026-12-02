@@ -116,6 +116,7 @@ export class ApprovalService {
     if (review.state !== 'awaiting-manager') {
       throw new StateTransitionError(`Review for signal ${signalId} is ${review.state}; only an awaiting-manager review can be confirmed`);
     }
+    const soleSelf = await this.assertNotSelfApproval(projectKey, review, ctx);
     const decision = await this.loadDecision(projectKey, decisionId);
     const signal = await this.loadSignal(decisionId, signalId);
 
@@ -176,7 +177,7 @@ export class ApprovalService {
       jiraIssueKey: issueKey,
     };
     await this.appendAudit(decisionId, ctx, 'review-approved', 'driftState',
-      `Signal ${signalId} confirmed by manager; Jira review issue ${issueKey} created by the app`);
+      `Signal ${signalId} confirmed by manager${soleSelf ? ' (requester is the sole authorized reviewer)' : ''}; Jira review issue ${issueKey} created by the app`);
     await this.store.set(ENTITY.review, reviewKey(signalId), updated);
     await this.store.delete(ENTITY.opLock, lockKey);
     return { review: updated, issueKey };
@@ -198,6 +199,7 @@ export class ApprovalService {
     if (review.state !== 'awaiting-manager' && review.state !== 'open') {
       throw new StateTransitionError(`Review for signal ${signalId} is ${review.state}; nothing to dismiss`);
     }
+    await this.assertNotSelfApproval(projectKey, review, ctx);
     const signal = await this.loadSignal(decisionId, signalId);
     const updated: ReviewRecord = { ...review, state: 'dismissed', dismissReason: reason, closedAt: ctx.now };
     assertNoEmptyStrings(updated, 'review');
@@ -229,6 +231,7 @@ export class ApprovalService {
     if (review.state !== 'awaiting-manager' && review.state !== 'open') {
       throw new StateTransitionError(`Review for signal ${signalId} is ${review.state}; cannot resolve by assumption update`);
     }
+    await this.assertNotSelfApproval(projectKey, review, ctx);
     const signal = await this.loadSignal(decisionId, signalId);
     const decision = await this.loadDecision(projectKey, decisionId);
 
@@ -274,8 +277,80 @@ export class ApprovalService {
     return updated;
   }
 
+  /**
+   * Final human verdict on a confirmed (open) review: uphold, amend or
+   * supersede. Needs an authorized reviewer and a written reason. Persists
+   * verdict, reviewer and timestamp, writes a verdict-recorded audit entry,
+   * closes the review exactly once and recomputes risk. Confirm alone is
+   * NOT a final verdict.
+   */
+  async finalReview(
+    projectKey: string,
+    decisionId: string,
+    signalId: string,
+    verdict: 'uphold' | 'amend' | 'supersede',
+    reason: string,
+    ctx: ActorContext,
+  ): Promise<ReviewRecord> {
+    await this.assertAuthorized(projectKey, ctx);
+    if (verdict !== 'uphold' && verdict !== 'amend' && verdict !== 'supersede') {
+      throw new StateTransitionError('Verdict must be uphold, amend or supersede');
+    }
+    if (!reason || reason.trim().length === 0) {
+      throw new StateTransitionError('A reason is required for a final verdict');
+    }
+    const review = await this.loadReview(signalId);
+    if (review.state === 'closed' || review.state === 'dismissed') {
+      throw new StateTransitionError(`Review for signal ${signalId} is already ${review.state}; a final verdict cannot be recorded twice`);
+    }
+    if (review.state !== 'open') {
+      throw new StateTransitionError(`Review for signal ${signalId} is ${review.state}; it must be confirmed (open) before a final verdict`);
+    }
+    const soleSelf = await this.assertNotSelfApproval(projectKey, review, ctx);
+    const signal = await this.loadSignal(decisionId, signalId);
+    const decision = await this.loadDecision(projectKey, decisionId);
+    if (verdict === 'supersede' && decision.status !== 'approved' && decision.status !== 'proposed') {
+      throw new StateTransitionError(`Decision ${decisionId} is ${decision.status}; only proposed or approved decisions can be superseded`);
+    }
+    const cleanReason = reason.trim();
+    const updated: ReviewRecord = {
+      ...review,
+      state: 'closed',
+      closedAt: ctx.now,
+      verdict: { action: verdict, reason: cleanReason, reviewer: ctx.actorId, at: ctx.now },
+    };
+    assertNoEmptyStrings(updated, 'review');
+    await this.appendAudit(decisionId, ctx, 'verdict-recorded', 'driftState',
+      `Final verdict ${verdict.toUpperCase()} on signal ${signalId} by ${ctx.actorId}${soleSelf ? ' (requester is the sole authorized reviewer)' : ''}: ${cleanReason}`);
+    await this.store.set(ENTITY.review, reviewKey(signalId), updated);
+    await this.saveSignal(decisionId, signalId, { ...signal, state: 'resolved' });
+    if (verdict === 'supersede') {
+      await this.appendAudit(decisionId, ctx, 'superseded', 'status',
+        `Decision marked superseded by final review of signal ${signalId}`, { snapshot: decision });
+      await this.store.set(ENTITY.decision, decisionKey(projectKey, decisionId), { ...decision, status: 'superseded' });
+    }
+    await new SignalWriter(this.store).recompute(projectKey, decisionId, ctx.now);
+    return updated;
+  }
+
   async getReview(signalId: string): Promise<ReviewRecord | null> {
     return this.store.get<ReviewRecord>(ENTITY.review, reviewKey(signalId));
+  }
+
+  /**
+   * Separation of duties: the person who requested a review cannot also
+   * confirm, dismiss, resolve or finalize it while any OTHER authorized
+   * reviewer exists. If the requester is the only authorized reviewer on the
+   * site (a single-admin site), the action is allowed and the audit entry
+   * says so explicitly ("sole authorized reviewer").
+   */
+  private async assertNotSelfApproval(projectKey: string, review: ReviewRecord, ctx: ActorContext): Promise<boolean> {
+    if (!review.requestedBy || review.requestedBy !== ctx.actorId) return false;
+    const others = routeForProject(await this.getConfig(), projectKey).recipientIds.filter((id) => id !== ctx.actorId);
+    if (others.length > 0) {
+      throw new AuthorizationError('The requester of a review cannot approve their own review; another authorized reviewer must act');
+    }
+    return true;
   }
 
   private async assertAuthorized(projectKey: string, ctx: ActorContext): Promise<void> {
@@ -315,8 +390,10 @@ export class ApprovalService {
     action: AuditAction,
     field: string,
     summary: string,
+    payload?: Record<string, unknown>,
   ): Promise<void> {
     await appendDecisionAudit(this.store, {
+      ...(payload ? { payload } : {}),
       decisionId,
       at: ctx.now,
       actorId: ctx.actorId,

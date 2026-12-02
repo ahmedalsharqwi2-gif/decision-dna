@@ -126,4 +126,10 @@ resolver.define('updateAssumptions', async ({ payload, context }: { payload: { d
   return approval.resolveByAssumptionUpdate(projectKey, payload.decisionId, payload.signalId, payload.assumptions, ctx);
 });
 
+resolver.define('finalReview', async ({ payload, context }: { payload: { decisionId: string; signalId: string; verdict: 'uphold' | 'amend' | 'supersede'; reason: string }; context: ResolverContext }) => {
+  const { projectKey } = requireContext(context);
+  const ctx = await actorCtx(context);
+  return approval.finalReview(projectKey, payload.decisionId, payload.signalId, payload.verdict, payload.reason, ctx);
+});
+
 export const handler = resolver.getDefinitions();
