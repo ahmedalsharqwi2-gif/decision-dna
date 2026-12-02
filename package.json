@@ -9,7 +9,7 @@
     "test": "npm run build && node --test dist/test/*.test.js"
   },
   "dependencies": {
-    "@forge/api": "^6.0.0",
+    "@forge/api": "^8.5.1",
     "@forge/bridge": "^7.4.0",
     "@forge/kvs": "^2.0.0",
     "@forge/react": "^12.6.0",
