@@ -9,6 +9,7 @@ import ForgeReconciler, {
   Label,
   Lozenge,
   SectionMessage,
+  Select,
   Stack,
   Text,
   TextArea,
@@ -227,24 +228,55 @@ const ProjectDecisions = ({ rows }) => {
 
 const SeedButton = ({ busy, onDone, onError }) => {
   const [result, setResult] = useState(null);
-  const run = async () => {
+  const [projects, setProjects] = useState(null);
+  const [choice, setChoice] = useState(null);
+  const [working, setWorking] = useState(false);
+  const pick = async () => {
     try {
-      const r = await invoke('seedDemo');
+      const r = await invoke('listDemoProjects');
+      setProjects(r.projects);
+    } catch (e) {
+      onError(e instanceof Error ? e.message : 'Could not list projects');
+    }
+  };
+  const run = async () => {
+    if (!choice) return;
+    setWorking(true);
+    try {
+      const r = await invoke('seedDemo', { projectKey: choice.value });
       setResult(
         r.created
-          ? `Demo decision seeded (${r.decisionId})`
+          ? `Demo decision seeded in ${r.projectKey} (${r.decisionId})`
           : r.repaired
-            ? 'Demo decision repaired: risk breakdown backfilled and/or dependent decision added'
-            : 'Demo decision already seeded',
+            ? `Demo decision in ${r.projectKey} repaired: risk breakdown backfilled and/or dependent decision added`
+            : `Demo decision already seeded in ${r.projectKey}`,
       );
       await onDone();
     } catch (e) {
       onError(e instanceof Error ? e.message : 'Seed failed');
+    } finally {
+      setWorking(false);
     }
   };
+  if (!projects) {
+    return (
+      <Box>
+        <Button isDisabled={busy} onClick={pick}>Load demo data (synthetic)</Button>
+        {result && <Text>{result}</Text>}
+      </Box>
+    );
+  }
   return (
     <Box>
-      <Button isDisabled={busy} onClick={run}>Load demo data (PAY, synthetic)</Button>
+      <Text>Choose a project for the synthetic demo. It only adds clearly labelled demo decisions inside DecisionDNA, linked to up to three existing work items of that project. Nothing in Jira is changed.</Text>
+      <Select
+        placeholder="Select a project"
+        options={projects.map((p) => ({ label: `${p.key} - ${p.name}`, value: p.key }))}
+        onChange={(o) => setChoice(o)}
+      />
+      <Button appearance="primary" isDisabled={busy || working || !choice} onClick={run}>
+        {choice ? `Create demo data in ${choice.value}` : 'Create demo data'}
+      </Button>
       {result && <Text>{result}</Text>}
     </Box>
   );

@@ -5,66 +5,84 @@ import { SignalWriter } from '../registry/signal-writer';
 import type { EntityStore } from '../storage/entity-store';
 
 /**
- * Demo seed (clearly labelled SYNTHETIC). Loads one demo decision for
- * project PAY, linked to Jira issues PAY-1..3 and Confluence page 65686
- * (space DEC). Idempotent: reseeding returns the existing decision.
+ * Demo seed (clearly labelled SYNTHETIC). Loads one demo decision plus a
+ * dependent one in a user-chosen project, linked to up to three of that
+ * project's existing issues. Idempotent per project: reseeding returns the
+ * existing decision.
  *
  * The seed creates the decision and its evidence only. Signals then arise
- * from REAL events (e.g. reopening PAY-1), which is what makes the demo an
+ * from REAL events (e.g. reopening a linked issue), which is what makes the demo an
  * honest verification rather than a staged screenshot.
  */
 
 export const DEMO = {
   projectKey: 'PAY',
-  spaceKey: 'DEC',
-  sourcePageId: '65686',
   issueKeys: ['PAY-1', 'PAY-2', 'PAY-3'] as const,
   title: 'Demo decision: PAY rollout approved (SYNTHETIC)',
   downstreamTitle: 'Demo decision: PAY phase-2 onboarding rollout (SYNTHETIC)',
 } as const;
 
-export function buildDemoSeed(now: string): {
+/**
+ * The project and existing issues the demo is created in. Chosen by the user
+ * (never fixed). The seed writes app-storage records only; it never edits
+ * Jira or Confluence data. Titles embed the project key, so the PAY titles
+ * are identical to earlier builds (existing PAY seeds stay idempotent).
+ */
+export interface DemoTarget {
+  projectKey: string;
+  issueKeys: readonly string[];
+}
+
+export const DEFAULT_DEMO_TARGET: DemoTarget = { projectKey: DEMO.projectKey, issueKeys: DEMO.issueKeys };
+
+export function demoTitles(projectKey: string): { title: string; downstreamTitle: string } {
+  return {
+    title: `Demo decision: ${projectKey} rollout approved (SYNTHETIC)`,
+    downstreamTitle: `Demo decision: ${projectKey} phase-2 onboarding rollout (SYNTHETIC)`,
+  };
+}
+
+export function buildDemoSeed(now: string, target: DemoTarget = DEFAULT_DEMO_TARGET): {
   decision: Omit<DecisionRecord, 'createdAt' | 'riskScore' | 'driftState'>;
   evidence: Omit<EvidenceRecord, 'decisionId'>[];
   /** Second decision that depends on the first, so the evidence graph and impact analysis have real structure to show (section 16 scenario). */
   downstream: Omit<DecisionRecord, 'createdAt' | 'riskScore' | 'driftState'>;
 } {
+  const { projectKey } = target;
+  const titles = demoTitles(projectKey);
   return {
     decision: {
-      title: DEMO.title,
+      title: titles.title,
       description:
-        'SYNTHETIC demo data for install verification. Decision: approve the PAY rollout on the stated assumptions. Safe to delete.',
+        `SYNTHETIC demo data for install verification. Decision: approve the ${projectKey} rollout on the stated assumptions. Safe to delete.`,
       status: 'approved',
       ownerId: 'demo',
-      projectKey: DEMO.projectKey,
-      sourcePageId: DEMO.sourcePageId,
+      projectKey,
       conditions: [],
       assumptions: [
-        { id: 'a-1', statement: 'SYNTHETIC: PAY-1, PAY-2 and PAY-3 stay in a done status through the rollout', status: 'valid' },
-        { id: 'a-2', statement: 'SYNTHETIC: the DEC space page 65686 remains the decision record', status: 'valid' },
+        { id: 'a-1', statement: `SYNTHETIC: ${target.issueKeys.join(', ')} stay in a done status through the rollout`, status: 'valid' },
       ],
       dependencies: [],
       expectedOutcomes: [],
     },
-    evidence: DEMO.issueKeys.map((key, i) => ({
+    evidence: target.issueKeys.map((key, i) => ({
       type: 'jira-issue' as const,
       refId: key,
       relation: 'supports' as const,
       criticality: (i === 0 ? 'critical' : i === 1 ? 'high' : 'medium') as EvidenceRecord['criticality'],
       capturedAt: now,
-      projectKey: DEMO.projectKey,
+      projectKey,
       snapshotSummary: `SYNTHETIC: ${key} linked at seed time`,
     })),
     downstream: {
-      title: DEMO.downstreamTitle,
-      description:
-        'SYNTHETIC demo data for install verification. Decision: start the phase-2 onboarding rollout, which depends on the approved PAY rollout decision. Safe to delete.',
+      title: titles.downstreamTitle,
+      description: `SYNTHETIC demo data for install verification. Decision: start the phase-2 onboarding rollout, which depends on the approved ${projectKey} rollout decision. Safe to delete.`,
       status: 'approved',
       ownerId: 'demo',
-      projectKey: DEMO.projectKey,
+      projectKey,
       conditions: [],
       assumptions: [
-        { id: 'a-1', statement: 'SYNTHETIC: the PAY rollout decision remains approved and undrifted', status: 'valid' },
+        { id: 'a-1', statement: `SYNTHETIC: the ${projectKey} rollout decision remains approved and undrifted`, status: 'valid' },
       ],
       // refId is filled in at seed time with the first decision's id.
       dependencies: [],
@@ -77,11 +95,14 @@ export async function seedDemo(
   store: EntityStore,
   actorId: string,
   now: string,
+  target: DemoTarget = DEFAULT_DEMO_TARGET,
 ): Promise<{ decisionId: string; created: boolean; repaired: boolean }> {
   const registry = new RegistryService(store);
+  const pk = target.projectKey;
+  const titles = demoTitles(pk);
   // Idempotency: a decision with the demo title already in PAY means we ran before.
-  const existing = await store.queryByPartition<DecisionRecord>(ENTITY.decision, 'by-project-status', DEMO.projectKey);
-  const found = existing.find((r) => r.value.title === DEMO.title);
+  const existing = await store.queryByPartition<DecisionRecord>(ENTITY.decision, 'by-project-status', pk);
+  const found = existing.find((r) => r.value.title === titles.title);
   if (found) {
     // Repair-in-place for installs seeded by an older build (documented
     // alternative to wiping and reseeding): backfill the persisted risk
@@ -89,28 +110,28 @@ export async function seedDemo(
     const decisionId = found.key.split('#')[2]!;
     let repaired = false;
     const writer = new SignalWriter(store);
-    if ((await writer.backfillRiskFactors(DEMO.projectKey, decisionId, now)) === 'backfilled') repaired = true;
-    const hasDownstream = existing.some((r) => r.value.title === DEMO.downstreamTitle);
+    if ((await writer.backfillRiskFactors(pk, decisionId, now)) === 'backfilled') repaired = true;
+    const hasDownstream = existing.some((r) => r.value.title === titles.downstreamTitle);
     if (!hasDownstream) {
-      await createDownstream(registry, decisionId, actorId, now);
+      await createDownstream(registry, decisionId, actorId, now, target);
       repaired = true;
     }
     return { decisionId, created: false, repaired };
   }
-  const seed = buildDemoSeed(now);
-  const { decisionId } = await registry.createDecision(DEMO.projectKey, seed.decision, actorId, now);
+  const seed = buildDemoSeed(now, target);
+  const { decisionId } = await registry.createDecision(pk, seed.decision, actorId, now);
   for (const ev of seed.evidence) {
-    await registry.linkEvidence(DEMO.projectKey, decisionId, ev, actorId, now);
+    await registry.linkEvidence(pk, decisionId, ev, actorId, now);
   }
   // Sanity: the record must be readable back through the same store.
-  const check = await store.get<DecisionRecord>(ENTITY.decision, decisionKey(DEMO.projectKey, decisionId));
+  const check = await store.get<DecisionRecord>(ENTITY.decision, decisionKey(pk, decisionId));
   if (!check) throw new Error('seed verification failed: decision not readable after write');
 
   // Downstream decision depending on the first, so impact analysis and the
   // evidence graph show a real dependency path in the demo scenario.
-  await createDownstream(registry, decisionId, actorId, now);
-  const checkDownstream = await store.queryByPartition<DecisionRecord>(ENTITY.decision, 'by-project-status', DEMO.projectKey);
-  if (!checkDownstream.some((r) => r.value.title === DEMO.downstreamTitle)) {
+  await createDownstream(registry, decisionId, actorId, now, target);
+  const checkDownstream = await store.queryByPartition<DecisionRecord>(ENTITY.decision, 'by-project-status', pk);
+  if (!checkDownstream.some((r) => r.value.title === titles.downstreamTitle)) {
     throw new Error('seed verification failed: downstream decision not readable after write');
   }
   return { decisionId, created: true, repaired: false };
@@ -121,12 +142,14 @@ async function createDownstream(
   sourceDecisionId: string,
   actorId: string,
   now: string,
+  target: DemoTarget,
 ): Promise<void> {
+  const pk = target.projectKey;
   const downstream = {
-    ...buildDemoSeed(now).downstream,
+    ...buildDemoSeed(now, target).downstream,
     dependencies: [
-      { type: 'decision' as const, refId: sourceDecisionId, importance: 'critical' as const, note: 'SYNTHETIC: phase 2 builds on the approved PAY rollout' },
+      { type: 'decision' as const, refId: sourceDecisionId, importance: 'critical' as const, note: `SYNTHETIC: phase 2 builds on the approved ${pk} rollout` },
     ],
   };
-  await registry.createDecision(DEMO.projectKey, downstream, actorId, now);
+  await registry.createDecision(pk, downstream, actorId, now);
 }

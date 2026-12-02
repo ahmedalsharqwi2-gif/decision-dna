@@ -25,29 +25,29 @@ install id and a distribution signature; they grant no access to any data.
    - Jira-only site: use the **Jira-only link** (main judge link).
    - Site with Jira and Confluence: use the Jira + Confluence link (secondary).
    Both links are in the Devpost submission text.
-   Before step 5, create a Jira space with the key **PAY** (see "Demo data
-   prerequisite" below).
 3. Approve the requested scopes (listed and explained in
    docs/MANIFEST.md#permissions; the app makes no external calls).
 4. When the install finishes, enable the app on the site if prompted.
 5. Open any Jira issue: the **DecisionDNA** glance/panel appears in the
-   right sidebar. Click **Load demo data (PAY, synthetic)** in the panel to
-   seed a fully synthetic demo decision, or register a real decision with
+   right sidebar. Click **Load demo data (synthetic)** in the panel to
+   seed a fully synthetic demo decision in a project you choose, or register a real decision with
    the panel's register form.
 6. Explore: the project page and global page (Apps -> DecisionDNA), the
    Confluence global page (route `decisiondna`), and the "DecisionDNA
    Decision Health" macro in Confluence.
 
-### Demo data prerequisite: a PAY project
+### Demo data: pick any project you can browse
 
-The synthetic demo data is fixed to project key **PAY** and issues PAY-1,
-PAY-2 and PAY-3. On a site without a PAY project, "Load demo data" still
-reports success, but issues in other projects (for example KAN-1) show the
-empty state, because the demo decisions belong to project PAY. Verified on a
-fresh site. To use the demo: create a team-managed Jira space with key PAY
-(free, Kanban template), create three work items (they become PAY-1..3),
-then open PAY-1 and use the DecisionDNA panel. Reopening PAY-1
-(Done -> To Do) was verified live to raise rule R-REOPEN with risk 45.
+Open any Jira issue, find **DecisionDNA**, click **Load demo data
+(synthetic)**, choose a project from the list (Jira returns only projects
+you can browse), then click **Create demo data in <KEY>**. The demo adds two
+clearly labelled SYNTHETIC decisions inside DecisionDNA, linked to up to
+three existing work items of the chosen project (the project needs at least
+one work item). It is created only after you click, it never edits Jira or
+Confluence data or existing decisions, and clicking again creates no
+duplicates. To see drift, move one of the project's first three work items
+(for example KAN-1 on a fresh Kanban space) from Done and back to To Do:
+rule R-REOPEN raised risk 45 in live tests (see JUDGING_EVIDENCE.md).
 
 ### Rovo agent (Best Agents bonus)
 

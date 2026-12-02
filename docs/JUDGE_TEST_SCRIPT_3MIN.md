@@ -6,17 +6,16 @@ docs/INSTALLATION.md; the long demo (13 steps + second scenario):
 docs/DEMO_SCRIPT.md; the 5-minute version: docs/JUDGE_QUICKSTART.md.
 
 Prerequisite: the app is installed via the submission's installation link
-and you are an admin on the site. On a fresh site, first create a
-team-managed Jira space with key **PAY** and three work items (PAY-1..3):
-the demo data is fixed to project PAY. Use the Jira-only install link on a
+and you are an admin on the site. The demo works in any
+project you can browse (it needs at least one work item). Use the Jira-only install link on a
 Jira-only site (the picker hides sites missing a product named in the link).
 Verified on a fresh free Jira-only site (see docs/JUDGING_EVIDENCE.md).
 
 ## Minute 1 - See a decision (0:00-1:00)
 
-1. Open PAY-1.
-2. Find **DecisionDNA** in the right sidebar and click **Load demo data
-   (PAY, synthetic)**.
+1. Open any work item.
+2. Find **DecisionDNA** in the right sidebar, click **Load demo data
+   (synthetic)**, choose a project and click **Create demo data in <KEY>**.
 
 Expected: a decision card appears - "Demo decision: PAY rollout approved
 (SYNTHETIC)" - with a 0-100 risk score, its band, and a per-factor
@@ -24,7 +23,7 @@ breakdown. [verified on install: seed flow]
 
 ## Minute 2 - Watch drift happen (1:00-2:00)
 
-3. Open PAY-1 and transition it to Done, then from Done back to To Do.
+3. Open one of the project's first three work items, move it to Done, then from Done back to To Do.
 4. Return to the issue in step 1 (or refresh the panel).
 
 Expected: the decision is flagged as drifted, the risk score and band

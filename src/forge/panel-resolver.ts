@@ -4,6 +4,8 @@ import { createReviewIssueAsApp } from '../approval/issue-creator';
 import type { Assumption } from '../domain/types';
 import { parseRegisterInput } from '../capture/register-input';
 import { seedDemo } from '../demo/seed';
+import { listDemoProjects, resolveDemoTarget } from '../demo/targets';
+import { jiraDemoDeps } from './demo-deps';
 import { listProjectDecisions } from '../panels/project-view';
 import { resolveIssuePanel } from '../panels/resolver';
 import { RegistryService } from '../registry/service';
@@ -87,10 +89,17 @@ resolver.define('registerDecision', async ({ payload, context }: { payload: { ti
   return { decisionId };
 });
 
-// Demo seed: loads the labelled synthetic demo decision for PAY / DEC page 65686.
-resolver.define('seedDemo', async ({ context }: { context: ResolverContext }) => {
+// Demo data: the user picks a project they can browse; the demo links up to
+// three of its existing issues. App storage only, no Jira/Confluence writes.
+resolver.define('listDemoProjects', async ({ context }: { context: ResolverContext }) => {
+  requireContext(context);
+  return { projects: await listDemoProjects(jiraDemoDeps) };
+});
+
+resolver.define('seedDemo', async ({ payload, context }: { payload?: { projectKey?: unknown }; context: ResolverContext }) => {
   const { actorId } = requireContext(context);
-  return seedDemo(store, actorId, new Date().toISOString());
+  const target = await resolveDemoTarget(payload?.projectKey, jiraDemoDeps);
+  return { ...(await seedDemo(store, actorId, new Date().toISOString(), target)), projectKey: target.projectKey, issueKeys: target.issueKeys };
 });
 
 resolver.define('requestApproval', async ({ payload, context }: { payload: { decisionId: string; signalId: string }; context: ResolverContext }) => {

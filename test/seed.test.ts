@@ -7,10 +7,9 @@ import { InMemoryEntityStore } from '../src/storage/memory-store';
 import { NOW } from './helpers';
 
 describe('demo seed', () => {
-  it('targets PAY / DEC page 65686 / PAY-1..3 and is labelled synthetic', () => {
+  it('defaults to PAY-1..3 (legacy default) and is labelled synthetic', () => {
     const seed = buildDemoSeed(NOW);
     assert.equal(seed.decision.projectKey, 'PAY');
-    assert.equal(seed.decision.sourcePageId, '65686');
     assert.deepEqual(seed.evidence.map((e) => e.refId), ['PAY-1', 'PAY-2', 'PAY-3']);
     assert.ok(seed.decision.title.includes('SYNTHETIC'));
     assert.ok(seed.decision.description.includes('SYNTHETIC'));

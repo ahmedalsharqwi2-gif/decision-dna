@@ -8,18 +8,16 @@ Install links: see docs/INSTALLATION.md (Jira-only link is the main one).
 
 ## 1. Load the demo decision (about 1 minute)
 
-Prerequisite on a fresh site: create a team-managed Jira space with key
-**PAY** and three work items (PAY-1..3); the demo data is fixed to PAY.
-Then open PAY-1 and find **DecisionDNA** in the
-right sidebar. Click **Load demo data (PAY, synthetic)**.
+Open any Jira issue and find **DecisionDNA** in the
+right sidebar. Click **Load demo data (synthetic)**, choose a project, then **Create demo data in <KEY>**.
 
 You should see: a decision card appear ("Demo decision: PAY rollout approved (SYNTHETIC)") with a risk score, its band, and the per-factor
 breakdown under it.
 
 ## 2. Trigger real drift (about 2 minutes)
 
-In the same project, transition the linked issue PAY-3 from Done back to
-To Do (reopen it).
+In the chosen project, move one of its first three work items from Done
+back to To Do (reopen it).
 
 You should see: the panel flags the decision as drifted within the next
 event cycle, the risk score and band change, and the breakdown shows
