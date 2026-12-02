@@ -4,7 +4,8 @@ Submission stays gated on Ahmed's explicit personal approval. This is the
 complete form text, pre-drafted so the final pass is find-and-fill.
 
 Claim tags:
-- [unit-tested] - proven by the local 162-test suite at head f94bef0
+- [unit-tested] - proven by the local 162-test suite (captured at a66f9f7;
+  head 4ce9988 differs by docs only, same code, 162/162 re-run green)
 - [verified on install] - observed on the real dev-site install
 - [PENDING LIVE: X] - built and tested; the tag is replaced by the live
   result when integrator checklist item X lands (see the gap-analysis
@@ -32,18 +33,17 @@ Analyst).
 
 ### The problem
 
-Teams write decisions in Confluence pages and Jira comments, and then
-reality quietly moves on: a requirement is reopened, a dependency gets
-blocked, a release date slips, the source page is edited. Nobody re-reads
-the decision. Weeks later the team ships something the original decision
-would never have approved.
+Teams write decisions in Confluence pages and Jira comments, and reality
+quietly moves on: a requirement is reopened, a dependency blocked, a
+release date slips. Nobody re-reads the decision. Weeks later the team
+ships something the original decision would never have approved.
 
 ### What DecisionDNA does
 
 DecisionDNA records decisions as first-class, versioned records, links
 them to the evidence they rest on, and raises a drift signal the moment
 structured facts contradict them. A signal never auto-resolves: a listed
-project manager reviews it, and every step is written into an append-only,
+project manager reviews it, and every step lands in an append-only,
 hash-chained audit log.
 
 - Nine deterministic drift rules: six confirmed-drift rules (evidence
@@ -86,8 +86,8 @@ tenant: zero external servers, zero egress permissions, 7 OAuth scopes.
 
 The deterministic core (drift rules, risk model, graph, impact, timeline,
 Rovo action logic) is a pure-function module with no Forge imports,
-covered by 162 unit tests including concurrency, audit-integrity,
-permission-boundary, pagination and payload-parsing suites. [unit-tested]
+covered by 162 unit tests: concurrency, audit-integrity,
+permission-boundary, pagination, payload-parsing. [unit-tested]
 
 Known limitation, stated plainly: Forge storage is documented as scoped
 per product installation, so this release is Jira-primary: decisions are
