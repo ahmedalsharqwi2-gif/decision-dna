@@ -3,7 +3,7 @@ import { describe, it } from 'node:test';
 import { evaluate } from '../src/drift/engine';
 import { DEFAULT_CONFIG } from '../src/domain/config';
 import { ENTITY, type DriftSignalRecord } from '../src/domain/types';
-import { signalKey } from '../src/domain/keys';
+import { decisionKey, signalKey } from '../src/domain/keys';
 import { RegistryService } from '../src/registry/service';
 import { SignalWriter } from '../src/registry/signal-writer';
 import { InMemoryEntityStore } from '../src/storage/memory-store';
@@ -36,6 +36,7 @@ describe('signal writer', () => {
 
     const decision = await registry.getDecision(PROJECT, decisionId);
     assert.equal(decision!.driftState, 'violated');
+    assert.ok(decision!.riskScore > 0, 'violated decision must carry a non-zero risk score');
 
     const signal = await store.get<DriftSignalRecord>(ENTITY.driftSignal, signalKey(decisionId, outcome.written[0]!.fingerprint));
     assert.ok(signal);
@@ -75,5 +76,20 @@ describe('signal writer', () => {
     assert.ok(chain.some((e) => e.action === 'signal-raised'));
     const verification = await registry.verifyAuditChain(decisionId);
     assert.equal(verification.ok, true, verification.problems.join('; '));
+  });
+
+  it('scores risk from open confirmed signals and self-heals a stale zero score on duplicates', async () => {
+    const { store, registry, decisionId } = await setup();
+    const evidence = [ctx({}).evidence[0]!];
+    const result = evaluate(decisionId, baseDecision(), evidence, issueUpdated('SEC-42', [{ field: 'status', from: 'Done', to: 'To Do' }]), config, NOW);
+    const writer = new SignalWriter(store);
+    await writer.writeFindings(PROJECT, decisionId, result.confirmed, NOW);
+    const scored = (await registry.getDecision(PROJECT, decisionId))!;
+    assert.ok(scored.riskScore > 0 && scored.riskScore <= 100);
+    scored.riskScore = 0;
+    await store.set(ENTITY.decision, decisionKey(PROJECT, decisionId), scored);
+    const again = await writer.writeFindings(PROJECT, decisionId, result.confirmed, NOW);
+    assert.equal(again.skippedDuplicates.length, 1);
+    assert.ok((await registry.getDecision(PROJECT, decisionId))!.riskScore > 0);
   });
 });
