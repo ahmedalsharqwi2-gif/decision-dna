@@ -72,7 +72,13 @@ async function openSource(ref) {
 
 /* ---------------- Overview ---------------- */
 
-async function renderOverview() {
+async function diagnosticsLine(data) {
+  if (!data || !data.diagnostics) return null;
+  const d = data.diagnostics;
+  return el('p', { class: 'diagnostics', text: `Diagnostics: ${d.storedDecisions} decision(s) in storage, ${d.returnedDecisions} shown; project access checks: ${d.projectChecks.length ? d.projectChecks.join(', ') : 'none run'}` });
+}
+
+function renderOverview() {
   const data = state.overview;
   const c = content();
   c.innerHTML = '';
@@ -81,13 +87,15 @@ async function renderOverview() {
     c.append(el('div', { class: 'empty-state' },
       el('h2', { text: 'Could not verify project access' }),
       el('p', { text: 'DecisionDNA could not confirm which projects you can browse (the access check itself failed, usually a cross-product API issue on this module). No data is shown rather than risking disclosure. Refresh to retry; if it persists, check the app logs for access-check lines.' }),
-      el('button', { class: 'btn', type: 'button', onclick: () => loadOverview() }, 'Retry')));
+      el('button', { class: 'btn', type: 'button', onclick: () => loadOverview() }, 'Retry'),
+      ...(diagnosticsLine(data) ? [diagnosticsLine(data)] : [])));
     return;
   }
   if (!data || data.decisionCount === 0) {
     c.append(el('div', { class: 'empty-state' },
       el('h2', { text: 'No decisions recorded yet' }),
-      el('p', { text: 'Register a decision from the Jira issue panel or the Confluence macro to start tracking drift.' })));
+      el('p', { text: 'Register a decision from the Jira issue panel or the Confluence macro to start tracking drift.' }),
+      ...(diagnosticsLine(data) ? [diagnosticsLine(data)] : [])));
     return;
   }
   const cards = el('div', { class: 'cards' },

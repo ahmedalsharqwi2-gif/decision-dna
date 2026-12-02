@@ -79,6 +79,7 @@ async function decisionSummary(projectKey: string, decisionId: string, record: D
 resolver.define('getGlobalOverview', async ({ context }: { context: PageContext }) => {
   actorIdOf(context);
   const all = await loadAllDecisions(store);
+  console.log(`decision-dna pages: getGlobalOverview stored=${all.length} projects=${[...new Set(all.map((d) => d.projectKey))].join(',') || 'none'}`);
   const checks = await projectAccess.checkProjects([...new Set(all.map((d) => d.projectKey))]);
   const accessible = new Set(checks.filter((c) => c.outcome === 'allowed').map((c) => c.key));
   const decisions = all.filter((d) => accessible.has(d.projectKey));
@@ -122,6 +123,13 @@ resolver.define('getGlobalOverview', async ({ context }: { context: PageContext 
   const projects = [...new Set(decisions.map((d) => d.projectKey))];
   return {
     accessError,
+    // On-screen diagnostics (shown in the empty/access-error state) so the
+    // cause of an empty page is explainable without forge-log access.
+    diagnostics: {
+      storedDecisions: all.length,
+      returnedDecisions: summaries.length,
+      projectChecks: checks.map((c) => `${c.key}:${c.outcome}`),
+    },
     decisionCount: summaries.length,
     byDriftState: byDrift,
     byRiskBand: byBand,
