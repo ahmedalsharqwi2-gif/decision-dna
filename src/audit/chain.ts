@@ -60,6 +60,7 @@ export function verifyChain(entries: DecisionEventRecord[]): ChainVerification {
         action: entry.action,
         field: entry.field,
         summary: entry.summary,
+        payload: entry.payload,
       },
       entry.prevEntryHash,
     );

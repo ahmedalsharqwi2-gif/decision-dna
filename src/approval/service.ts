@@ -1,14 +1,14 @@
-import { appendAudit } from '../audit/chain';
-import { assertNoEmptyStrings, decisionEventKey, decisionKey, reviewKey, signalKey } from '../domain/keys';
+import { appendDecisionAudit } from '../audit/writer';
+import { assertNoEmptyStrings, decisionKey, opLockKey, reviewKey, signalKey } from '../domain/keys';
 import {
   ENTITY,
   type ApprovalRoute,
   type Assumption,
   type AuditAction,
-  type DecisionEventRecord,
   type DecisionRecord,
   type DriftConfig,
   type DriftSignalRecord,
+  type OpLockRecord,
   type ReviewRecord,
 } from '../domain/types';
 import type { EntityStore } from '../storage/entity-store';
@@ -93,6 +93,15 @@ export class ApprovalService {
   /**
    * Manager confirm. This is the ONLY path that creates a Jira review issue,
    * and it does so asApp through the injected creator.
+   *
+   * Concurrency (section 12): confirm acquires a FAIL_IF_EXISTS operation
+   * lock before calling Jira, because the review-state check alone cannot
+   * stop two overlapping confirms from both passing it and each creating an
+   * issue. The lock records the created issueKey, so a crash after issue
+   * creation but before state persistence is recoverable: the next confirm
+   * adopts the orphaned issue instead of creating a duplicate. A lock older
+   * than LOCK_STALE_MS without an issueKey is treated as abandoned and
+   * reclaimed.
    */
   async confirm(
     projectKey: string,
@@ -109,18 +118,54 @@ export class ApprovalService {
     const decision = await this.loadDecision(projectKey, decisionId);
     const signal = await this.loadSignal(decisionId, signalId);
 
-    // Create the issue BEFORE persisting state, so a Jira failure leaves the
-    // review awaiting-manager and confirm can simply be retried.
-    const { issueKey } = await createIssue(buildReviewIssuePayload({
-      projectKey,
-      decisionId,
-      decisionTitle: decision.title,
-      ruleId: signal.ruleId,
-      severity: signal.severity,
-      signalSummary: signal.summary,
-      riskScore: decision.riskScore,
-      confirmedBy: ctx.actorId,
-    }));
+    const lockKey = opLockKey('confirm', signalId);
+    let issueKey: string | undefined;
+    const existingLock = await this.store.get<OpLockRecord>(ENTITY.opLock, lockKey);
+    if (existingLock) {
+      const orphanIssueKey = typeof existingLock.payload?.issueKey === 'string' ? existingLock.payload.issueKey : undefined;
+      const lockAgeMs = Date.parse(ctx.now) - Date.parse(existingLock.createdAt);
+      if (orphanIssueKey) {
+        // Orphan recovery: the Jira issue exists but the review state was
+        // never persisted. Adopt it; do NOT create a second issue.
+        issueKey = orphanIssueKey;
+      } else if (lockAgeMs < CONFIRM_LOCK_STALE_MS) {
+        throw new StateTransitionError(`Confirmation for signal ${signalId} is already in progress`);
+      } else {
+        // Stale, issueless lock: abandoned by a crashed invocation. Reclaim it.
+        await this.store.delete(ENTITY.opLock, lockKey);
+      }
+    }
+
+    if (!issueKey) {
+      const acquired = await this.store.set(
+        ENTITY.opLock,
+        lockKey,
+        { name: 'confirm', createdAt: ctx.now },
+        { failIfExists: true },
+      );
+      if (acquired === 'skipped') {
+        throw new StateTransitionError(`Confirmation for signal ${signalId} is already in progress`);
+      }
+      try {
+        ({ issueKey } = await createIssue(buildReviewIssuePayload({
+          projectKey,
+          decisionId,
+          decisionTitle: decision.title,
+          ruleId: signal.ruleId,
+          severity: signal.severity,
+          signalSummary: signal.summary,
+          riskScore: decision.riskScore,
+          confirmedBy: ctx.actorId,
+        })));
+      } catch (err) {
+        // Jira failed before any issue existed: release the lock so a retry works.
+        await this.store.delete(ENTITY.opLock, lockKey);
+        throw err;
+      }
+      // Record the issueKey in the lock BEFORE persisting state, so a crash
+      // here leaves a recoverable orphan instead of an invisible duplicate.
+      await this.store.set(ENTITY.opLock, lockKey, { name: 'confirm', createdAt: ctx.now, payload: { issueKey } });
+    }
 
     const updated: ReviewRecord = {
       ...review,
@@ -132,6 +177,7 @@ export class ApprovalService {
     await this.appendAudit(decisionId, ctx, 'review-approved', 'driftState',
       `Signal ${signalId} confirmed by manager; Jira review issue ${issueKey} created by the app`);
     await this.store.set(ENTITY.review, reviewKey(signalId), updated);
+    await this.store.delete(ENTITY.opLock, lockKey);
     return { review: updated, issueKey };
   }
 
@@ -266,9 +312,7 @@ export class ApprovalService {
     field: string,
     summary: string,
   ): Promise<void> {
-    const rows = await this.store.queryByPartition<DecisionEventRecord>(ENTITY.decisionEvent, 'by-decision', decisionId);
-    const prev = rows.length > 0 ? rows[rows.length - 1]!.value : null;
-    const entry = appendAudit(prev, {
+    await appendDecisionAudit(this.store, {
       decisionId,
       at: ctx.now,
       actorId: ctx.actorId,
@@ -276,6 +320,8 @@ export class ApprovalService {
       field,
       summary,
     });
-    await this.store.set(ENTITY.decisionEvent, decisionEventKey(decisionId, ctx.now, rows.length), entry, { failIfExists: true });
   }
 }
+
+/** Locks older than this without an issueKey are treated as abandoned. */
+export const CONFIRM_LOCK_STALE_MS = 10 * 60 * 1000;

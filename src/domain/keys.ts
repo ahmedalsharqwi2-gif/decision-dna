@@ -65,6 +65,12 @@ export function cursorKey(name: string): string {
   return k;
 }
 
+export function opLockKey(name: string, id: string): string {
+  const k = `lock#${name}#${id}`;
+  assertValidKey(k);
+  return k;
+}
+
 /** Custom Entity Store string attributes must be non-empty. */
 export function assertNoEmptyStrings(value: unknown, path = 'value'): void {
   if (typeof value === 'string') {

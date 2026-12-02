@@ -11,6 +11,8 @@
  * stored object when unset, never written as "".
  */
 
+import type { RiskFactorBreakdown } from '../risk/model';
+
 export type DecisionStatus = 'proposed' | 'approved' | 'superseded' | 'rejected';
 export type DriftState = 'clear' | 'flagged' | 'violated';
 export type Severity = 'critical' | 'high' | 'medium' | 'low';
@@ -72,6 +74,12 @@ export interface DecisionRecord {
   dependencies: DecisionDependency[];
   expectedOutcomes: ExpectedOutcome[];
   riskScore: number;
+  /**
+   * Persisted per-factor breakdown from the last risk computation
+   * (section 7: factor weights, values, contributions, explanations).
+   * Recomputed on every signal write; never hand-edited.
+   */
+  riskFactors?: RiskFactorBreakdown[];
   driftState: DriftState;
 }
 
@@ -145,7 +153,9 @@ export type AuditAction =
   | 'review-approved'
   | 'alert-dismissed'
   | 'verdict-recorded'
-  | 'signal-raised';
+  | 'signal-raised'
+  | 'risk-recalculated'
+  | 'superseded';
 
 export interface AuditRecordInput {
   decisionId: string;
@@ -156,6 +166,12 @@ export interface AuditRecordInput {
   /** Changed field, or "-" for whole-record actions. Never empty. */
   field: string;
   summary: string;
+  /**
+   * Optional structured payload. Used to carry the pre-mutation decision
+   * snapshot on update/supersede entries, which is how historical versions
+   * are preserved inside the tamper-evident chain.
+   */
+  payload?: Record<string, unknown>;
 }
 
 export interface DecisionEventRecord extends AuditRecordInput {
@@ -184,10 +200,23 @@ export interface DriftConfig {
   contradictionPatterns: string[];
 }
 
+/**
+ * Optimistic operation lock (section 12). Written with FAIL_IF_EXISTS before
+ * a non-atomic multi-step operation (Jira issue creation on confirm) so
+ * concurrent invocations cannot duplicate side effects. `payload.issueKey`
+ * records a created-but-not-yet-persisted Jira issue for orphan recovery.
+ */
+export interface OpLockRecord {
+  name: string;
+  createdAt: string;
+  payload?: Record<string, unknown>;
+}
+
 export const ENTITY = {
   decision: 'decision',
   evidence: 'evidence',
   driftSignal: 'drift-signal',
   review: 'review',
   decisionEvent: 'decision-event',
+  opLock: 'op-lock',
 } as const;

@@ -39,7 +39,23 @@ export interface RiskFactorBreakdown {
 
 export interface RiskResult {
   score: number;
+  band: RiskBand;
   factors: RiskFactorBreakdown[];
+}
+
+/**
+ * Risk bands over the 0-100 aggregate score. A band describes the whole
+ * decision's exposure; it is deliberately distinct from a signal's SEVERITY
+ * (a single critical signal moves the score only partly, so "critical
+ * severity" and a moderate numeric score can coexist - see docs/RISK_MODEL.md).
+ */
+export type RiskBand = 'low' | 'moderate' | 'high' | 'critical';
+
+export function riskBand(score: number): RiskBand {
+  if (score >= 75) return 'critical';
+  if (score >= 50) return 'high';
+  if (score >= 25) return 'moderate';
+  return 'low';
 }
 
 const EVIDENCE_CRITICALITY_VALUE = { critical: 1, high: 0.7, medium: 0.4, low: 0.2 } as const;
@@ -126,5 +142,6 @@ export function computeRisk(input: RiskInput): RiskResult {
   ];
 
   const total = factors.reduce((acc, f) => acc + f.contribution, 0);
-  return { score: Math.round(100 * Math.min(1, total)), factors };
+  const score = Math.round(100 * Math.min(1, total));
+  return { score, band: riskBand(score), factors };
 }

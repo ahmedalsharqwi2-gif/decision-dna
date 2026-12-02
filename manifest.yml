@@ -26,6 +26,7 @@ app:
           dependencies: { type: any }
           expectedOutcomes: { type: any }
           riskScore: { type: float }
+          riskFactors: { type: any }
           driftState: { type: string }
         indexes:
           - status
@@ -93,12 +94,18 @@ app:
           action: { type: string }
           field: { type: string }
           summary: { type: string }
+          payload: { type: any }
           prevEntryHash: { type: string }
           entryHash: { type: string }
         indexes:
           - name: by-decision
             partition: [decisionId]
             range: [at]
+      - name: op-lock
+        attributes:
+          name: { type: string }
+          createdAt: { type: string }
+          payload: { type: any }
 modules:
   trigger:
     - key: jira-issue-events

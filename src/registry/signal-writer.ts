@@ -1,8 +1,8 @@
-import { appendAudit } from '../audit/chain';
-import { decisionEventKey, decisionKey, signalKey } from '../domain/keys';
-import { ENTITY, type DecisionEventRecord, type DecisionRecord, type DriftSignalRecord } from '../domain/types';
+import { appendDecisionAudit } from '../audit/writer';
+import { decisionKey, signalKey } from '../domain/keys';
+import { ENTITY, type DecisionRecord, type DriftSignalRecord } from '../domain/types';
 import type { Finding } from '../drift/rules';
-import { computeRisk } from '../risk/model';
+import { computeRisk, riskBand, type RiskResult } from '../risk/model';
 import type { EntityStore } from '../storage/entity-store';
 
 export interface WriteOutcome {
@@ -18,6 +18,12 @@ export interface WriteOutcome {
  * Confirmed findings move the decision to `violated` and append to the audit
  * chain. Potential findings only move `clear` -> `flagged`. Nothing here
  * creates Jira issues: that requires the manager-approval step.
+ *
+ * Risk (section 7): every write recomputes the six-factor model and persists
+ * BOTH the score and the full per-factor breakdown on the decision record,
+ * so panels, pages and the Rovo agent can explain the score without
+ * recomputation. A score change is itself audited (risk-recalculated), which
+ * is what puts risk movement on the decision timeline (section 6).
  */
 export class SignalWriter {
   constructor(private readonly store: EntityStore) {}
@@ -64,9 +70,20 @@ export class SignalWriter {
 
     if (written.length > 0 || skippedDuplicates.length > 0) {
       // Also runs for duplicates so decisions scored before this model was wired in self-heal.
-      const risk = await this.recomputeRisk(decision, decisionId, now);
-      if (written.length > 0 || risk !== decision.riskScore) {
-        decision.riskScore = risk;
+      const risk = await this.computeRiskResult(decision, decisionId, now);
+      if (risk.score !== decision.riskScore) {
+        await appendDecisionAudit(this.store, {
+          decisionId,
+          at: now,
+          actorId: 'app',
+          action: 'risk-recalculated',
+          field: 'riskScore',
+          summary: `Risk recalculated: ${decision.riskScore} -> ${risk.score} (${risk.band})`,
+        });
+      }
+      if (written.length > 0 || risk.score !== decision.riskScore) {
+        decision.riskScore = risk.score;
+        decision.riskFactors = risk.factors;
         await this.store.set(ENTITY.decision, dKey, decision);
       }
     }
@@ -77,9 +94,9 @@ export class SignalWriter {
    * Scores the decision from its open signals using the documented risk model.
    * Open confirmed signals drive the violations factor; the worst of their
    * severities stands in for contradicted-evidence criticality and change
-   * severity. The per-factor breakdown is recomputable from the same inputs.
+   * severity. The per-factor breakdown is persisted on the decision.
    */
-  private async recomputeRisk(decision: DecisionRecord, decisionId: string, now: string): Promise<number> {
+  private async computeRiskResult(decision: DecisionRecord, decisionId: string, now: string): Promise<RiskResult> {
     const rows = await this.store.queryByPartition<DriftSignalRecord>(ENTITY.driftSignal, 'by-decision', decisionId);
     const open = rows.map((r) => r.value).filter((v) => v.state === 'open' || v.state === 'under-review');
     const confirmed = open.filter((v) => v.kind === 'confirmed');
@@ -104,13 +121,11 @@ export class SignalWriter {
       decidedAt: decision.decidedAt,
       reviewDeadline: decision.reviewDeadline,
       now,
-    }).score;
+    });
   }
 
   private async appendSignalAudit(decisionId: string, f: Finding, now: string): Promise<void> {
-    const rows = await this.store.queryByPartition<DecisionEventRecord>(ENTITY.decisionEvent, 'by-decision', decisionId);
-    const prev = rows.length > 0 ? rows[rows.length - 1]!.value : null;
-    const entry = appendAudit(prev, {
+    await appendDecisionAudit(this.store, {
       decisionId,
       at: now,
       actorId: 'app',
@@ -118,6 +133,8 @@ export class SignalWriter {
       field: 'driftState',
       summary: `${f.kind} signal from ${f.ruleId}: ${f.summary}`,
     });
-    await this.store.set(ENTITY.decisionEvent, decisionEventKey(decisionId, now, rows.length), entry, { failIfExists: true });
   }
 }
+
+// Re-export so existing imports of the band helper near the writer keep working.
+export { riskBand };
