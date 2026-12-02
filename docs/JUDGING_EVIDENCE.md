@@ -49,18 +49,26 @@ cross-product synchronization claim. See docs/CROSS_PRODUCT_STORAGE.md.
 
 ## Live-install verification (integrator run, dev site ahmedalsharqwi2.atlassian.net)
 
+Statuses as of the integrator's 2026-12-02 evening report are AWN-REPORTED
+(his builder's claims, not yet backed by shared evidence) and are NOT
+adopted as verified. Open reconciliation: the deployed commit is claimed
+as 09cab34, which is not in our chain (docs bundles unapplied); he
+reports 165/165 tests vs our 162/162; dev app 2.24.0, prod 2.4.0 vs an
+earlier prod 2.0.0 claim. Numbers here stay at our verified baseline
+until the 09cab34 diff lands.
+
 | Claim | Status |
 | --- | --- |
-| forge lint clean (CLI v16) | **PENDING LIVE** |
-| Deploy + install --upgrade at a66f9f7 | **PENDING LIVE** (production deploy of an earlier head done as app 2.0.0) |
-| Hourly sweep observed firing (not assumed on schedule) | **PENDING LIVE** - record actual observed interval |
-| Jira issue event -> signal -> review issue E2E | Partially verified at earlier head (88e798c: panel renders, R-REOPEN fired from a real reopen, no duplicate on replay); re-run at final head **PENDING LIVE** |
-| Panel in team-managed project (PAY) | Verified at 88e798c-2.14.0 line; re-confirm at a66f9f7 **PENDING LIVE** |
-| Panel in company-managed project (DEM) | **OPEN ISSUE** - layout Fields search did not list the entry; cause under investigation |
-| Macro frame height retest (editor + view mode) | **PENDING LIVE** after the a66f9f7 minHeight fix |
-| Two-account manager/non-manager workflow | **PENDING LIVE** - second test account approved 2026-12-02 15:53 |
-| Rovo agent answering on the site | **PENDING LIVE** - owner approval given 2026-12-02 16:03 Cairo (relayed to the integrator); on activation, redeploy/reinstall (ROVO-1239) and test all 7 actions, mutation refusal, prompt-injection resistance, and which installation's store the actions read |
-| Fresh judge-link install | **PENDING LIVE** - production deploy + sharing link approved 2026-12-02 15:53 |
+| forge lint clean (CLI v16) | AWN-REPORTED clean on his tree (09cab34); not yet on a verified shared head |
+| Deploy + install --upgrade at final head | AWN-REPORTED dev 2.24.0 / prod 2.4.0 on 09cab34; head reconciliation PENDING |
+| Hourly sweep observed firing (not assumed on schedule) | **PENDING** - no firings observed yet |
+| Jira issue event -> signal -> review issue E2E | AWN-REPORTED on PAY: real reopen fired R-REOPEN, risk 0 -> 45, exactly one review issue PAY-4, dismissal on PAY-2; consistent with our own earlier verification at 88e798c; final-head re-run PENDING |
+| Panel in team-managed project (PAY) | AWN-REPORTED rendering on final code; consistent with earlier verification at 88e798c-2.14.0 |
+| Panel in company-managed project (DEM) | **OPEN ISSUE** - layout Fields search did not list the entry; not retested in this round |
+| Macro frame height retest (editor + view mode) | **PENDING** - not done in this round |
+| Two-account manager/non-manager workflow | **PENDING** - second account not yet created |
+| Rovo agent answering on the site | AWN-REPORTED: all 7 actions invoked once, cited answers after a retry (two first-try failures, cause unproven; 8/10 messages used); mutation refusal, prompt-injection and store-affinity checks **PENDING** |
+| Fresh judge-link install | **PENDING** - sharing link generated (AWN-REPORTED), fresh-site install blocked on trial site not appearing in the picker (retries 19:30 + 21:00); consent wording: only generic Atlassian dialog seen |
 
 ## Demo evidence
 

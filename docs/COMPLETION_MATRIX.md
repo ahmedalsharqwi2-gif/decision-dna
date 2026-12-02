@@ -1,5 +1,31 @@
 # DecisionDNA — Completion Matrix
 
+> ## LIVE VERIFICATION STATUS — 2026-12-02 evening (AWN-REPORTED, unverified by us)
+>
+> Integrator's per-letter report, recorded as claimed, evidence pending:
+> A PARTLY (deployed commit claimed as 09cab34 - UNKNOWN TO OUR CHAIN,
+> docs bundles not applied by integrator; dev app 2.24.0, prod 2.4.0 vs an
+> earlier claim of prod 2.0.0; forge lint clean, tsc 0, 165/165 tests vs
+> our 162/162 - 3-test delta unexplained; reconciliation PENDING receipt
+> of 09cab34 for diff). B PENDING (macro frame retest not done).
+> C PARTLY (PAY team-managed: panel renders, real reopen fired R-REOPEN,
+> risk 0 -> 45, exactly one review issue PAY-4, dismissal on PAY-2 -
+> AWN-REPORTED; DEM company-managed NOT done, open bug stands).
+> D PENDING (no hourly sweep firings observed). E PENDING live (unit
+> tests only; one live confirm produced exactly one PAY-4 - AWN-REPORTED).
+> F PENDING (no second account yet). G PARTLY (prod deploy claimed from
+> final code, sharing link generated, install page loads; fresh-site
+> install PENDING - trial site not in the picker, retries 19:30 + 21:00;
+> consent wording: only the generic Atlassian dialog seen so far).
+> H PENDING (no footage). I PARTLY (all 7 Rovo actions invoked once,
+> answers with citations after a retry; two first-try failures, cause
+> unproven; 8 Rovo messages used, 2 reserved - AWN-REPORTED; mutation
+> refusal, prompt-injection, store-affinity checks NOT done).
+> J PENDING (lifecycle log not verified). Audit ZIP v1 interim, not shared.
+>
+> NOTHING above is adopted into claim text until evidence lands; the
+> version/test-count discrepancy is resolved by diffing 09cab34 first.
+
 > ## FINAL STATUS REFRESH — 2026-12-02, head a66f9f7 (162/162 tests)
 >
 > The per-requirement rows below are the baseline audit at a8fdc72 and are
