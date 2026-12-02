@@ -5,6 +5,7 @@ import { RegistryService } from '../registry/service';
 import { riskBand } from '../risk/model';
 import { loadDriftConfig } from './config-loader';
 import { KvsEntityStore } from './storage-adapter';
+import { projectAccess } from './project-access';
 
 /**
  * Forge-facing resolver behind the Confluence macro (section 9).
@@ -33,9 +34,12 @@ function pageContext(context: MacroContext): { actorId: string; pageId: string }
 resolver.define('getMacroData', async ({ context }: { context: MacroContext }) => {
   const { actorId, pageId } = pageContext(context);
   const rows = await store.queryByAttribute<DecisionRecord>(ENTITY.decision, 'sourcePageId', pageId);
+  // Cross-project disclosure gate: only decisions in projects the viewer can browse.
+  const accessible = new Set(await projectAccess.filterAccessibleProjects([...new Set(rows.map((r) => r.value.projectKey))]));
+  const visible = rows.filter((r) => accessible.has(r.value.projectKey));
   return {
     pageId,
-    decisions: rows.map((r) => ({
+    decisions: visible.map((r) => ({
       decisionId: r.key.split('#')[2]!,
       projectKey: r.value.projectKey,
       title: r.value.title,
@@ -54,6 +58,7 @@ resolver.define('registerDecisionFromPage', async ({ payload, context }: { paylo
   if (!/^[A-Z][A-Z0-9]+$/.test(projectKey)) {
     throw new Error('A valid Jira project key (e.g. PAY) is required so the decision can be routed to project managers');
   }
+  await projectAccess.assertProjectAccess(projectKey);
   const input = parseRegisterInput(payload);
   const now = new Date().toISOString();
   const { decisionId } = await registry.createDecision(projectKey, {
