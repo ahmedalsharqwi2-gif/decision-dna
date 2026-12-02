@@ -3,11 +3,14 @@
 > ## LIVE VERIFICATION STATUS — 2026-12-02 evening (AWN-REPORTED, unverified by us)
 >
 > Integrator's per-letter report, recorded as claimed, evidence pending:
-> A PARTLY (deployed commit claimed as 09cab34 - UNKNOWN TO OUR CHAIN,
-> docs bundles not applied by integrator; dev app 2.24.0, prod 2.4.0 vs an
-> earlier claim of prod 2.0.0; forge lint clean, tsc 0, 165/165 tests vs
-> our 162/162 - 3-test delta unexplained; reconciliation PENDING receipt
-> of 09cab34 for diff). B PENDING (macro frame retest not done).
+> A PARTLY. HEAD RECONCILIATION RESOLVED: his 09cab34 (sha256-verified
+> bundle) forked from our f94bef0, adds 4 reviewed Rovo-lookup code
+> commits + 1 docs commit; merged to mainline 7433028; 165/165 verified
+> by our clean-env run. Dev 2.24.0 / prod 2.4.0 AWN-REPORTED (deployment
+> not provable from a bundle). His claimed later commits 028462a,
+> 8993a30, 1c7b005 were NOT in the bundle - unverified. Open question:
+> his log capture names site "one-atlas-mcjn", not
+> ahmedalsharqwi2.atlassian.net. B PENDING (macro frame retest not done).
 > C PARTLY (PAY team-managed: panel renders, real reopen fired R-REOPEN,
 > risk 0 -> 45, exactly one review issue PAY-4, dismissal on PAY-2 -
 > AWN-REPORTED; DEM company-managed NOT done, open bug stands).
@@ -26,7 +29,7 @@
 > NOTHING above is adopted into claim text until evidence lands; the
 > version/test-count discrepancy is resolved by diffing 09cab34 first.
 
-> ## FINAL STATUS REFRESH — 2026-12-02, head a66f9f7 (162/162 tests)
+> ## FINAL STATUS REFRESH — 2026-12-02, head a66f9f7 (162/165 tests)
 >
 > The per-requirement rows below are the baseline audit at a8fdc72 and are
 > kept as the historical record. This block is the current truth:
@@ -34,7 +37,7 @@
 > | Section | Status at a66f9f7 |
 > | --- | --- |
 > | 1. Baseline audit | Done (this matrix + baseline test capture) |
-> | 2. Resolve inconsistencies | Done: R-PAGE-EDIT doc fixed (DEVPOST_DESCRIPTION_DRAFT + final DEVPOST_DESCRIPTION list it potential-only, matching code); README counts now 162; stale head refs 4d66b6f/88e798c annotated historical; claims re-audited in docs/DEVPOST_DESCRIPTION.md + docs/DEMO_SCRIPT.md |
+> | 2. Resolve inconsistencies | Done: R-PAGE-EDIT doc fixed (DEVPOST_DESCRIPTION_DRAFT + final DEVPOST_DESCRIPTION list it potential-only, matching code); README counts now 165 (3 Rovo-lookup regression tests merged from the integrator's 09cab34); stale head refs 4d66b6f/88e798c annotated historical; claims re-audited in docs/DEVPOST_DESCRIPTION.md + docs/DEMO_SCRIPT.md |
 > | 3. Decision registry | Done: updateDecision (per-field audit + version snapshots in audit payload), supersedeDecision, registry authz (src/registry/authz.ts); tests test/registry-updates.test.ts, test/authz.test.ts |
 > | 4. Evidence graph | Done: buildDecisionGraph/buildProjectGraph (src/registry/graph.ts), interactive SVG UI in pages SPA (zoom/pan/filter/keyboard + accessible list fallback), source-record links; test/graph-impact-timeline.test.ts |
 > | 5. Impact analysis | Done: analyzeImpact with dependency paths + cycle-safe traversal; UI + Rovo action dd-impacted-decisions |
@@ -49,7 +52,7 @@
 > | 14. Approval workflow | Done in code + unit tests (10 approval tests incl. non-manager rejection, single-issue, dismissal reason, audited assumption updates). Two-account live run PENDING LIVE (second test account needed) |
 > | 15. Professional interface | Done: UI Kit panel + Custom UI SPA with empty/loading/error/permission states, accessible graph fallback; visual check on install PENDING LIVE |
 > | 16. Synthetic judge demo | Scenario scripted in docs/DEMO_SCRIPT.md (PAY synthetic, labelled); recording PENDING LIVE |
-> | 17. Testing | 162/162 unit + tsc clean; forge lint + real-install E2E PENDING LIVE (integrator) |
+> | 17. Testing | 165/165 unit + tsc clean; forge lint + real-install E2E PENDING LIVE (integrator) |
 > | 18. Competition compliance | Rules re-verified 2026-12-02 from codegeist2026.devpost.com/rules (deadline Dec 22 2026 12:00 PT, video <5min public YouTube English, sharing-link install, Best Agents via rovo:agent); no app.licensing block kept. Fresh judge-link install PENDING LIVE |
 > | 19. Video | Script final (4:20 target) in docs/DEMO_SCRIPT.md; recording + subtitles + master PENDING LIVE (needs dev-site footage) |
 > | 20. Documentation | Done: README + docs/ (this matrix, ARCHITECTURE, DRIFT_RULES, RISK_MODEL, DATA_MODEL, SECURITY_PRIVACY, MANIFEST, JUDGING_EVIDENCE, INSTALLATION, DEVPOST_DESCRIPTION, DEMO_SCRIPT, VIDEO_NARRATION, CROSS_PRODUCT_STORAGE, POST_COMPETITION_BRIDGE_TEXT, COMMERCIAL_ROADMAP + docs/verification/ captured outputs) |

@@ -11,7 +11,7 @@ already visible in Jira.
 ```sh
 npm ci && npm run build && npm test
 ```
-Expected: `pass 162`, `fail 0`. (Reference capture:
+Expected: `pass 165`, `fail 0` at the merged head (the earlier 162 capture predates the three Rovo-lookup regression tests). (Reference capture:
 docs/verification/test-output-final.txt.)
 
 ```sh

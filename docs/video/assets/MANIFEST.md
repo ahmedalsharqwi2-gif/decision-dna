@@ -97,7 +97,7 @@ No fabricated screens anywhere in the video.
   20% opacity behind text); overlay: "tamper-evident audit chain"
   (never "tamper-proof").
 - 4:08-4:13: manifest scopes footage or plain text card: "7 OAuth scopes.
-  No external servers." plus test count card: "162 unit tests" - must
+  No external servers." plus test count card: "165 unit tests" - must
   match recording-day `npm test` output.
 - 4:13-4:20: closing card: "DecisionDNA. Built on Forge, for Codegeist
   2026."

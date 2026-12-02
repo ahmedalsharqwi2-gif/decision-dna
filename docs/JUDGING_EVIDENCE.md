@@ -4,16 +4,20 @@ Every competition claim maps to verifiable evidence. Items marked
 **PENDING LIVE** require the integrator's deploy + verification run on the
 dev site; nothing below claims an unverified result.
 
-Current verified head: **a66f9f7** (2026-12-02). Test count: **162/162**
-(the earlier 159 and 114 figures were intermediate counts, reconciled in
-docs/COMPLETION_MATRIX.md).
+Current verified head: **7433028** (2026-12-02; mainline merge of the
+integrator's 09cab34 code). Test count: **165/165** (clean-env run:
+docs/verification/test-output-7433028.txt; the earlier 162/159/114
+figures were intermediate counts, reconciled in docs/COMPLETION_MATRIX.md).
+The +3 tests are the Rovo decision-reference lookup regressions
+(issue-key / exact-title / unique-partial resolution with ambiguity
+refusal), reviewed and merged from the integrator's branch.
 
 ## Automated verification (run locally, reproducible)
 
 | Claim | Evidence |
 | --- | --- |
-| 162 unit tests pass at a66f9f7 | `npm test` output: docs/verification/test-output-a66f9f7.txt |
-| TypeScript strict build clean at a66f9f7 | docs/verification/tsc-output-a66f9f7.txt |
+| 165 unit tests pass at 7433028 | `npm test` output: docs/verification/test-output-7433028.txt (162/162 at a66f9f7: docs/verification/test-output-a66f9f7.txt, historical) |
+| TypeScript strict build clean at 7433028 | docs/verification/tsc-output-7433028.txt |
 | Manifest reference integrity + key patterns (local check) | docs/verification/manifest-validation-a66f9f7.txt; final gate `forge lint` **PENDING LIVE** |
 | Baseline before this work: 114/114 at a8fdc72 | docs/verification/test-output-baseline-a8fdc72.txt |
 
@@ -50,24 +54,28 @@ cross-product synchronization claim. See docs/CROSS_PRODUCT_STORAGE.md.
 ## Live-install verification (integrator run, dev site ahmedalsharqwi2.atlassian.net)
 
 Statuses as of the integrator's 2026-12-02 evening report are AWN-REPORTED
-(his builder's claims, not yet backed by shared evidence) and are NOT
-adopted as verified. Open reconciliation: the deployed commit is claimed
-as 09cab34, which is not in our chain (docs bundles unapplied); he
-reports 165/165 tests vs our 162/162; dev app 2.24.0, prod 2.4.0 vs an
-earlier prod 2.0.0 claim. Numbers here stay at our verified baseline
-until the 09cab34 diff lands.
+(his builder's claims) unless marked verified-by-us. RECONCILIATION DONE
+(2026-12-02 evening): his 09cab34 bundle (sha256-verified) forked from our
+f94bef0 and adds 4 reviewed Rovo code commits + 1 docs commit; merged into
+mainline as 7433028. 165/165 tests verified by our own clean-env run at
+7433028. Dev app 2.24.0 / prod 2.4.0 remain AWN-REPORTED (a bundle cannot
+prove a deployment). His claimed later commits 028462a, 8993a30, 1c7b005
+(docs-only) were NOT in the bundle and are unverified. NOTE: his log
+capture header names the site "one-atlas-mcjn", not
+ahmedalsharqwi2.atlassian.net - which site the live runs happened on is an
+open question to the integrator.
 
 | Claim | Status |
 | --- | --- |
-| forge lint clean (CLI v16) | AWN-REPORTED clean on his tree (09cab34); not yet on a verified shared head |
-| Deploy + install --upgrade at final head | AWN-REPORTED dev 2.24.0 / prod 2.4.0 on 09cab34; head reconciliation PENDING |
+| forge lint clean (CLI v16) | AWN-REPORTED clean on 09cab34; his own log capture shows `forge logs -e development` failed with "unknown option '-e'" on his CLI - flag/CLI-version issue to resolve |
+| Deploy + install --upgrade at final head | Code head verified-by-us: 7433028 (contains 09cab34). Deployed versions dev 2.24.0 / prod 2.4.0 AWN-REPORTED; earlier prod 2.0.0 claim superseded |
 | Hourly sweep observed firing (not assumed on schedule) | **PENDING** - no firings observed yet |
 | Jira issue event -> signal -> review issue E2E | AWN-REPORTED on PAY: real reopen fired R-REOPEN, risk 0 -> 45, exactly one review issue PAY-4, dismissal on PAY-2; consistent with our own earlier verification at 88e798c; final-head re-run PENDING |
 | Panel in team-managed project (PAY) | AWN-REPORTED rendering on final code; consistent with earlier verification at 88e798c-2.14.0 |
 | Panel in company-managed project (DEM) | **OPEN ISSUE** - layout Fields search did not list the entry; not retested in this round |
 | Macro frame height retest (editor + view mode) | **PENDING** - not done in this round |
 | Two-account manager/non-manager workflow | **PENDING** - second account not yet created |
-| Rovo agent answering on the site | AWN-REPORTED: all 7 actions invoked once, cited answers after a retry (two first-try failures, cause unproven; 8/10 messages used); mutation refusal, prompt-injection and store-affinity checks **PENDING** |
+| Rovo agent answering on the site | PARTIAL. His FORGE_LOG_CAPTURE.txt (AWN-REPORTED, site header "one-atlas-mcjn") shows all 7 action functions invoked 2026-12-02 14:52-15:03Z: 5 ok first try, dd-risk-breakdown + dd-impacted-decisions failed once then succeeded on retry 3s later (cause unproven). His evening report claims Rovo chat usage (8/10 messages); his own doc edit in the same bundle claims Rovo "NOT RUN, needs paid plan" - CONTRADICTION, chat-UI proof requested. Function invocation does not prove the Rovo agent chat works. Mutation refusal, prompt-injection and store-affinity checks **PENDING** |
 | Fresh judge-link install | **PENDING** - sharing link generated (AWN-REPORTED), fresh-site install blocked on trial site not appearing in the picker (retries 19:30 + 21:00); consent wording: only generic Atlassian dialog seen |
 
 ## Demo evidence

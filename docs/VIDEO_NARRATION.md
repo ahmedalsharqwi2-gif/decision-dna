@@ -74,7 +74,7 @@ stretches to 50 seconds. Never fake a Rovo answer.
 ## Scene 8 - Why you can trust it + close (4:00-4:20, ~40 words)
 
 "Every mutation is hash-chained into a tamper-evident audit log. Seven
-OAuth scopes, no external servers, one hundred sixty-two unit tests.
+OAuth scopes, no external servers, one hundred sixty-five unit tests.
 Decisions drift quietly. DecisionDNA makes drift loud, auditable, and
 human-approved. Built on Forge, for Codegeist 2026."
 
@@ -83,7 +83,7 @@ human-approved. Built on Forge, for Codegeist 2026."
 - "on the next event" may be upgraded to "within seconds" ONLY if recorded
   trigger latency shows it.
 - "tamper-evident", never "tamper-proof".
-- "one hundred sixty-two unit tests" must match the recording-day
+- "one hundred sixty-five unit tests" must match the recording-day
   `npm test` output; re-record the number if the count changes.
 - Subtitles: docs/video/narration.srt, same text, cue timings aligned to
   the scene windows above; shift cue boundaries to the actual footage cut

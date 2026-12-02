@@ -4,8 +4,8 @@ Submission stays gated on Ahmed's explicit personal approval. This is the
 complete form text, pre-drafted so the final pass is find-and-fill.
 
 Claim tags:
-- [unit-tested] - proven by the local 162-test suite (captured at a66f9f7;
-  head 4ce9988 differs by docs only, same code, 162/162 re-run green)
+- [unit-tested] - proven by the local 165-test suite at head 7433028
+  (docs/verification/test-output-7433028.txt, clean-env run)
 - [verified on install] - observed on the real dev-site install
 - [PENDING LIVE: X] - built and tested; the tag is replaced by the live
   result when integrator checklist item X lands (see the gap-analysis
@@ -86,7 +86,7 @@ tenant: zero external servers, zero egress permissions, 7 OAuth scopes.
 
 The deterministic core (drift rules, risk model, graph, impact, timeline,
 Rovo action logic) is a pure-function module with no Forge imports,
-covered by 162 unit tests: concurrency, audit-integrity,
+covered by 165 unit tests: concurrency, audit-integrity,
 permission-boundary, pagination, payload-parsing. [unit-tested]
 
 Known limitation, stated plainly: Forge storage is documented as scoped

@@ -1,0 +1,6 @@
+{
+ "head": "7433028",
+ "change": "dd-decision-details input description only (no scope/permission change)",
+ "result": "PASS",
+ "checks": []
+}
