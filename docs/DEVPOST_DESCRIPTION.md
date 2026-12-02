@@ -128,7 +128,7 @@ options, deeper Rovo modules, more signal sources.
 
 ## Built and verified status, one line
 
-Local: 162/165 unit tests, TypeScript clean, manifest valid against
+Local: 165/165 unit tests, TypeScript clean, manifest valid against
 @forge/manifest 13.9.1. Install: panel, seed, real-reopen signal,
 replay-safety, approval routing and single-issue creation verified at head
 88e798c; final-head re-verification, two-account workflow, sweep, Rovo and

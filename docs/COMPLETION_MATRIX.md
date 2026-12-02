@@ -7,10 +7,12 @@
 > bundle) forked from our f94bef0, adds 4 reviewed Rovo-lookup code
 > commits + 1 docs commit; merged to mainline 7433028; 165/165 verified
 > by our clean-env run. Dev 2.24.0 / prod 2.4.0 AWN-REPORTED (deployment
-> not provable from a bundle). His claimed later commits 028462a,
-> 8993a30, 1c7b005 were NOT in the bundle - unverified. Open question:
-> his log capture names site "one-atlas-mcjn", not
-> one-atlas-mcjn.atlassian.net (development); installs are on decisiondna-dev1.atlassian.net (integrator-reported). B PENDING (macro frame retest not done).
+> not provable from a bundle). His later commits 028462a (adopts our docs8),
+> 8993a30 (adds PRIVACY_POLICY.md + TERMS_OF_SERVICE.md, reviewed -
+> content matches our docs; contact email needs owner OK before public
+> use), 1c7b005 (docs reconciliation) since received, reviewed and merged.
+> Sites (integrator-reported): live checks on one-atlas-mcjn.atlassian.net
+> (development); installs on decisiondna-dev1.atlassian.net. B PENDING (macro frame retest not done).
 > C PARTLY (PAY team-managed: panel renders, real reopen fired R-REOPEN,
 > risk 0 -> 45, exactly one review issue PAY-4, dismissal on PAY-2 -
 > AWN-REPORTED; DEM company-managed NOT done, open bug stands).
@@ -20,16 +22,19 @@
 > final code, sharing link generated, install page loads; fresh-site
 > install PENDING - trial site not in the picker, retries 19:30 + 21:00;
 > consent wording: only the generic Atlassian dialog seen so far).
-> H PENDING (no footage). I PARTLY (all 7 Rovo actions invoked once,
-> answers with citations after a retry; two first-try failures, cause
-> unproven; 8 Rovo messages used, 2 reserved - AWN-REPORTED; mutation
-> refusal, prompt-injection, store-affinity checks NOT done).
+> H PENDING (no footage). I PARTLY (all 7 Rovo action functions invoked
+> once per his log capture, two first-try failures then ok on retry;
+> Rovo CHAT evidenced for the decision-details action by his screenshot
+> - DecisionDNA Analyst answering "Decision Details: EO-2" in Ask Rovo,
+> attributed to one-atlas-mcjn per his log header; mutation refusal,
+> prompt-injection, store-affinity checks NOT done).
 > J PENDING (lifecycle log not verified). Audit ZIP v1 interim, not shared.
 >
-> NOTHING above is adopted into claim text until evidence lands; the
-> version/test-count discrepancy is resolved by diffing 09cab34 first.
+> NOTHING above is adopted into claim text until evidence lands. Rows in
+> the historical table below marked PENDING LIVE are STALE relative to
+> this block; do not read PENDING LIVE as verified.
 
-> ## FINAL STATUS REFRESH — 2026-12-02, head a66f9f7 (162/165 tests)
+> ## FINAL STATUS REFRESH — 2026-12-02, head a66f9f7 (165/165 tests)
 >
 > The per-requirement rows below are the baseline audit at a8fdc72 and are
 > kept as the historical record. This block is the current truth:
