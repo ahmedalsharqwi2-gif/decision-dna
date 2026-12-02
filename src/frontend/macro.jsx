@@ -130,7 +130,7 @@ const RegisterForm = ({ onRegistered }) => {
     <Box>
       <Heading size="xsmall">Register this page as a decision source</Heading>
       <SectionMessage appearance="information" title="Temporarily unavailable">
-        <Text>Registration from Confluence is paused while cross-product storage bridging is completed. Register from the Jira issue panel instead; this page will show the decision's health once linked.</Text>
+        <Text>Registration from Confluence is not available in this release (decisions are registered and managed in Jira). Register from the Jira issue panel instead; this page will show the decision's health once linked.</Text>
       </SectionMessage>
     </Box>
   );

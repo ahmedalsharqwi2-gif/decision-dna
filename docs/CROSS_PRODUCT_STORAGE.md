@@ -1,10 +1,12 @@
 # Cross-product storage: the problem and the bridge plan
 
-STATUS (2026-12-02, app 2.14.0+): bridge ON HOLD pending Ahmed's scope
-decision. Current shipping posture is the scoped-down variant: Confluence
-modules are health display only, macro registration is paused in the UI,
-and no document claims a shared cross-product registry. This file is the
-ready-to-build plan if the bridge is approved.
+STATUS (DECIDED 2026-12-02, Ahmed): the scoped-down variant is FINAL for
+the competition submission. No webtrigger bridge, no manifest or consent
+changes. Confluence modules are health display only, macro registration
+stays paused in the UI, and no document claims a shared cross-product
+registry. This file plus docs/POST_COMPETITION_BRIDGE_TEXT.md are kept as
+the archived post-competition option; nothing here is to be built for the
+submission.
 
 ## Documented fact (verified 2026-12-02)
 

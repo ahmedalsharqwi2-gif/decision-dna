@@ -35,9 +35,11 @@ Confluence scope in this release: the macro and global page are health
 DISPLAY only. Forge storage is documented as scoped per product
 installation (official storage reference, "Partitioning") and observed
 behavior is consistent with that, so decisions are registered and
-managed in Jira; a Jira-primary web-trigger bridge is designed in
-docs/CROSS_PRODUCT_STORAGE.md and intentionally not shipped in this
-submission. The macro's register form shows a paused notice.
+managed in Jira. A Jira-primary web-trigger bridge is designed and
+archived as a post-competition option (docs/CROSS_PRODUCT_STORAGE.md +
+docs/POST_COMPETITION_BRIDGE_TEXT.md) and is intentionally not shipped in
+this submission (final scope decision, 2026-12-02). The macro's register
+form shows a paused notice.
 
 
 ## If the DecisionDNA panel does not appear in a project
