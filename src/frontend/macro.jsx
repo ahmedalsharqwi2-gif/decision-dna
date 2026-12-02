@@ -106,22 +106,17 @@ const RegisterForm = ({ onRegistered }) => {
     }
   };
 
+  // CONTAINMENT (docs/CROSS_PRODUCT_STORAGE.md): Forge storage is scoped
+  // per product installation, so registering from Confluence would write
+  // into the Confluence-side store, invisible to the Jira-primary
+  // registry and drift engine. Disabled until the web-trigger bridge
+  // ships; the form code above is kept for the bridge version.
   return (
     <Box>
       <Heading size="xsmall">Register this page as a decision source</Heading>
-      <Form onSubmit={handleSubmit(onSubmit)} submitButtonText={submitting ? 'Registering...' : 'Register decision'}>
-        <Label labelFor={getFieldId('title')}>Decision title</Label>
-        <Textfield name="title" {...register('title')} placeholder="Approve v2.4 release" />
-        <Label labelFor={getFieldId('projectKey')}>Jira project key (for manager routing)</Label>
-        <Textfield name="projectKey" {...register('projectKey')} placeholder="PAY" />
-        <Label labelFor={getFieldId('reviewDeadline')}>Review deadline (optional, YYYY-MM-DD)</Label>
-        <Textfield name="reviewDeadline" {...register('reviewDeadline')} placeholder="2027-03-31" />
-      </Form>
-      {formError && (
-        <SectionMessage appearance="error" title="Registration failed">
-          <Text>{formError}</Text>
-        </SectionMessage>
-      )}
+      <SectionMessage appearance="information" title="Temporarily unavailable">
+        <Text>Registration from Confluence is paused while cross-product storage bridging is completed. Register from the Jira issue panel instead; this page will show the decision's health once linked.</Text>
+      </SectionMessage>
     </Box>
   );
 };

@@ -53,10 +53,11 @@ Repeat per work type if the space uses separate layouts. The sidebar glance
 ("DecisionDNA") is always registered by the app itself; only its position
 in the layout is space-managed.
 
-Verified on the dev site: the panel renders in PAY (company-managed). In
-DEM (a second test space) the layout's Fields search did not list the
-DecisionDNA entry, so the drag-in step could not be performed there; the
-cause is unknown and under investigation. To tell the space types apart:
+Verified on the dev site: the panel renders in PAY, which is TEAM-managed
+(next-gen). In DEM, which is company-managed (classic), the layout's
+Fields search did not list the DecisionDNA entry, so the drag-in step
+could not be performed there; the panel is so far verified on team-managed
+spaces only, and the company-managed behavior is under investigation. To tell the space types apart:
 select More actions (...) next to the space name in the sidebar - the
 space details at the bottom say team-managed or company-managed
 (source: https://support.atlassian.com/jira-software-cloud/docs/customize-an-issues-fields-in-team-managed-projects/).

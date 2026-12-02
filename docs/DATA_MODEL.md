@@ -3,6 +3,14 @@
 All app state lives in the Forge Custom Entity Store (KVS). There is no
 external database and no data leaves the Atlassian tenant.
 
+IMPORTANT (verified against the official Forge storage reference,
+developer.atlassian.com/platform/forge/storage-reference/entities/):
+hosted storage is namespaced PER INSTALLATION, and "data stored by your
+Forge app for one Atlassian app is not accessible from other Atlassian
+apps" - the Jira and Confluence installations of this app have SEPARATE
+stores. The registry is Jira-primary; Confluence-side reads go through the
+bridge described in docs/CROSS_PRODUCT_STORAGE.md.
+
 ## Entities (manifest.yml `app.storage.entities`)
 
 | Entity | Key shape | Purpose |

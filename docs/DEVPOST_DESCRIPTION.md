@@ -69,7 +69,11 @@ signal the moment structured facts contradict them.
 - **Confluence integration.** A global page (same app experience as Jira)
   and a native "DecisionDNA Decision Health" macro that shows the health of
   decisions sourced from a page and registers new ones without leaving the
-  editor. [unit-tested] [pending live]
+  editor. [unit-tested] [pending live] NOTE: Forge storage is scoped per
+  product installation (verified against the official storage reference),
+  so the Confluence surface reads the Jira-primary registry through the
+  app's web-trigger bridge - see docs/CROSS_PRODUCT_STORAGE.md. Do not
+  claim a seamlessly shared registry beyond what the bridge delivers.
 - **Register anywhere.** From the Jira issue panel, the pages SPA, or the
   Confluence macro - every registration is audited with the linked source
   as evidence. A one-click demo seed loads a SYNTHETIC-labelled decision so
