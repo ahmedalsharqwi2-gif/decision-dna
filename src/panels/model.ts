@@ -5,6 +5,7 @@ import type {
   ReviewState,
   Severity,
 } from '../domain/types';
+import { riskBand } from '../risk/model';
 
 /**
  * Pure view-model builder for the Jira issue panel. No I/O: the resolver
@@ -29,6 +30,10 @@ export interface PanelDecisionSection {
   status: DecisionRecord['status'];
   driftState: DecisionRecord['driftState'];
   riskScore: number;
+  /** Aggregate band over the 0-100 score; distinct from signal severity. */
+  riskBand: 'low' | 'moderate' | 'high' | 'critical';
+  /** Persisted per-factor breakdown, empty until the first evaluation. */
+  riskFactors: { name: string; weight: number; value: number; contribution: number; explanation: string }[];
   /** UI hint only: red | yellow | green. */
   tone: 'red' | 'yellow' | 'green';
   rows: PanelSignalRow[];
@@ -68,6 +73,8 @@ export function buildIssuePanelModel(input: {
     status: decision.status,
     driftState: decision.driftState,
     riskScore: decision.riskScore,
+    riskBand: riskBand(decision.riskScore),
+    riskFactors: decision.riskFactors ?? [],
     tone: decision.driftState === 'violated' ? 'red' : decision.driftState === 'flagged' ? 'yellow' : 'green',
     rows: signals
       .map(({ signalId, signal, reviewState }) => ({

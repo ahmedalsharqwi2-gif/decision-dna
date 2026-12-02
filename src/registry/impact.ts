@@ -40,7 +40,7 @@ export interface ImpactAnalysis {
 const ALL_STATUSES: DecisionStatus[] = ['proposed', 'approved', 'superseded', 'rejected'];
 
 /** Loads every decision record with its id, across all projects. */
-async function loadAllDecisions(store: EntityStore): Promise<{ decisionId: string; projectKey: string; record: DecisionRecord }[]> {
+export async function loadAllDecisions(store: EntityStore): Promise<{ decisionId: string; projectKey: string; record: DecisionRecord }[]> {
   const out: { decisionId: string; projectKey: string; record: DecisionRecord }[] = [];
   const seen = new Set<string>();
   for (const status of ALL_STATUSES) {

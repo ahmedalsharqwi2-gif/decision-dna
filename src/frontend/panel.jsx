@@ -39,6 +39,21 @@ const severityAppearance = (s) =>
 const driftAppearance = (d) =>
   d === 'violated' ? 'danger' : d === 'flagged' ? 'warning' : 'success';
 
+const DismissControl = ({ onDismiss }) => {
+  const [open, setOpen] = useState(false);
+  const [reason, setReason] = useState('');
+  if (!open) {
+    return <Button appearance="warning" onClick={() => setOpen(true)}>Dismiss</Button>;
+  }
+  return (
+    <Inline space="space.100" alignBlock="center">
+      <Textfield name="dd-dismiss-reason" placeholder="Dismissal reason (required)" value={reason} onChange={(e) => setReason(e.target.value)} />
+      <Button appearance="warning" isDisabled={reason.trim().length === 0} onClick={() => onDismiss(reason.trim())}>Confirm dismissal</Button>
+      <Button onClick={() => setOpen(false)}>Cancel</Button>
+    </Inline>
+  );
+};
+
 const SectionView = ({ section, canAct, onAction }) => (
   <Box>
     <Inline space="space.100" alignBlock="center">
@@ -63,7 +78,7 @@ const SectionView = ({ section, canAct, onAction }) => (
               {row.reviewState === 'awaiting-manager' && (
                 <>
                   <Button appearance="primary" onClick={() => onAction('confirm', row.signalId)}>Confirm</Button>
-                  <Button appearance="warning" onClick={() => onAction('dismiss', row.signalId)}>Dismiss</Button>
+                  <DismissControl onDismiss={(reason) => onAction('dismiss', row.signalId, reason)} />
                   <Button onClick={() => onAction('updateAssumptions', row.signalId)}>Update assumptions</Button>
                 </>
               )}
@@ -95,13 +110,13 @@ const App = () => {
   }, [refresh]);
 
   const onAction = useCallback(
-    async (action, signalId) => {
+    async (action, signalId, reason) => {
       const section = model?.sections.find((s) => s.rows.some((r) => r.signalId === signalId));
       if (!section) return;
       setBusy(true);
       try {
         const payload = { decisionId: section.decisionId, signalId };
-        if (action === 'dismiss') payload.reason = 'Dismissed from the issue panel';
+        if (action === 'dismiss') payload.reason = reason ?? '';
         if (action === 'updateAssumptions') {
           payload.assumptions = section.rows
             .filter((r) => r.signalId === signalId)
