@@ -25,8 +25,11 @@ complains about any rovo module, your CLI is older than v16 - upgrade.
 
 ```sh
 forge deploy --environment development
-forge install --upgrade --site ahmedalsharqwi2.atlassian.net --product jira
-forge install --upgrade --site ahmedalsharqwi2.atlassian.net --product confluence
+forge install --upgrade --site decisiondna-dev1.atlassian.net --product jira
+forge install --upgrade --site decisiondna-dev1.atlassian.net --product confluence
+# Sites (integrator-reported 2026-12-02): installs live on
+# decisiondna-dev1.atlassian.net; live verification runs on
+# one-atlas-mcjn.atlassian.net (development env).
 ```
 Expected: deploy succeeds; install reports the new version. Watch for the
 lifecycle trigger in `forge logs`: one line from `recordFromLifecycle`

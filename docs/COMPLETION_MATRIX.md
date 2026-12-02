@@ -10,7 +10,7 @@
 > not provable from a bundle). His claimed later commits 028462a,
 > 8993a30, 1c7b005 were NOT in the bundle - unverified. Open question:
 > his log capture names site "one-atlas-mcjn", not
-> ahmedalsharqwi2.atlassian.net. B PENDING (macro frame retest not done).
+> one-atlas-mcjn.atlassian.net (development); installs are on decisiondna-dev1.atlassian.net (integrator-reported). B PENDING (macro frame retest not done).
 > C PARTLY (PAY team-managed: panel renders, real reopen fired R-REOPEN,
 > risk 0 -> 45, exactly one review issue PAY-4, dismissal on PAY-2 -
 > AWN-REPORTED; DEM company-managed NOT done, open bug stands).

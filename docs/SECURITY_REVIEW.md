@@ -1,6 +1,6 @@
 # DecisionDNA security review (pre-submission)
 
-Scope: the Forge app at head f94bef0, dev site ahmedalsharqwi2.atlassian.net.
+Scope: the Forge app at head 90d96bd. Live verification site (integrator-reported): one-atlas-mcjn.atlassian.net development; installs on decisiondna-dev1.atlassian.net.
 Status tags: [unit-tested] = covered by the 165-test local suite;
 [PENDING LIVE: X] = live verification item from the integrator checklist
 (A baseline+deploy, B macro retest, C Jira matrix, D sweep, E concurrency,

@@ -51,7 +51,7 @@ the documented/consistent wording; the submission scopes the product as
 Jira-primary with documented Confluence limitations and makes no
 cross-product synchronization claim. See docs/CROSS_PRODUCT_STORAGE.md.
 
-## Live-install verification (integrator run, dev site ahmedalsharqwi2.atlassian.net)
+## Live-install verification (integrator run; live checks on one-atlas-mcjn.atlassian.net development, installs on decisiondna-dev1.atlassian.net - integrator-reported 2026-12-02)
 
 Statuses as of the integrator's 2026-12-02 evening report are AWN-REPORTED
 (his builder's claims) unless marked verified-by-us. RECONCILIATION DONE
@@ -60,10 +60,12 @@ f94bef0 and adds 4 reviewed Rovo code commits + 1 docs commit; merged into
 mainline as 7433028. 165/165 tests verified by our own clean-env run at
 7433028. Dev app 2.24.0 / prod 2.4.0 remain AWN-REPORTED (a bundle cannot
 prove a deployment). His claimed later commits 028462a, 8993a30, 1c7b005
-(docs-only) were NOT in the bundle and are unverified. NOTE: his log
-capture header names the site "one-atlas-mcjn", not
-ahmedalsharqwi2.atlassian.net - which site the live runs happened on is an
-open question to the integrator.
+(docs-only) were NOT in the bundle and are unverified. SITE ANCHORING (integrator answer 2026-12-02, AWN-REPORTED until his
+log/screenshot evidence is shared): ALL live results (R-REOPEN, PAY-4,
+PAY-2 dismissal, the 7 Rovo action invocations, the log capture) are from
+one-atlas-mcjn.atlassian.net development; decisiondna-dev1.atlassian.net
+holds the dev+prod installs but had no live checks beyond the install-link
+page. Earlier docs (both sides) wrongly named ahmedalsharqwi2.atlassian.net.
 
 | Claim | Status |
 | --- | --- |
