@@ -99,3 +99,9 @@ Until the bridge is verified on the dev site, no document or video may
 claim a shared cross-product registry. The honest claim: "Jira-primary
 registry; Confluence surface connected through the app's own bridge"
 (once verified).
+
+## Update 2026-12-02: Confluence macro registration re-enabled (Confluence-side registry)
+The macro's "Register this page as a decision source" form is active again, labelled in the UI as a Confluence-side registry. Decisions registered there live in the Confluence install's own store and are tracked through Confluence page events. They are separate from decisions registered in Jira. The server checks that the caller can browse the chosen Jira project (live: an unbrowsable key was refused with "Access denied").
+
+Live result (decisiondna-dev1, dev build 2.28.0, same code as prod 2.7.0): register on a test page showed "1 decision(s), clear, risk 0". After an ordinary page edit the decision showed "flagged" (potential drift), risk 0. An ordinary page edit is never classified as confirmed drift.
+Not verified live: the production macro (identical code, not inserted on a page), a separate evidence-link UI in Confluence (none exists), the evidence-graph tab.

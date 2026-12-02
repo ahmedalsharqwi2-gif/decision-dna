@@ -273,3 +273,9 @@ A-D.
 7. Section 10: Rovo agent (after rules research).
 8. Sections 11-14: security/concurrency/reliability test suites + live checklist runs.
 9. Sections 15-21: polish, demo, video, docs, delivery.
+
+## Update 2026-12-02 (commit after 8ed6ad4)
+- Concurrent demo loads: found duplicates under parallel clicks (test failed), fixed with a per-project lock, test added (177/177 pass).
+- Server-side authorization: confirm/dismiss/update refuse strangers, non-listed fallback reviewers and the requester (test added). requestApproval is open to any panel user by design; it creates no issue and approves nothing.
+- Human approval live (judge-test, Jira only): Request approval -> Confirm -> review task KAN-4 created by the app.
+- Confluence live: see CROSS_PRODUCT_STORAGE.md. Permission isolation is covered by automated tests. Independent two-account live verification has not been performed.
