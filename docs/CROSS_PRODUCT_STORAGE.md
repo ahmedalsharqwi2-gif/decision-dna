@@ -1,5 +1,11 @@
 # Cross-product storage: the problem and the bridge plan
 
+STATUS (2026-12-02, app 2.14.0+): bridge ON HOLD pending Ahmed's scope
+decision. Current shipping posture is the scoped-down variant: Confluence
+modules are health display only, macro registration is paused in the UI,
+and no document claims a shared cross-product registry. This file is the
+ready-to-build plan if the bridge is approved.
+
 ## Documented fact (verified 2026-12-02)
 
 Official Forge storage reference

@@ -66,17 +66,20 @@ signal the moment structured facts contradict them.
   the real Jira and Confluence records. Seven GET-only actions; there is no
   code path by which the agent could approve, dismiss or edit anything.
   [unit-tested] [pending live: subject to Rovo activation on the site]
-- **Confluence integration.** A global page (same app experience as Jira)
-  and a native "DecisionDNA Decision Health" macro that shows the health of
-  decisions sourced from a page and registers new ones without leaving the
-  editor. [unit-tested] [pending live] NOTE: Forge storage is scoped per
-  product installation (verified against the official storage reference),
-  so the Confluence surface reads the Jira-primary registry through the
-  app's web-trigger bridge - see docs/CROSS_PRODUCT_STORAGE.md. Do not
-  claim a seamlessly shared registry beyond what the bridge delivers.
-- **Register anywhere.** From the Jira issue panel, the pages SPA, or the
-  Confluence macro - every registration is audited with the linked source
-  as evidence. A one-click demo seed loads a SYNTHETIC-labelled decision so
+- **Confluence integration.** A native "DecisionDNA Decision Health" macro
+  that shows the health of decisions sourced from a page, and a global
+  page. Forge storage is scoped per product installation (verified against
+  the official storage reference), so for this release the Confluence
+  surface is health display only and decision registration happens in Jira
+  (issue panel or registry pages). A Jira-primary cross-product bridge is
+  designed and ready (docs/CROSS_PRODUCT_STORAGE.md) but is not part of
+  this submission. There is no claim of a shared cross-product registry.
+  [unit-tested] [pending live]
+- **Register in Jira, from anywhere a decision lives.** From the Jira issue
+  panel or the pages SPA - every registration is audited with the linked
+  source (including Confluence pages) as evidence. (Registration directly
+  from the Confluence macro is paused pending the cross-product storage
+  bridge; the macro still displays health for page-sourced decisions.) A one-click demo seed loads a SYNTHETIC-labelled decision so
   evaluators see the full story in minutes. [verified on install: seed]
 
 ## How we built it
