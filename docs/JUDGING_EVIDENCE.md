@@ -4,7 +4,7 @@ Every competition claim maps to verifiable evidence. Items marked
 **PENDING LIVE** require the integrator's deploy + verification run on the
 dev site; nothing below claims an unverified result.
 
-Current verified head: **a66f9f7** (2026-12-02). Test count: **162/162**
+Current verified head: **a66f9f7** (2026-12-02). Test count: **165/165**
 (the earlier 159 and 114 figures were intermediate counts, reconciled in
 docs/COMPLETION_MATRIX.md).
 
@@ -47,20 +47,24 @@ the documented/consistent wording; the submission scopes the product as
 Jira-primary with documented Confluence limitations and makes no
 cross-product synchronization claim. See docs/CROSS_PRODUCT_STORAGE.md.
 
-## Live-install verification (integrator run, dev site ahmedalsharqwi2.atlassian.net)
+## Live-install verification (2026-12-02, reconciled to verified evidence)
+
+Sites: demo site one-atlas-mcjn.atlassian.net (dev environment, project PAY) and dev site decisiondna-dev1.atlassian.net. All data is synthetic.
+Deployed code: commit 09cab34 (dev 2.24.0, prod 2.4.0). Later commits are docs only.
 
 | Claim | Status |
 | --- | --- |
-| forge lint clean (CLI v16) | **PENDING LIVE** |
-| Deploy + install --upgrade at a66f9f7 | **PENDING LIVE** (production deploy of an earlier head done as app 2.0.0) |
-| Hourly sweep observed firing (not assumed on schedule) | **PENDING LIVE** - record actual observed interval |
-| Jira issue event -> signal -> review issue E2E | Partially verified at earlier head (88e798c: panel renders, R-REOPEN fired from a real reopen, no duplicate on replay); re-run at final head **PENDING LIVE** |
-| Panel in team-managed project (PAY) | Verified at 88e798c-2.14.0 line; re-confirm at a66f9f7 **PENDING LIVE** |
-| Panel in company-managed project (DEM) | **OPEN ISSUE** - layout Fields search did not list the entry; cause under investigation |
-| Macro frame height retest (editor + view mode) | **PENDING LIVE** after the a66f9f7 minHeight fix |
-| Two-account manager/non-manager workflow | **PENDING LIVE** - second test account approved 2026-12-02 15:53 |
-| Rovo agent answering on the site | **PENDING LIVE** - approved by Ahmed 2026-12-02 16:05 Cairo on the integrator channel, free only, NOT RUN. Atlassian docs say Rovo needs a paid plan and a non-gmail org domain, so live Rovo is not enabled; the Rovo actions are covered by unit tests with synthetic content only |
-| Fresh judge-link install | **PENDING LIVE** - production deploy + sharing link approved 2026-12-02 15:53 |
+| Automated tests, tsc, forge lint | 165/165 tests, tsc 0 errors, forge lint "No issues found" (see the audit package, folder 02-tests) |
+| Jira reopen event -> R-REOPEN signal -> risk | Verified live on PAY (14:52Z): risk 0 -> 45, review issue PAY-4 created |
+| Seven Rovo actions | Each invoked once live (logs in docs/FORGE_LOG_CAPTURE.txt). Two first-try failures at 15:00:16Z (risk breakdown, impacted decisions) succeeded on retry at 15:00:19Z. Root cause is inferred, not proven. A title-lookup fix (09cab34) and error-reason logging were added afterwards; not re-run live because Rovo credits are limited |
+| Manager Confirm, Dismiss | Confirm created one review issue (PAY-4); Dismiss on PAY-2 worked. After Dismiss the stored risk stays unchanged until the next signal write (known limitation) |
+| Final verdict / Close review | Not available in the UI (known limitation) |
+| Permission isolation | Covered by automated tests. Independent two-account live verification has not been performed |
+| Sweep interval | Not observed; not claimed |
+| Company-managed project panel (DEM) | Not verified; not claimed |
+| Confluence macro | Not verified live in this pass; not claimed |
+| Sharing / install link | Distribution set to sharing with anyone; official install link generated and its install page loads. Fresh-site install through the link: pending (the site picker did not yet list the new site) |
+| Rovo live on a fresh site | Not verified |
 
 ## Demo evidence
 

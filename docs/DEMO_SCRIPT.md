@@ -8,7 +8,7 @@ No rights-encumbered music; only Atlassian product screens the app runs in.
 This script supersedes the root-level DEMO_SCRIPT.md draft. Two of its
 caveats are now obsolete and must NOT be repeated: the per-factor risk
 breakdown IS now persisted and shown (panel + pages), and the test count is
-162, not 113 or 159. Everything still unverified at recording day gets cut, not
+165, not 113 or 159. Everything still unverified at recording day gets cut, not
 fudged.
 
 RECORDING GATE (must be green at final head before rolling):
@@ -113,7 +113,7 @@ permissions).
 
 Say: "Every mutation is hash-chained into a tamper-evident audit log.
 Confirmed drift comes only from structured fields - hostile comment text is
-just text. Seven OAuth scopes, no external servers, 162 unit tests.
+just text. Seven OAuth scopes, no external servers, 165 unit tests.
 Decisions drift quietly; DecisionDNA makes the drift loud, auditable and
 human-approved. Built on Forge for Codegeist 2026."
 
@@ -129,5 +129,5 @@ human-approved. Built on Forge for Codegeist 2026."
 - "exactly one Jira review issue": G2 (previously PAY-9 at head 88e798c).
 - "read-only for non-managers": G5 two-account shot, or cut the claim.
 - "strictly read-only agent with citations": manifest GET-only actions; G4.
-- "162 unit tests": re-run `npm test` on recording day, use real output.
+- "165 unit tests": re-run `npm test` on recording day, use real output.
 - "tamper-evident": never say tamper-proof.
