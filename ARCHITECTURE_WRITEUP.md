@@ -1,5 +1,7 @@
 # DecisionDNA — architecture write-up (as built, v2.0.0, head 4d66b6f)
 
+> Historical snapshot. The current architecture doc is docs/ARCHITECTURE.md (final head); this file is kept for the v2.0.0-era record.
+
 This describes the code as it exists in the repo. It replaces the proposal
 documents for implementation purposes; where they disagree, this file wins.
 

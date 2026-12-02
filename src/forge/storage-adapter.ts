@@ -11,6 +11,24 @@ import type { EntityStore } from '../storage/entity-store';
  * read-before-write check; both paths resolve to 'skipped' and never double-
  * write. Not covered by local unit tests; verified on the dev site (M4).
  */
+/**
+ * Cursor-pagination helper: drives a page fetcher until nextCursor is
+ * exhausted and returns every row. Exported so the multi-page contract
+ * (section 13) is unit-testable without mocking @forge/kvs.
+ */
+export async function paginateAll<T>(
+  fetchPage: (cursor?: string) => Promise<{ results: { key: string; value: T }[]; nextCursor?: string }>,
+): Promise<{ key: string; value: T }[]> {
+  const out: { key: string; value: T }[] = [];
+  let cursor: string | undefined;
+  do {
+    const page = await fetchPage(cursor);
+    for (const r of page.results) out.push({ key: r.key, value: r.value });
+    cursor = page.nextCursor;
+  } while (cursor);
+  return out;
+}
+
 export class KvsEntityStore implements EntityStore {
   async get<T>(entity: string, key: string): Promise<T | null> {
     const result = (await kvs.entity(entity).get(key)) as T | undefined;
@@ -38,9 +56,7 @@ export class KvsEntityStore implements EntityStore {
   }
 
   async queryByPartition<T>(entity: string, index: string, partitionValue: string): Promise<{ key: string; value: T }[]> {
-    const out: { key: string; value: T }[] = [];
-    let cursor: string | undefined;
-    do {
+    return paginateAll<T>(async (cursor) => {
       let query = kvs
         .entity(entity)
         .query()
@@ -48,16 +64,12 @@ export class KvsEntityStore implements EntityStore {
         .limit(100);
       if (cursor) query = query.cursor(cursor);
       const page = await query.getMany();
-      for (const r of page.results as { key: string; value: T }[]) out.push({ key: r.key, value: r.value });
-      cursor = page.nextCursor;
-    } while (cursor);
-    return out;
+      return { results: page.results as { key: string; value: T }[], nextCursor: page.nextCursor };
+    });
   }
 
   async queryByAttribute<T>(entity: string, attribute: string, value: string): Promise<{ key: string; value: T }[]> {
-    const out: { key: string; value: T }[] = [];
-    let cursor: string | undefined;
-    do {
+    return paginateAll<T>(async (cursor) => {
       let query = kvs
         .entity(entity)
         .query()
@@ -66,10 +78,8 @@ export class KvsEntityStore implements EntityStore {
         .limit(100);
       if (cursor) query = query.cursor(cursor);
       const page = await query.getMany();
-      for (const r of page.results as { key: string; value: T }[]) out.push({ key: r.key, value: r.value });
-      cursor = page.nextCursor;
-    } while (cursor);
-    return out;
+      return { results: page.results as { key: string; value: T }[], nextCursor: page.nextCursor };
+    });
   }
 }
 

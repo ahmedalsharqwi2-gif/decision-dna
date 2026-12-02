@@ -22,7 +22,7 @@ time); the per-factor breakdown is not stored, so never promise viewers a
 breakdown view.
 
 Pre-recording setup (10 min, off camera):
-1. Dev site at latest bundle (head 88e798c or newer), `forge logs` tailing in
+1. Dev site at the final deployed bundle (the 88e798c-era build is superseded; deploy the final head first), `forge logs` tailing in
    a terminal, font large enough for video.
 2. Project PAY with issues PAY-1 (status Done), PAY-2, PAY-3; Confluence
    space DEC with page 65686 titled "PAY rollout decision" containing a

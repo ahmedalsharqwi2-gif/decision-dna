@@ -1,7 +1,9 @@
 # DecisionDNA — real-install verification checklist (dev site)
 
-For the integrator to run against the development install of v2.0.0
-(head 4d66b6f). Every step lists the expected result and EXACTLY what to
+For the integrator to run against the development install of v2.0.0.
+This checklist was written for the install at head 4d66b6f (historical);
+the final verification run must use the final head, and note that the
+panel now HAS a decision-creation entry point (register form + demo seed). Every step lists the expected result and EXACTLY what to
 paste back. Work only: no tokens, no account data beyond accountIds already
 visible in Jira.
 

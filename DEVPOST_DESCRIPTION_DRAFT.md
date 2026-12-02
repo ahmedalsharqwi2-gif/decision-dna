@@ -24,11 +24,12 @@ DecisionDNA records decisions as first-class, versioned records inside
 Jira/Confluence, links them to the evidence they rest on, and raises a drift
 signal the moment structured facts contradict them:
 
-- Nine drift rules from the brief: seven confirmed-drift rules (evidence
+- Nine drift rules from the brief: six confirmed-drift rules (evidence
   issue reopened, blocker dependency blocked, requirement removed from
-  scope, release deadline changed, assumption invalidated, review overdue,
-  source page edited) plus two potential-only rules (contradicting comment,
-  stale decision). Confirmed signals come ONLY from structured event fields;
+  scope, release deadline changed, assumption invalidated, review overdue)
+  plus three potential-only rules (contradicting comment, stale decision,
+  source page edited - flagged for review because an edit alone does not
+  prove a structured condition was contradicted). Confirmed signals come ONLY from structured event fields;
   free text, including hostile instruction-style comments, can never create
   a violation. [unit-tested] [verified on install: R-REOPEN fired from a real
   issue reopen on the dev site; replaying the transition raised no duplicate.

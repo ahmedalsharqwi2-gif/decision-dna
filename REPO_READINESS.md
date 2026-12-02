@@ -1,7 +1,7 @@
 # DecisionDNA — repo-readiness list
 
 What the GitHub repo (ahmedalsharqwi2-gif/decision-dna) needs before judges
-or outside readers see it. Ordered by importance. Status as of head 4d66b6f.
+or outside readers see it. Ordered by importance. Status originally recorded at head 4d66b6f (historical). Items below were re-checked during the final pass; see docs/COMPLETION_MATRIX.md for current status.
 
 ## Must have
 
