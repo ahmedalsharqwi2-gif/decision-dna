@@ -4,7 +4,6 @@ import { parseRegisterInput } from '../capture/register-input';
 import { RegistryService } from '../registry/service';
 import { riskBand } from '../risk/model';
 import { loadDriftConfig } from './config-loader';
-import { recordInstallerIfMissing } from './installer';
 import { KvsEntityStore } from './storage-adapter';
 
 /**
@@ -33,7 +32,6 @@ function pageContext(context: MacroContext): { actorId: string; pageId: string }
 
 resolver.define('getMacroData', async ({ context }: { context: MacroContext }) => {
   const { actorId, pageId } = pageContext(context);
-  await recordInstallerIfMissing(actorId);
   const rows = await store.queryByAttribute<DecisionRecord>(ENTITY.decision, 'sourcePageId', pageId);
   return {
     pageId,
@@ -52,7 +50,6 @@ resolver.define('getMacroData', async ({ context }: { context: MacroContext }) =
 /** Register a decision sourced from this Confluence page (audited; auth = authenticated user). */
 resolver.define('registerDecisionFromPage', async ({ payload, context }: { payload: { projectKey?: unknown; title?: unknown; assumptions?: unknown; reviewDeadline?: unknown }; context: MacroContext }) => {
   const { actorId, pageId } = pageContext(context);
-  await recordInstallerIfMissing(actorId);
   const projectKey = typeof payload.projectKey === 'string' ? payload.projectKey.trim().toUpperCase() : '';
   if (!/^[A-Z][A-Z0-9]+$/.test(projectKey)) {
     throw new Error('A valid Jira project key (e.g. PAY) is required so the decision can be routed to project managers');

@@ -10,7 +10,6 @@ import { RegistryService, type DecisionPatch } from '../registry/service';
 import { riskBand } from '../risk/model';
 import { listProjectDecisions } from '../panels/project-view';
 import { loadDriftConfig } from './config-loader';
-import { recordInstallerIfMissing } from './installer';
 import { KvsEntityStore } from './storage-adapter';
 
 /**
@@ -77,7 +76,6 @@ async function decisionSummary(projectKey: string, decisionId: string, record: D
 
 /** Global overview: registry, health, risk distribution, open signals, review queue. */
 resolver.define('getGlobalOverview', async ({ context }: { context: PageContext }) => {
-  await recordInstallerIfMissing(actorIdOf(context));
   const decisions = await loadAllDecisions(store);
   const summaries = [] as Awaited<ReturnType<typeof decisionSummary>>[];
   for (const d of decisions) summaries.push(await decisionSummary(d.projectKey, d.decisionId, d.record));
@@ -125,7 +123,6 @@ resolver.define('getGlobalOverview', async ({ context }: { context: PageContext 
 });
 
 resolver.define('getProjectOverview', async ({ payload, context }: { payload: { projectKey: string }; context: PageContext }) => {
-  await recordInstallerIfMissing(actorIdOf(context));
   const rows = await listProjectDecisions(store, payload.projectKey);
   return { projectKey: payload.projectKey, decisions: rows };
 });

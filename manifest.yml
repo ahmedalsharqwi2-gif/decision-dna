@@ -132,6 +132,11 @@ modules:
         - avi:confluence:updated:page
       # No ignoreSelf here: it is Jira-only. Self-generated Confluence events
       # are filtered handler-side via the payload's selfGenerated field.
+    - key: app-lifecycle
+      function: lifecycle-install
+      events:
+        - avi:forge:installed:app
+        - avi:forge:upgraded:app
   scheduledTrigger:
     - key: hourly-sweep
       function: sweep
@@ -325,6 +330,8 @@ modules:
           required: true
           description: DecisionDNA decision id
   function:
+    - key: lifecycle-install
+      handler: forge/installer.recordFromLifecycle
     - key: issue-events
       handler: forge/handlers.issueEvents
     - key: version-events

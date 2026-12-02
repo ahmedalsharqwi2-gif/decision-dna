@@ -8,7 +8,6 @@ import { listProjectDecisions } from '../panels/project-view';
 import { resolveIssuePanel } from '../panels/resolver';
 import { RegistryService } from '../registry/service';
 import { loadDriftConfig } from './config-loader';
-import { recordInstallerIfMissing } from './installer';
 import { KvsEntityStore } from './storage-adapter';
 
 /**
@@ -40,9 +39,6 @@ function requireContext(context: ResolverContext): { actorId: string; issueKey: 
 
 async function actorCtx(context: ResolverContext): Promise<ActorContext & { actorId: string }> {
   const { actorId } = requireContext(context);
-  // First-run installer capture: the first user-context invocation records
-  // the invoking accountId, which becomes the default fallback reviewer.
-  await recordInstallerIfMissing(actorId);
   return { actorId, now: new Date().toISOString() };
 }
 
@@ -50,7 +46,6 @@ const resolver = new Resolver();
 
 resolver.define('getPanelData', async ({ context }: { context: ResolverContext }) => {
   const { actorId, issueKey, projectKey } = requireContext(context);
-  await recordInstallerIfMissing(actorId);
   const model = await resolveIssuePanel(store, loadDriftConfig, { issueKey, projectKey, actorId });
   const projectDecisions = await listProjectDecisions(store, projectKey);
   return { ...model, projectDecisions };
@@ -59,7 +54,6 @@ resolver.define('getPanelData', async ({ context }: { context: ResolverContext }
 // Capture path: register the viewed issue as a decision (audited via RegistryService).
 resolver.define('registerDecision', async ({ payload, context }: { payload: { title?: unknown; assumptions?: unknown; reviewDeadline?: unknown }; context: ResolverContext }) => {
   const { actorId, issueKey, projectKey } = requireContext(context);
-  await recordInstallerIfMissing(actorId);
   const input = parseRegisterInput(payload);
   const registry = new RegistryService(store);
   const now = new Date().toISOString();
@@ -89,7 +83,6 @@ resolver.define('registerDecision', async ({ payload, context }: { payload: { ti
 // Demo seed: loads the labelled synthetic demo decision for PAY / DEC page 65686.
 resolver.define('seedDemo', async ({ context }: { context: ResolverContext }) => {
   const { actorId } = requireContext(context);
-  await recordInstallerIfMissing(actorId);
   return seedDemo(store, actorId, new Date().toISOString());
 });
 
