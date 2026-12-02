@@ -1,4 +1,18 @@
-# DecisionDNA — Tier 1 + Tier 2 (approval workflow + issue panel) + Tier 3 (capture, project read view, demo seed)
+# DecisionDNA
+
+Decision-drift detection for Jira and Confluence, built on Atlassian Forge for
+Codegeist 2026. Records decisions as first-class versioned records, watches the
+structured facts they depend on with nine deterministic drift rules, scores
+risk with an explainable six-factor model, routes confirmed drift through a
+manager approval workflow backed by a tamper-evident audit chain, and answers
+questions through a strictly read-only Rovo analyst agent.
+
+**Docs:** [architecture](docs/ARCHITECTURE.md) ·
+[drift rules](docs/DRIFT_RULES.md) · [risk model](docs/RISK_MODEL.md) ·
+[data model](docs/DATA_MODEL.md) · [security & privacy](docs/SECURITY_PRIVACY.md) ·
+[manifest](docs/MANIFEST.md) · [installation](docs/INSTALLATION.md) ·
+[judging evidence](docs/JUDGING_EVIDENCE.md) ·
+[completion matrix](docs/COMPLETION_MATRIX.md)
 
 Decision-drift detection for Jira and Confluence, built on Atlassian Forge for
 Codegeist 2026. Tier 1 delivers the deterministic core: the storage schema, the
@@ -9,7 +23,7 @@ manager-approval workflow and the Jira issue panel.
 ## Setup (Forge)
 
 ```sh
-npm ci && npm run build && npm test     # 145 tests
+npm ci && npm run build && npm test     # 158 tests
 npm i -g @forge/cli && forge login
 forge register                           # first time only; keeps your own app id in manifest.yml
 forge lint && forge deploy
@@ -93,7 +107,7 @@ itself requires the integrator's login, so rerun it after pulling this bundle.
 | Trigger/scheduled handlers | `src/forge/handlers.ts` | integration-pending |
 | Forge manifest (5 storage entities, triggers, 7 scopes) | `manifest.yml` | integration-pending |
 
-"Unit-tested" means covered by the 145 tests in `test/` (see
+"Unit-tested" means covered by the 158 tests in `test/` (see
 `test-output.txt` for the exact run). "Integration-pending" means the code
 compiles and is reviewed against the current Forge docs, but needs a dev site
 (`forge deploy` / `forge install`) to be exercised for real. Nothing in this
@@ -119,7 +133,7 @@ chunk has been deployed.
 ```sh
 npm ci
 npm run build   # tsc, strict mode
-npm test        # build + node --test, 145 tests
+npm test        # build + node --test, 158 tests
 ```
 
 Node 22+ required (developed on v22.23.5). No secrets anywhere; all runtime

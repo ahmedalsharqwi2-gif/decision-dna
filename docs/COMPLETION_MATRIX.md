@@ -1,5 +1,38 @@
 # DecisionDNA — Completion Matrix
 
+> ## FINAL STATUS REFRESH — 2026-12-02, head e7e27bc (158/158 tests)
+>
+> The per-requirement rows below are the baseline audit at a8fdc72 and are
+> kept as the historical record. This block is the current truth:
+>
+> | Section | Status at e7e27bc |
+> | --- | --- |
+> | 1. Baseline audit | Done (this matrix + baseline test capture) |
+> | 2. Resolve inconsistencies | Done: R-PAGE-EDIT doc fixed (DEVPOST_DESCRIPTION_DRAFT + final DEVPOST_DESCRIPTION list it potential-only, matching code); README counts now 158; stale head refs 4d66b6f/88e798c annotated historical; claims re-audited in docs/DEVPOST_DESCRIPTION.md + docs/DEMO_SCRIPT.md |
+> | 3. Decision registry | Done: updateDecision (per-field audit + version snapshots in audit payload), supersedeDecision, registry authz (src/registry/authz.ts); tests test/registry-updates.test.ts, test/authz.test.ts |
+> | 4. Evidence graph | Done: buildDecisionGraph/buildProjectGraph (src/registry/graph.ts), interactive SVG UI in pages SPA (zoom/pan/filter/keyboard + accessible list fallback), source-record links; test/graph-impact-timeline.test.ts |
+> | 5. Impact analysis | Done: analyzeImpact with dependency paths + cycle-safe traversal; UI + Rovo action dd-impacted-decisions |
+> | 6. Timeline | Done: buildTimeline from stored audit chain incl. risk-recalculated events; UI + Rovo action dd-decision-timeline |
+> | 7. Risk model | Done: riskFactors persisted on decision + riskBand (25/50/75), risk-recalculated audit events, panel + pages show breakdown with severity-vs-band note; test/risk-band.test.ts |
+> | 8. Jira modules | Done: issueGlance, issuePanel, projectPage, globalPage in manifest; panel shows band/breakdown; dismissal requires typed reason |
+> | 9. Confluence | Done: confluence:globalPage (route decisiondna) + native macro (health display + page-sourced registration, project-access gated) |
+> | 10. Rovo agent | Done: decision-dna-analyst, 7 GET-only actions with citations (src/rovo/actions.ts); manifest validates against @forge/manifest 13.9.1; live answers PENDING LIVE (Rovo activation + ROVO-1239) |
+> | 11. Security hardening | Done in code: lifecycle installer capture (avi:forge:installed:app, first-wins; resolvers no longer record openers), per-user project-access gate on pages/macro/all Rovo handlers (fail-closed), manager authz, no new scopes. Two-account + install-isolation checks PENDING LIVE |
+> | 12. Concurrency & audit integrity | Done in code: op-lock confirm (orphan adoption, 10-min stale reclaim, release on Jira failure), per-decision serialized audit writer with jittered FAIL_IF_EXISTS retry; test/audit-concurrency.test.ts (8 tests). Live concurrent-trigger observation PENDING LIVE |
+> | 13. Sweep & event reliability | Done in code: cursor pagination (paginateAll) across sweep/registry reads; test/pagination.test.ts. Observed hourly behavior PENDING LIVE (will record actual interval, not assume) |
+> | 14. Approval workflow | Done in code + unit tests (10 approval tests incl. non-manager rejection, single-issue, dismissal reason, audited assumption updates). Two-account live run PENDING LIVE (second test account needed) |
+> | 15. Professional interface | Done: UI Kit panel + Custom UI SPA with empty/loading/error/permission states, accessible graph fallback; visual check on install PENDING LIVE |
+> | 16. Synthetic judge demo | Scenario scripted in docs/DEMO_SCRIPT.md (PAY synthetic, labelled); recording PENDING LIVE |
+> | 17. Testing | 158/158 unit + tsc clean; forge lint + real-install E2E PENDING LIVE (integrator) |
+> | 18. Competition compliance | Rules re-verified 2026-12-02 from codegeist2026.devpost.com/rules (deadline Dec 22 2026 12:00 PT, video <5min public YouTube English, sharing-link install, Best Agents via rovo:agent); no app.licensing block kept. Fresh judge-link install PENDING LIVE |
+> | 19. Video | Script final (4:20 target) in docs/DEMO_SCRIPT.md; recording + subtitles + master PENDING LIVE (needs dev-site footage) |
+> | 20. Documentation | Done: README + 12 docs under docs/ (this matrix, ARCHITECTURE, DRIFT_RULES, RISK_MODEL, DATA_MODEL, SECURITY_PRIVACY, MANIFEST, JUDGING_EVIDENCE, INSTALLATION, DEVPOST_DESCRIPTION, DEMO_SCRIPT, COMMERCIAL_ROADMAP) |
+> | 21. Final delivery | PENDING: bundle + Awn handoff after live verification |
+>
+> Nothing is submitted. Competition entry submission requires Ahmed's
+> explicit personal approval.
+
+
 Baseline audit of head `a8fdc72` (main == dev/decision-dna), performed
 2026-12-02 against the final implementation directive (21 sections).
 
