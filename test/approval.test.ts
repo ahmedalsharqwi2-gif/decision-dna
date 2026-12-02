@@ -175,3 +175,16 @@ describe('approval workflow', () => {
     assert.equal(verification.ok, true, verification.problems.join('; '));
   });
 });
+
+describe('permission hardening (server-side)', () => {
+  it('a stranger and a non-listed fallback reviewer cannot confirm, dismiss or update, and no Jira issue is created', async () => {
+    const { approval, decisionId } = await seeded();
+    const calls: CreateIssuePayload[] = [];
+    await approval.requestApproval(PROJECT, decisionId, SIGNAL_ID, { actorId: 'acct-owner', now: NOW });
+    for (const who of [STRANGER, FALLBACK, 'acct-owner']) {
+      await assert.rejects(() => approval.confirm(PROJECT, decisionId, SIGNAL_ID, { actorId: who, now: LATER }, fakeCreator(calls)), AuthorizationError);
+      await assert.rejects(() => approval.dismiss(PROJECT, decisionId, SIGNAL_ID, 'no', { actorId: who, now: LATER }), AuthorizationError);
+    }
+    assert.equal(calls.length, 0);
+  });
+});

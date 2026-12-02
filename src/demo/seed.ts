@@ -1,4 +1,4 @@
-import { decisionKey } from '../domain/keys';
+import { decisionKey, opLockKey } from '../domain/keys';
 import { ENTITY, type DecisionRecord, type EvidenceRecord } from '../domain/types';
 import { RegistryService } from '../registry/service';
 import { SignalWriter } from '../registry/signal-writer';
@@ -91,7 +91,7 @@ export function buildDemoSeed(now: string, target: DemoTarget = DEFAULT_DEMO_TAR
   };
 }
 
-export async function seedDemo(
+async function seedDemoUnlocked(
   store: EntityStore,
   actorId: string,
   now: string,
@@ -152,4 +152,40 @@ async function createDownstream(
     ],
   };
   await registry.createDecision(pk, downstream, actorId, now);
+}
+
+const SEED_LOCK_STALE_MS = 60_000;
+
+/**
+ * Concurrency-safe entry point. A FAIL_IF_EXISTS lock per project stops
+ * parallel or repeated clicks from each passing the "not seeded yet" check
+ * and creating duplicates. A loser reports the demo as already present, or
+ * asks the user to retry if the winner has not finished.
+ */
+export async function seedDemo(
+  store: EntityStore,
+  actorId: string,
+  now: string,
+  target: DemoTarget = DEFAULT_DEMO_TARGET,
+): Promise<{ decisionId: string; created: boolean; repaired: boolean }> {
+  const lockKey = opLockKey('seed', target.projectKey);
+  let acquired = await store.set(ENTITY.opLock, lockKey, { name: 'seed', createdAt: now }, { failIfExists: true });
+  if (acquired === 'skipped') {
+    const lock = await store.get<{ createdAt: string }>(ENTITY.opLock, lockKey);
+    if (lock && Date.parse(now) - Date.parse(lock.createdAt) >= SEED_LOCK_STALE_MS) {
+      await store.delete(ENTITY.opLock, lockKey); // abandoned by a crashed invocation
+      acquired = await store.set(ENTITY.opLock, lockKey, { name: 'seed', createdAt: now }, { failIfExists: true });
+    }
+  }
+  if (acquired === 'skipped') {
+    const rows = await store.queryByPartition<DecisionRecord>(ENTITY.decision, 'by-project-status', target.projectKey);
+    const found = rows.find((r) => r.value.title === demoTitles(target.projectKey).title);
+    if (found) return { decisionId: found.key.split('#')[2]!, created: false, repaired: false };
+    throw new Error('Demo data is already being created. Wait a few seconds and press the button again.');
+  }
+  try {
+    return await seedDemoUnlocked(store, actorId, now, target);
+  } finally {
+    await store.delete(ENTITY.opLock, lockKey);
+  }
 }

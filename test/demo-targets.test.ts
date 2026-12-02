@@ -100,3 +100,15 @@ describe('demo seed in a user-chosen project', () => {
     assert.equal(evidence.length, 1);
   });
 });
+
+describe('concurrent demo loads', () => {
+  it('parallel Load clicks create exactly one demo decision pair', async () => {
+    const store = new InMemoryEntityStore();
+    const t = await resolveDemoTarget('KAN', deps());
+    await Promise.all([1, 2, 3, 4, 5].map(() => seedDemo(store, 'acct-x', NOW, t).catch(() => null)));
+    const rows = await store.queryByPartition<DecisionRecord>(ENTITY.decision, 'by-project-status', 'KAN');
+    const titles = demoTitles('KAN');
+    assert.equal(rows.filter((r) => r.value.title === titles.title).length, 1);
+    assert.equal(rows.filter((r) => r.value.title === titles.downstreamTitle).length, 1);
+  });
+});
