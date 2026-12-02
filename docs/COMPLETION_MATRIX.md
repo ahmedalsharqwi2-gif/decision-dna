@@ -1,0 +1,240 @@
+# DecisionDNA — Completion Matrix
+
+Baseline audit of head `a8fdc72` (main == dev/decision-dna), performed
+2026-12-02 against the final implementation directive (21 sections).
+
+Status values per requirement:
+
+- **Implemented** — code exists in the repo.
+- **Unit-tested** — covered by the local `node --test` suite
+  (114 tests, 29 suites, 0 failures at baseline; run output:
+  `docs/verification/test-output-baseline-a8fdc72.txt`).
+- **Integration-tested** — exercised through the deployed app
+  (deploy/lint/logs on the dev site).
+- **Verified on install** — observed working on the real dev-site
+  installation with evidence (screenshot, logs, issue key).
+- **Pending** — not started or partially built.
+- **Blocked** — cannot proceed without a named external precondition.
+
+A requirement can hold several statuses at once. Unit tests are never
+counted as production verification.
+
+Legend for evidence references: E1-E4 = REAL_INSTALL_CHECKLIST.md section E
+results on the dev site (head 88e798c..a8fdc72); A-D = checklist sections
+A-D.
+
+---
+
+## 1. Baseline audit
+
+| Requirement | Status |
+| --- | --- |
+| Dev branch from latest verified main commit | **Implemented** — local branch `dev/decision-dna` at a8fdc72 |
+| Repo inspection (proposal, drafts, README, manifest, tests) | **Implemented** — this matrix |
+| Build + tests + lint at baseline | **Unit-tested** — 114/114 local; `forge lint` verified clean by the builder at v2.0.0 deploy (integration) |
+| Preserve passing tests and working features | **Implemented** — no baseline test removed; all changes additive |
+| This matrix | **Implemented** |
+
+## 2. Resolve inconsistencies
+
+| Requirement | Status |
+| --- | --- |
+| R-PAGE-EDIT classification discrepancy | **Identified** — code (`src/drift/rules.ts` `rulePageEdit`) classifies it *potential*; DEVPOST_DESCRIPTION_DRAFT.md lists "source page edited" among the seven *confirmed* rules. Intended behavior per directive: potential review item unless a structured condition is demonstrably contradicted. Code is correct; docs are wrong. **Pending** doc fix |
+| Arbitrary page edit must not auto-prove violation | **Implemented + unit-tested** — `rulePageEdit` is in `EXTRA_RULES`, potential-only; confirmed findings require structured fields |
+| Outdated test counts (README says 90 and 58, INTEGRATOR_COMMANDS says 85, DEVPOST says 113; actual 114) | **Pending** |
+| Outdated commit references (docs cite 4d66b6f / 88e798c; head is a8fdc72) | **Pending** |
+| Unverified claims in Devpost + video script | **Pending** — drafts already tag claims; re-audit after all sections land |
+
+## 3. Decision registry
+
+| Requirement | Status |
+| --- | --- |
+| Fields: title, description, owner, approvers, status, assumptions, dependencies, expected outcomes, conditions, evidence, review deadlines, history | **Implemented + unit-tested** — `DecisionRecord` (17 attributes), `EvidenceRecord`, audit history via `decision-event` chain |
+| Create / view / update decisions | **Partially implemented** — create (`RegistryService.createDecision`, audited) and read exist; general update (title/description/status/owner/conditions/dependencies) does **not** exist. **Pending** `updateDecision` with per-field audit |
+| Preserve historical versions; no silent overwrite | **Partially implemented** — every mutation is preceded by an audit entry, but full-record version snapshots are not stored; the audit summary is the only history. **Pending** versioned history (immutable per-version records or audit-carried diffs) |
+| All mutations audited | **Implemented + unit-tested** — audit-before-mutation, SHA-256 chain, fail-if-exists keys |
+| Permissions verified server-side | **Partially implemented** — approval workflow enforces manager/fallback authz server-side; registry create/update has **no** caller authorization yet. **Pending** registry authz (owner/approver/manager roles) |
+
+## 4. Interactive evidence graph
+
+| Requirement | Status |
+| --- | --- |
+| Nodes: decisions, Jira issues, Confluence pages, assumptions, dependencies, supporting/contradicting evidence, drift signals, review tasks | **Pending** — all data exists in storage; no graph builder or UI |
+| Node selection, relationship inspection, zoom, pan, filtering | **Pending** |
+| Accessible keyboard alternatives | **Pending** |
+| Navigation to actual source records | **Pending** |
+| Distinct healthy / potential / confirmed indicators | **Pending** — model carries `kind: confirmed|potential` and `state`; UI not built |
+| Real graph from stored data (not static) | **Pending** |
+| Dependency cycle detection preserved | **Implemented + unit-tested** — `src/registry/dependencies.ts` |
+
+## 5. Impact analysis
+
+| Requirement | Status |
+| --- | --- |
+| Directly + indirectly affected decisions, dependency paths | **Partially implemented** — `dependencies.ts` downstream traversal exists (unit-tested); no change-propagation service ("when X changes, who is affected") and no UI. **Pending** impact-analysis service over evidence+dependency graph |
+| Evidence relationships, affected projects, risk implications | **Pending** |
+| No unsupported business-impact inference | **Design constraint** — must be enforced in copy and code |
+| Graph traversal verified against fixture graphs | **Unit-tested** (cycle + traversal fixtures); extend fixtures for impact service |
+| Cycles handled safely | **Implemented + unit-tested** |
+
+## 6. Decision timeline
+
+| Requirement | Status |
+| --- | --- |
+| Chronological timeline from stored events | **Pending** — `decision-event` audit chain stores created/updated/status-change/assumption-updated/review-*/signal-raised/verdict events; no timeline assembly or UI |
+| Event coverage (creation, approval, evidence link/change, drift, risk recalc, review request, confirm, dismiss, assumption updates, verdicts, superseding) | **Partially implemented** — signal-raised, review-requested/approved/dismissed, assumption-updated, verdict-recorded exist; risk recalculation and evidence-change events are **not** currently emitted as audit entries; supersede action does not exist. **Pending** |
+| Source-record inspection for authorized users | **Pending** |
+
+## 7. Explainable risk model
+
+| Requirement | Status |
+| --- | --- |
+| All six factors exposed (weights, contributions, score, band, why-changed) | **Implemented + unit-tested** — `computeRisk` returns full `RiskFactorBreakdown[]`; **but** only the scalar score is persisted (`decision.riskScore`); the breakdown is recomputed on write and dropped. **Pending** persist breakdown (or safe recompute path) + surface in UI |
+| Not described as probability | **Implemented** — code + docs wording |
+| Critical severity vs numeric score reconciliation | **Pending** — UI copy needed (severity of worst signal vs aggregate score) |
+| Persist or safely recompute factor breakdown | **Pending** — see above |
+| Hand-calculated verification | **Unit-tested** — risk.test.ts; extend with directive example values |
+
+## 8. Jira modules
+
+| Requirement | Status |
+| --- | --- |
+| jira:issuePanel | **Implemented + verified on install** (renders, seeded decision, violated badges, confirm flow; register form + project list untested on install) |
+| jira:issueGlance | **Pending** |
+| jira:projectPage (project decisions + review actions) | **Pending** — backend `listProjectDecisions` unit-tested; module + UI not built |
+| jira:globalPage (registry, health, risk distribution, open signals, review queue, impact analysis, search/filters) | **Pending** |
+
+## 9. Confluence integration
+
+| Requirement | Status |
+| --- | --- |
+| Page events (created/updated) | **Implemented + unit-tested** — handler + normalizer; **not verified on install** (C2 open) |
+| confluence:globalPage | **Pending** |
+| Confluence macro module | **Pending** |
+| Decision registration from Confluence | **Pending** — Jira-side register exists (untested on install); Confluence capture not built |
+| Decision health/status display inside decision pages | **Pending** |
+| Evidence linking | **Implemented + unit-tested** (backend); Confluence-side UI pending |
+| No unnecessary write scopes | **Implemented** — read/search Confluence scopes only |
+| Page edits distinguished from proven violations | **Implemented + unit-tested** (potential-only rule) |
+
+## 10. Rovo agent — DecisionDNA Analyst
+
+| Requirement | Status |
+| --- | --- |
+| Real read-only Rovo agent via officially supported Forge modules | **Pending — needs rules/eligibility verification first** (official Rovo-on-Forge module support + Codegeist Best Agents rules; section 18 research) |
+| Seven read-only action surfaces (details, signals, risk breakdown, timeline, impacted, needs-review, owner questions) | **Pending** — backend data exists for most; agent actions not built |
+| Cites accessible Jira/Confluence records | **Pending** |
+| Mutation prohibitions (no approve/dismiss/create/edit/override) | **Design constraint** — must be structural (no write actions registered), not prompt-only |
+| Deterministic engine remains sole confirmed-drift source | **Design constraint** — agent reads stored signals only |
+| Verified real Rovo execution on the install | **Blocked** — pending module build + Rovo eligibility on dev site |
+
+## 11. Permission and security hardening
+
+| Requirement | Status |
+| --- | --- |
+| Installation isolation | **Implemented** — Forge app storage is per-installation by platform design; document |
+| Project access boundaries / cross-project disclosure | **Partially implemented** — evidence routing is project-scoped; resolver must verify the caller can see the source records. **Pending** systematic review + tests |
+| Issue-level security / Confluence restrictions | **Pending** — need explicit handling (do not return stored summaries for records the user cannot access) |
+| Resolver authorization on every action | **Partially implemented** — approval actions authorized; read paths not uniformly checked. **Pending** |
+| Fallback reviewer first-user capture race | **Partially implemented** — installer captured at first run (`src/forge/installer.ts`); "first user becomes fallback before installer recorded" race needs review. **Pending** hardening + test |
+| Direct resolver invocation / unauthorized rejection | **Partially implemented + unit-tested** for approval; extend to all resolvers |
+| Rovo permission enforcement | **Pending** (with section 10) |
+| Prompt-injection resistance / untrusted text handling | **Implemented + unit-tested** — free text can never create confirmed findings (injection test in rules.test.ts); extend to agent surface |
+| Scope minimality | **Implemented** — 7 scopes, no admin scopes |
+
+## 12. Concurrency and audit integrity
+
+| Requirement | Status |
+| --- | --- |
+| Signal creation idempotency | **Implemented + unit-tested** — fingerprint + fail-if-exists |
+| Duplicate review issues on overlapping confirms | **Partially implemented** — state check before create; issue created before state persist (retry-safe), but two concurrent confirms can both pass the state check. **Pending** concurrency tests + hardening |
+| Failure after Jira issue creation before state persist | **Partially handled** — retry path exists; reconciliation of orphan issue not implemented. **Pending** |
+| Audit chain fork under concurrent writes | **Partially implemented** — fail-if-exists on sequence keys; fork detection/recovery untested. **Pending** concurrency tests |
+| Audit intent vs completed mutation distinction | **Documented** in code comments; needs docs + wording audit. **Pending** |
+| Tamper-evident (not tamper-proof) wording | **Pending** docs pass |
+
+## 13. Scheduled sweep and event reliability
+
+| Requirement | Status |
+| --- | --- |
+| Hourly sweep verified on real install | **Blocked** — needs dev-site observation (C3); sweep is a no-op while watchedProjects is empty |
+| Overdue reviews, missed events, release changes, dependency blocking, assumption invalidation | **Unit-tested** (rules + sweep handler logic); install verification **pending** |
+| Pagination, cursor recovery, duplicate invocations, rate limiting, partial failures, storage errors | **Partially implemented** — retry/backoff unit-tested; idempotent writes unit-tested; pagination/cursor handling **pending** review of sweep query paths |
+| Recorded actual observed behavior | **Pending** — dev-site evidence |
+
+## 14. Human approval workflow
+
+| Requirement | Status |
+| --- | --- |
+| Request / confirm / dismiss-with-reason / update-assumptions / verdict / close | **Implemented + unit-tested** |
+| Non-manager cannot confirm; manager can; exactly one issue; repeat confirm rejected; unauthorized resolver calls fail; dismissal requires reason; assumption updates audited | **Implemented + unit-tested** — E3/E4 verified confirm + one issue (PAY-9) on install; dismiss/update-assumptions **not verified on install** |
+| Two real authorized accounts | **Blocked** — dev site currently single-user; needs a second account (Awn/Ahmed to provision) |
+
+## 15. Professional interface
+
+| Requirement | Status |
+| --- | --- |
+| UI Kit panels, Atlassian design conventions | **Implemented** for issue panel (basic); global/project pages + graph UI **pending** |
+| Empty / loading / permission-denied / error states | **Partially implemented** — empty state verified on install; loading/denied/error states **pending** review |
+
+## 16. Synthetic judge demonstration
+
+| Requirement | Status |
+| --- | --- |
+| 12-step labelled synthetic scenario on real install | **Partially verified** — steps 1-6 and 9-10 partially evidenced (seed, R-REOPEN, risk 45, confirm, PAY-9); steps 6-8 (graph, impact, Rovo) blocked on unbuilt features; 11-12 (verdict, timeline) partially built |
+| Real Forge/Jira/Confluence/Rovo execution, synthetic data labelled | **Pending** full run after build-out |
+
+## 17. Automated + real-install testing
+
+| Requirement | Status |
+| --- | --- |
+| Unit / integration / TS / lint | **Implemented** — 114/114, tsc strict, lint clean at v2.0.0 |
+| Security, permission-boundary, concurrency, storage-failure, rate-limit, E2E tests | **Partially implemented** — authz + injection + retry + idempotency tests exist; concurrency/storage-failure suites **pending** |
+| All critical/high defects fixed before delivery | **Standing gate** |
+
+## 18. Competition compliance
+
+| Requirement | Status |
+| --- | --- |
+| Verify current official Codegeist 2026 rules (deadline, eligibility, categories, video, installation link, repo, disclosures, originality, licensing) | **Pending** — research from official rules page next |
+| Judge-installable via supported sharing mechanism; no licensing/Marketplace | **Implemented** — no `app.licensing` block, sharing-link model documented |
+| Fresh-install verification via judge distribution link | **Blocked** — needs a second site or reinstall cycle via Awn |
+
+## 19. Competition video
+
+| Requirement | Status |
+| --- | --- |
+| ~4:20 professional English demo video, real recordings, narration script, subtitles, clean master | **Pending** — script draft v1 exists (needs rewrite after build-out); recording blocked on features + dev site |
+| Synthetic narration allowed? | **Pending** — verify in rules research |
+
+## 20. Documentation
+
+| Requirement | Status |
+| --- | --- |
+| README.md | **Implemented** (needs pitch/screenshot top section + count fixes) |
+| docs/COMPLETION_MATRIX.md | **Implemented** — this file |
+| docs/ARCHITECTURE.md | **Pending** — ARCHITECTURE_WRITEUP.md exists at root; to be promoted and updated |
+| docs/DRIFT_RULES.md, docs/RISK_MODEL.md, docs/DATA_MODEL.md, docs/SECURITY_PRIVACY.md, docs/MANIFEST.md, docs/JUDGING_EVIDENCE.md, docs/INSTALLATION.md, docs/COMMERCIAL_ROADMAP.md | **Pending** |
+| docs/DEVPOST_DESCRIPTION.md, docs/DEMO_SCRIPT.md | **Pending** — root drafts exist; to be finalized post-build |
+| Every claim references real evidence | **Standing gate** — claim tags already used in drafts |
+
+## 21. Final delivery
+
+| Requirement | Status |
+| --- | --- |
+| Branch, SHA, PR, test results, deploy + install evidence, judge link, screenshots, recordings, video, Devpost description, judging matrix, security review, known limitations, blockers | **Pending** |
+| No purchases, no secrets, no submission without owner approval | **Standing rule — enforced** |
+
+---
+
+## Immediate work queue (post-audit)
+
+1. Section 18 research (official rules + Rovo eligibility) — gates sections 10 and 19.
+2. Section 2 doc fixes (R-PAGE-EDIT wording, counts, commit refs).
+3. Section 3: `updateDecision` + versioned history + registry authz.
+4. Sections 7 + 12 backend: persist risk breakdown; concurrency hardening + tests.
+5. Sections 8-9: Jira glance/project/global pages, Confluence global page + macro.
+6. Sections 4-6: graph builder + UI, impact service, timeline assembly.
+7. Section 10: Rovo agent (after rules research).
+8. Sections 11-14: security/concurrency/reliability test suites + Awn checklist runs.
+9. Sections 15-21: polish, demo, video, docs, delivery.
