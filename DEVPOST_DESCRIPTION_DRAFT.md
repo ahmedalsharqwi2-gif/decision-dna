@@ -60,11 +60,11 @@ signal the moment structured facts contradict them:
   the UI hides the buttons after decision, so it was not exercised]
 - Every mutation is written to a SHA-256 hash-chained audit log before it
   happens; tampering, gaps, and reordering are detectable. [unit-tested]
-- A transparent risk model (six weighted factors, each with a plain-language
-  explanation, capped at 100) scores every decision. [unit-tested ONLY.
-  Known issue: the recompute is not yet wired into the signal path, so a
-  violated decision can display risk 0 on the install; the model itself is
-  proven by tests. Fix identified, shipping separately]
+- A transparent risk model (six weighted factors, capped at 100) scores
+  every decision when signals are written. [verified on install: the demo
+  decision shows risk 45, critical, violated on the dev site. The
+  per-factor explanation breakdown is unit-tested but not persisted, so
+  the install shows the score only]
 
 ## How we built it
 
@@ -128,4 +128,6 @@ panel renders, demo seed loads, a real issue reopen raises exactly one
 signal (replay-safe), approval routes to fallback, Confirm creates one
 labelled Jira review issue. Open verification items: Confluence trigger,
 hourly sweep, Dismiss, Update assumptions, fallback recipient on a
-multi-user site, and the risk-0 display issue called out above.
+multi-user site. The earlier risk-0 display issue is fixed and verified
+(score 45 on the demo decision); only the score is stored, not the
+per-factor breakdown.

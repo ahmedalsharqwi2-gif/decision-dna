@@ -15,11 +15,11 @@ assumptions, the fallback recipient on a multi-user site, and the
 second-confirm rejection (the UI hides the buttons after decision, so it was
 never exercised on install - keep it out of the voiceover).
 
-KNOWN ISSUE on camera: a violated decision currently shows risk 0 (the risk
-recompute is not wired into the signal path; the model itself is unit-tested
-only). Never mention a risk number in the voiceover, and do not linger on the
-risk badge in frame. If the risk-0 fix ships before recording day, re-verify
-and this note expires.
+RISK ON CAMERA: verified on the dev site - the demo decision shows risk 45,
+critical, violated. The badge and number may be shown and mentioned. Say
+only "risk score 45 out of 100" (or whatever the panel shows at recording
+time); the per-factor breakdown is not stored, so never promise viewers a
+breakdown view.
 
 Pre-recording setup (10 min, off camera):
 1. Dev site at latest bundle (head 88e798c or newer), `forge logs` tailing in
@@ -117,8 +117,9 @@ and human-approved. Built on Forge for Codegeist 2026."
 - "exactly one Jira review issue": E4 proves it (PAY-9, labels on camera).
 - second-confirm rejection: REMOVED from the script (never exercised on
   install; the UI hides the buttons).
-- risk scores: never mentioned on voiceover; the risk-0 known issue above
-  explains why.
+- risk score: verified on install (45 on the demo decision). Say the number
+  the panel actually shows on recording day; never claim a factor breakdown
+  view, which is not persisted.
 - "113 unit tests, lint clean": re-run npm test and forge lint the day of
   recording and use that output on screen.
 - Anything not proven by recording day gets cut, not fudged.
