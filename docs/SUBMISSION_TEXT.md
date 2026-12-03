@@ -55,23 +55,24 @@ hash-chained audit log.
   full-rule live sweep not yet verified]
 - Explainable risk: a 0-100 weighted score across six factors with a
   persisted per-factor breakdown and band, shown in the panel and pages.
-  [unit-tested] [not yet verified]
+  [unit-tested] [verified on install: risk factor breakdown with reasons, prod 2.9.0, 2026-12-03]
 - Evidence graph, impact analysis, and a decision timeline rebuilt from
-  the audit chain. [unit-tested] [not yet verified]
+  the audit chain. [unit-tested] [verified on install: graph, impact and timeline views, prod 2.9.0, 2026-12-03]
 - Manager approval workflow: only listed managers confirm or dismiss
   (dismissal requires a typed reason); concurrent confirms create exactly
   one Jira review issue. [unit-tested]
-  [verified on install: single issue creation at head 88e798c;
-  final-head re-verification done 2026-12-02; concurrency and two-account runs not yet verified]
+  [verified on install: single issue creation and final verdict with reason, prod 2.9.0, 2026-12-03;
+  concurrency tested by unit tests only. Permission isolation is covered by automated tests. Independent two-account live verification has not been performed.]
 - Tamper-evident audit chain: every mutation is append-only, SHA-256
   hash-chained with the payload inside the hash. [unit-tested]
-  [not yet verified]
+  [verified on install: audit timeline of a full drift cycle; the hash chain itself is unit-tested only, there is no live chain-verification view]
 - Hourly scheduled sweep for overdue reviews and missed events, with
   cursor pagination and idempotent writes. [unit-tested]
-  [not yet verified]
+  [verified on install: hourly invocation cadence in console metrics, 2026-12-03; three transient errors in that window are not yet root-caused]
 - Confluence surface: a "DecisionDNA Decision Health" macro and a global
-  page showing the health of decisions sourced from a page.
-  [unit-tested] [not yet verified]
+  page showing the health of decisions sourced from a page. The Confluence
+  registry is separate from the Jira registry (no sync).
+  [unit-tested] [verified on install: macro registration, wrong-project refusal, ordinary page edit shown as potential drift only, 2026-12-03]
 
 ### Technological Implementation
 
@@ -100,7 +101,7 @@ The issue panel shows band, breakdown and required actions at a glance;
 the project and global pages (Custom UI SPA) carry the registry, graph,
 impact, timeline and review queue with explicit empty, loading, error and
 permission states; the graph is keyboard-accessible with a list fallback.
-[unit-tested] [not yet verified: visual check]
+[unit-tested] [verified on install: views captured 2026-12-03]
 
 ### Potential Impact
 
@@ -120,11 +121,11 @@ comment content cannot manufacture a violation. [unit-tested]
 
 ### Presentation
 
-4:20 demonstration video (under the 5:00 limit) with English narration and
+3:01 demonstration video (under the 5:00 limit) with English narration and
 subtitles, showing the complete flow: register, link evidence, trigger
 real drift, risk change with explanation, graph, impact, Rovo explanation,
 manager approval, exactly one review issue, timeline and audit history,
-plus a second independent scenario. [not yet verified]
+plus a Confluence segment (register from a page, page edit shown as potential drift, wrong project key refused, separate Jira and Confluence registries). Footage is a disclosed time-lapse of real screenshots with synthetic data. [verified on install]
 
 ### The agent (Best Agents bonus)
 
@@ -135,7 +136,7 @@ structurally read-only (no mutation actions exist to call), answers only
 from stored records with citations, applies the asking user's project
 permissions to every answer, and is tested against prompt-injection
 content planted in Jira and Confluence records. [unit-tested]
-[not yet verified: live run after Rovo activation]
+[verified on install: answers and refusal captured 2026-12-02; no live Rovo run on 2026-12-03]
 
 ## Built with
 
@@ -160,7 +161,7 @@ event triggers, Rovo), TypeScript, Node 24 runtime, node --test.
 
 ## Try it out / links
 
-- Repository: https://github.com/ahmedalsharqwi2-gif/decision-dna
-- Installation link: [added at submission time - links rotated 2026-12-03; the submission carries the current signed links, see docs/INSTALLATION.md]
-- Video: [added at submission time only, with the project owner's
+- Repository: [field: public repository link, to be confirmed by the owner; source code is otherwise provided in the review package]
+- Installation link: [field: INSTALL_LINK, entered by the owner at submission time; signed links are never stored in git, see docs/INSTALLATION.md]
+- Video: [field: YOUTUBE_URL, entered at submission time only, with the project owner's
   approval]

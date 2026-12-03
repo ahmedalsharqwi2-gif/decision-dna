@@ -1,9 +1,11 @@
 # DecisionDNA video narration (Charon) + subtitle plan
 
-Target: 4 minutes 20 seconds total, hard limit under 5:00 (official rules,
-re-checked 2026-12-02). Narration voice: Charon (synthetic), authorized by
-the owner's directive section 12; the published rules contain no own-voice
-requirement and no synthetic-narration prohibition. Footage: dev site,
+> Status note (2026-12-03): this is the earlier planned script (about 4:20). The final video is V3, 3:01, 12 scenes; its narration is in video_script.md in the review package. Where the two differ, V3 wins.
+
+Target: final video V3 runs 3 minutes 01 seconds, hard limit under 5:00 (official rules,
+re-checked 2026-12-02). Narration voice: Charon (AI-generated). The published rules (checked
+2026-12-03) contain no own-voice requirement and no synthetic-narration
+prohibition. Footage: dev site,
 recorded after gates G1-G5 in docs/DEMO_SCRIPT.md are
 green. This file is the narration master; docs/video/narration.srt carries
 the same text as timed subtitles.
@@ -51,14 +53,9 @@ decision's whole life, reconstructed from an append-only audit chain."
 
 ## Scene 6 - Human approval (2:45-3:30, ~46 words) [G2, G5]
 
-"Signals never auto-resolve. Only a listed manager decides; everyone else
-gets a read-only view. Confirming files exactly one Jira review issue.
-Dismissing needs a reason, on the record. Here, a second account without
-manager rights sees the same signal but cannot act on it."
+"Signals never auto-resolve. Only a listed manager decides; everyone else gets a read-only view. Confirming files exactly one Jira review issue. A requester cannot approve their own review when another authorized reviewer exists."
 
-Single-account variant (if G5 is not green): replace the last sentence with
-"This account is not a listed manager, so the approve control stays out of
-reach." Do not claim cross-user delivery in that variant.
+Single-account wording (the one used): do not claim cross-user delivery or two-account isolation. Independent two-account live verification has not been performed.
 
 ## Scene 7 - Rovo analyst (3:30-4:00, ~42 words) [G4]
 

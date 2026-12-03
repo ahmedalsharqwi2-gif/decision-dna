@@ -19,7 +19,7 @@ History was not rewritten and nothing was force-pushed.
 
 
 ## 2b. Repository permissions (DONE, 2026-12-03 11:38, read through the GitHub API)
-- Repository ahmedalsharqwi2-gif/decision-dna is public. Default branch main.
+- Source code is provided in the review package. A public repository link is to be confirmed by the owner; this file does not assert one.
 - One collaborator: the owner. No deploy keys, no webhooks, no Actions secrets, no workflows.
 - Secret scanning and push protection: enabled. Dependabot security updates: disabled (dependency findings are tracked in docs/DEPENDENCY_AUDIT_ASSESSMENT.md).
 - Branch protection on main: none. History rewrite and force push are not planned; protection is an owner decision.
