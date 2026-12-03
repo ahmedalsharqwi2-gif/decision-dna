@@ -6,7 +6,7 @@ Every competition claim maps to verifiable evidence. Nothing below claims
 an unverified result: each live item is marked Verified (with date and
 evidence) or Not yet verified.
 
-Deployed code: commit 09cab34 (development 2.24.0, production 2.4.0); test and manifest evidence captured at an equivalent code state (file names carry the capture ID 7433028). Later commits are documentation-only.
+Deployed code: commit 09cab34 (development 2.24.0, production 2.4.0); test and manifest evidence captured at an equivalent code state (file names carry the capture ID 7433028). Captures in this file were recorded at that state and are historical: later commits changed code as well (Confluence-side registry, demo project picker, risk recompute, final review). For the current deployed versions and test count see docs/COMPLETION_MATRIX.md.
 Test count: **165/165** (clean-environment run, capture:
 docs/verification/test-output-7433028.txt). The 165 count includes the
 Rovo decision-reference lookup regressions (issue-key / exact-title /
@@ -69,7 +69,7 @@ cross-product synchronization claim. See docs/CROSS_PRODUCT_STORAGE.md.
 | Two-account manager / non-manager workflow | **Not yet verified** live (covered by automated tests: non-manager rejection, manager confirm, single issue) |
 | Rovo agent answering on the site | **Partially verified**. All seven action functions were invoked 2026-12-02 14:52-15:03Z (log capture: docs/FORGE_LOG_CAPTURE.txt; two actions failed on the first try at 15:00:16Z and succeeded on retry at 15:00:19Z; root cause inferred, not proven). Rovo chat verified for the decision-details action: the DecisionDNA Analyst answered "Decision Details: EO-2" with the correct stored fields (screenshot evidence, 2026-12-02); this also verifies the issue-key lookup (EO-2, not a uuid). Mutation-refusal, prompt-injection and store-affinity checks: **not yet verified** |
 | Fresh install via the judge sharing link | **Verified** 2026-12-02 on a fresh free Jira-only site (prod environment, Jira only): Jira-only link listed the site and installed ("Installation successful", no terms or payment screen). The Jira + Confluence link did not list a Jira-only site. |
-| Demo project picker (build 2.25.0 dev / 2.5.0 prod) | **Verified live** 2026-12-02 on the fresh site: panel lists the projects the user can browse (KAN, PAY, SAM1); demo created in KAN only after clicking; two further Create clicks created no duplicate ("already seeded"); KAN-1 Done -> To Do raised R-REOPEN, risk 45, violated. Unit tests: test/demo-targets.test.ts (175 tests pass). Not re-verified live: the Confluence side after this change, and a project owned by another user (no second account). |
+| Demo project picker (build 2.25.0 dev / 2.5.0 prod) | **Verified live** 2026-12-02 on the fresh site: panel lists the projects the user can browse (KAN, PAY, SAM1); demo created in KAN only after clicking; two further Create clicks created no duplicate ("already seeded"); KAN-1 Done -> To Do raised R-REOPEN, risk 45, violated. Unit tests: test/demo-targets.test.ts (190/190 at the current head; 175 at capture time). Not re-verified live: the Confluence side after this change, and a project owned by another user (no second account). |
 | Fresh-site demo flow (earlier, before the fix) | Verified with a PAY space; PAY-1 Done -> To Do raised R-REOPEN, risk 45, violated. Data is per site (different decision IDs). Human review step, Rovo and two-account isolation not run on this site. |
 | Rovo live on a fresh site | **Not yet verified** |
 

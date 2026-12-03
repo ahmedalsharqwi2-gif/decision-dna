@@ -89,10 +89,10 @@ signal the moment structured facts contradict them.
   (6 entities, indexed) for all app data. Zero external servers, zero
   egress permissions, 7 OAuth scopes, no broad admin scopes. [unit-tested]
 - Deterministic pure-function core (drift rules, risk model, graph, impact,
-  timeline, Rovo actions) with no Forge imports - 165 unit tests run
+  timeline, Rovo actions) with no Forge imports - 190 unit tests run
   locally with `node --test`, including concurrency, audit-integrity,
   permission-boundary, pagination and payload-parsing suites. [unit-tested:
-  165/165]
+  190/190]
 - Security by construction: per-user project-access gating on every
   stored-data read (stored data is shared across all users of the product
   installation, so the app checks Jira browse permission as the calling
@@ -127,7 +127,7 @@ options, deeper Rovo modules, more signal sources.
 
 ## Built and verified status, one line
 
-Local: 165/165 unit tests, TypeScript clean, manifest valid against
+Local: 190/190 unit tests, TypeScript clean, manifest valid against
 @forge/manifest 13.9.1. Install: panel, seed, real-reopen signal,
 replay-safety, approval routing and single-issue creation verified at head
 88e798c; final-head re-verification, two-account workflow, sweep, Rovo and

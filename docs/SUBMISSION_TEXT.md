@@ -85,7 +85,7 @@ tenant: zero external servers, zero egress permissions, 7 OAuth scopes.
 
 The deterministic core (drift rules, risk model, graph, impact, timeline,
 Rovo action logic) is a pure-function module with no Forge imports,
-covered by 165 unit tests: concurrency, audit-integrity,
+covered by 190 unit tests: concurrency, audit-integrity,
 permission-boundary, pagination, payload-parsing. [unit-tested]
 
 Known limitation, stated plainly: Forge storage is documented as scoped
