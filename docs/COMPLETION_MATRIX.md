@@ -13,15 +13,16 @@ Status words: **Live-verified** = observed on a real Atlassian install with a sc
 | Human approval (request, confirm, Jira review issue) | Live-verified (KAN-4 created by the app) | Requester cannot approve their own review when another authorized reviewer exists; sole reviewer may act and the audit entry says so. |
 | Final review (uphold / amend / supersede) | Live-verified (uphold on prod) and Tested | Needs reason and authorized reviewer, once only. Amend and supersede Tested only. |
 | Audit hash chain | Tested (`verifyChain` in regression tests) | A dedicated live chain-verification view is not part of the app UI. |
-| Evidence graph, impact map, timeline | Tested; UI exists in the Confluence global page SPA | Live capture of these views: see evidence index; if absent there, Not verified. |
+| Evidence graph, impact map, timeline | Graph Live-verified (Jira global page, prod 2.9.0, 2026-12-03: signal/decision/assumption nodes, critical edges, filters, list-view toggle); impact map and timeline Tested | Registry, Overview and Review queue views also Live-verified on the Jira global page the same day; the Confluence global page renders its honest empty state (separate store). |
 | Rovo agent (7 read-only actions, citations, refusal) | Live-verified for the answers captured in the evidence index | Credits are nearly used up; no further live runs planned. First-attempt failures at 15:00:16Z: root cause **inferred, not proven**. |
 | Authorization (resolvers, Rovo) | Tested; server-side project access gate, manager checks | Independent two-account live verification has not been performed. Permission isolation is covered by automated tests. |
-| Per-installation storage separation | Documented; observation consistent | `docs/CROSS_PRODUCT_STORAGE.md`. No shared cross-product registry is claimed. |
+| Per-installation storage separation | Documented; re-observed on prod 2.9.0 (2026-12-03: Confluence overview "0 decision(s) in storage" while Jira shows 2, same site, same account) | `docs/CROSS_PRODUCT_STORAGE.md`. No shared cross-product registry is claimed. |
 | Jira-only and Jira+Confluence install via official link | Live-verified for the Jira-only link on judge-test and Jira+Confluence on dev1 | Install picker lists only sites that have every product in the link. |
 | Project selection and synthetic data | Live-verified | Demo seeds only after the user picks a project; per-project lock prevents duplicates. Unsupported project types are not covered. |
+| Hourly scheduled sweep | Live-verified (console invocation metrics 2026-12-03: hourly cadence across all 3 production installations, 24h continuous incl. overnight; 96 invocations, 93.6% success) | 3 transient overnight sweep errors (one per installation, ~03:30-05:00 UTC); stack traces not yet retrieved, cause not established. |
 | Dependency audit | Assessed | `docs/DEPENDENCY_AUDIT_ASSESSMENT.md`. 38 findings (2 critical, dev-only CLI tree); production tree 11. Upgrade of `@forge/api` to 8.5.1 applied; no `--force` fixes. |
 | Competition compliance | Rules checked 2026-12-02 | Video under 5 minutes, public YouTube, English; Best Agents needs the `rovo:agent` module. No licensing block, no Marketplace listing. |
-| Demo video | V1 exists (2:12, screenshot time-lapse, disclosed). V2 not rendered | Footage is screenshots, not continuous recording. |
+| Demo video | V1 exists (2:12, screenshot time-lapse, disclosed). V2 footage captured (Jira global page, registry, evidence graph, drift demo, Rovo stills), not yet rendered | Footage is screenshots, not continuous recording. |
 | Devpost submission | Not done | Needs explicit approval. |
 
 ## Known limitations

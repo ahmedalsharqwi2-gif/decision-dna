@@ -155,9 +155,8 @@ event triggers, Rovo), TypeScript, Node 24 runtime, node --test.
    demo decision, or register a real one.
 5. Explore the project page and global page (Apps -> DecisionDNA), the
    Confluence global page, and the "DecisionDNA Decision Health" macro.
-6. Full guide: docs/INSTALLATION.md. Panel verified on team-managed
-   projects; company-managed project visibility is under investigation
-   (not yet verified).
+6. Full guide: docs/INSTALLATION.md. Panel verified on team-managed and
+   company-managed projects (2026-12-03).
 
 ## Try it out / links
 
