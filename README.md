@@ -39,7 +39,8 @@ managed in Jira. A Jira-primary web-trigger bridge is designed and
 archived as a post-competition option (docs/CROSS_PRODUCT_STORAGE.md +
 docs/POST_COMPETITION_BRIDGE_TEXT.md) and is intentionally not shipped in
 this submission (final scope decision, 2026-12-02). The macro's register
-form shows a paused notice.
+form creates decisions in a separate Confluence-side registry (labelled as such);
+it does not write to the Jira registry. No shared cross-product registry is claimed.
 
 
 ## If the DecisionDNA panel does not appear in a project

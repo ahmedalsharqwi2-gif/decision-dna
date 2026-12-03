@@ -1,10 +1,12 @@
+> Status note (2026-12-03): the single authoritative current state is docs/COMPLETION_MATRIX.md. Where a tag or row below says pending or not yet verified, check the matrix; it supersedes this file.
+
 # DecisionDNA - Devpost submission text (DRAFT for owner review; NOT submitted)
 
 Submission stays gated on the project owner's explicit approval. This is the
 complete form text, pre-drafted so the final pass is find-and-fill.
 
 Claim tags:
-- [unit-tested] - proven by the local 165-test suite at head 7433028
+- [unit-tested] - proven by the local test suite (190 tests at the current head)
   (docs/verification/test-output-7433028.txt, clean-env run)
 - [verified on install] - observed on the real dev-site install
 - [not yet verified] - built and unit-tested; live verification

@@ -79,9 +79,8 @@ signal the moment structured facts contradict them.
   [unit-tested] [pending live]
 - **Register in Jira, from anywhere a decision lives.** From the Jira issue
   panel or the pages SPA - every registration is audited with the linked
-  source (including Confluence pages) as evidence. (Registration directly
-  from the Confluence macro is paused pending the cross-product storage
-  bridge; the macro still displays health for page-sourced decisions.) A one-click demo seed loads a SYNTHETIC-labelled decision so
+  source (including Confluence pages) as evidence. (The Confluence macro can also register a decision, but into a separate
+  Confluence-side registry; Jira and Confluence do not share one registry.) A one-click demo seed loads a SYNTHETIC-labelled decision so
   evaluators see the full story in minutes. [verified on install: seed]
 
 ## How we built it

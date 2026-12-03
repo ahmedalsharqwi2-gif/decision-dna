@@ -1,3 +1,5 @@
+> Status note (2026-12-03): the single authoritative current state is docs/COMPLETION_MATRIX.md. Where a tag or row below says pending or not yet verified, check the matrix; it supersedes this file.
+
 # DecisionDNA judging evidence
 
 Every competition claim maps to verifiable evidence. Nothing below claims
@@ -40,7 +42,7 @@ environment). The app is also installed on decisiondna-dev1.atlassian.net
 | Evidence graph, impact analysis, timeline | src/registry/graph.ts, impact.ts, timeline.ts; test/graph-impact-timeline.test.ts |
 | Rovo analyst is structurally read-only with citations | manifest.yml (GET-only actions), src/rovo/actions.ts; test/rovo-actions.test.ts |
 | Confluence macro frame cannot collapse to zero height | root Box xcss minHeight in all render states, src/frontend/macro.jsx (fixes the dev-site-observed 760x0 frame); live retest not yet verified |
-| Confluence scoped to health display (final decision 2026-12-02) | docs/CROSS_PRODUCT_STORAGE.md, docs/POST_COMPETITION_BRIDGE_TEXT.md (archived bridge option); macro register UI paused with user-visible note |
+| Confluence scoped to health display (final decision 2026-12-02) | docs/CROSS_PRODUCT_STORAGE.md, docs/POST_COMPETITION_BRIDGE_TEXT.md (archived bridge option); macro register form re-enabled on 2026-12-02 and labelled Confluence-side registry (verified live on the dev build only); superseded by docs/COMPLETION_MATRIX.md |
 
 ## Storage-scoping honesty note
 
@@ -59,7 +61,7 @@ cross-product synchronization claim. See docs/CROSS_PRODUCT_STORAGE.md.
 | Automated tests, tsc, forge lint | **Verified**: 165/165 + TypeScript strict clean at 7433028 (docs/verification/); forge lint "No issues found" (CLI v16) |
 | Deploy + install --upgrade at final code head | **Verified** 2026-12-02: development 2.24.0, production 2.4.0 |
 | Jira reopen event -> R-REOPEN signal -> risk update | **Verified** 2026-12-02 (PAY project): reopening a linked issue raised one R-REOPEN signal; risk 0 -> 45; exactly one review issue (PAY-4); event replay raised no duplicate |
-| Manager Confirm and Dismiss | **Verified** 2026-12-02: Confirm created exactly one review issue (PAY-4); Dismiss with a typed reason succeeded (PAY-2). Known limitation: after a dismissal the stored risk stays unchanged until the next signal write. Known limitation: there is no final-verdict / close-review UI in this release |
+| Manager Confirm and Dismiss | **Verified** 2026-12-02: Confirm created exactly one review issue (PAY-4); Dismiss with a typed reason succeeded (PAY-2). The stale-risk-after-dismissal defect seen on PAY-2 is fixed (risk recomputed from active signals; regression tests; live proof on the final-review path) and a final-review action (uphold/amend/supersede) now exists. See docs/COMPLETION_MATRIX.md |
 | Hourly sweep observed firing (not assumed on schedule) | **Not yet verified** - no firings observed yet |
 | Panel in a team-managed project (PAY) | **Verified** - renders on the final code |
 | Panel in a company-managed project (DEM) | **Open issue** - the panel entry did not appear in the layout Fields search; not verified, not claimed |
