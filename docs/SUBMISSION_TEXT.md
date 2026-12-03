@@ -162,6 +162,6 @@ event triggers, Rovo), TypeScript, Node 24 runtime, node --test.
 ## Try it out / links
 
 - Repository: https://github.com/ahmedalsharqwi2-gif/decision-dna
-- Installation link: [added at submission time]
+- Installation link: [added at submission time - links rotated 2026-12-03; the submission carries the current signed links, see docs/INSTALLATION.md]
 - Video: [added at submission time only, with the project owner's
   approval]

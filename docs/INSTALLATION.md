@@ -7,6 +7,10 @@
 - **Secondary link (site that has both Jira and Confluence):**
   (signed link provided to judges through the Devpost submission form)
 
+> Note (2026-12-03): both sharing links were rotated on 2026-12-03 as a
+> routine security precaution. Any link shared before that date is dead;
+> only the links in the current Devpost submission work.
+
 Why two links: the install picker lists only sites that have every product
 named in the link. On a fresh free Jira-only site the Jira + Confluence link
 did not list the site; the Jira-only link listed it and the install
