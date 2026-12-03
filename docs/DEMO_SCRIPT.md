@@ -5,7 +5,7 @@ public YouTube, English, shows the project functioning). One continuous
 take per scene, screen capture of the dev site, voiceover as written.
 No rights-encumbered music; only Atlassian product screens the app runs in.
 
-This script supersedes the root-level DEMO_SCRIPT.md draft. Two of its
+This script supersedes an earlier draft. Two of its
 caveats are now obsolete and must NOT be repeated: the per-factor risk
 breakdown IS now persisted and shown (panel + pages), and the test count is
 165. Everything still unverified at recording day gets cut, not

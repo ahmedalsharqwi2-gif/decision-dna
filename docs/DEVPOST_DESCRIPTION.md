@@ -4,10 +4,10 @@ Claim discipline: every feature line carries a tag.
 - [verified on install] = observed working on the real dev-site install
 - [pending live] = built and unit-tested; verified on the dev site only
   after the final deploy (see docs/JUDGING_EVIDENCE.md)
-- [unit-tested] = proven by the local test suite (165 tests)
+- [unit-tested] = proven by the local test suite (190 tests)
 
 Nothing here is submitted anywhere. Submission requires the project
-owner's approval. Supersedes DEVPOST_DESCRIPTION_DRAFT.md (head 88e798c era).
+owner's approval. Supersedes an earlier draft.
 
 ## Inspiration
 

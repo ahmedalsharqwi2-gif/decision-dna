@@ -1,5 +1,5 @@
 # DecisionDNA Forge manifest.
-# Based on the integrator's registered manifest (commit 980bc69): app id kept.
+# Based on the registered app manifest: app id kept.
 # Deliberately NO app.licensing block: the judged competition copy must stay
 # installable via the developer-console sharing link.
 app:
