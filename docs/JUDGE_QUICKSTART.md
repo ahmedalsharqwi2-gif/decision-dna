@@ -46,8 +46,11 @@ change anything. (available once Rovo is enabled on the site)
 ## Good to know
 
 - All demo content is synthetic and labelled as such.
-- Decisions are registered and managed in Jira; the Confluence macro and
-  page show decision health (this release is Jira-primary by design).
-- The panel is verified on team-managed projects; if you use a
-  company-managed project and the panel does not appear, that is a known
-  open item, not a failed install (company-managed visibility is still being verified).
+- Decisions are registered and managed in Jira; this release is
+  Jira-primary by design. The Confluence global page only lists
+  decisions registered through the Confluence macro (Forge storage is
+  per product installation), so it shows an empty state until a decision
+  is registered from a Confluence page. That is expected, not a failed
+  install.
+- The panel is verified on team-managed and company-managed projects
+  (2026-12-03).
