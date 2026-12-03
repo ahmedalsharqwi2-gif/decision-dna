@@ -12,14 +12,9 @@ Findings:
 - The maintainer contact address appears in PRIVACY_POLICY.md and TERMS_OF_SERVICE.md (decision pending).
 History was not rewritten and nothing was force-pushed.
 
-## 2. Maintainer GitHub token rotation (DONE, 2026-12-03 11:27)
-- A classic personal access token with broad scopes was printed once in an internal tool error message. It was in no file, commit or message.
-- A new classic token limited to repo and workflow was created (30 days) and stored in the credential store. The old token was deleted on GitHub. A request with the old token now returns HTTP 401. A request and a git ls-remote with the new token succeed.
-- The credential store entry was updated in place.
-
 
 ## 2b. Repository permissions (DONE, 2026-12-03 11:38, read through the GitHub API)
-- Source code is provided in the review package. A public repository link is to be confirmed by the owner; this file does not assert one.
+- The public repository is https://github.com/ahmedalsharqwi2-gif/decision-dna (confirmed public by the owner 2026-12-03).
 - One collaborator: the owner. No deploy keys, no webhooks, no Actions secrets, no workflows.
 - Secret scanning and push protection: enabled. Dependabot security updates: disabled (dependency findings are tracked in docs/DEPENDENCY_AUDIT_ASSESSMENT.md).
 - Branch protection on main: none. History rewrite and force push are not planned; protection is an owner decision.

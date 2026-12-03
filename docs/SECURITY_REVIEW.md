@@ -84,7 +84,7 @@ Mitigation (Rovo): the agent is structurally read-only - only GET actions
 are registered, so there is no mutation action to invoke; its prompt
 forbids mutations and unsourced claims; actions apply the asking user's
 permissions (T1). [unit-tested: test/rovo-actions.test.ts]
-[not yet verified: live mutation-refusal test, prompt-injection test with
+[verified on install: one live mutation refusal captured 2026-12-02 (see docs/ROVO_RELIABILITY.md); not yet verified: prompt-injection test with
 hostile instructions planted in synthetic Jira/Confluence content,
 citation-verbatim check, and confirmation of which installation's store
 the actions read]

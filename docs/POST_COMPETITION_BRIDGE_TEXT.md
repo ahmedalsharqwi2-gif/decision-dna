@@ -48,7 +48,7 @@ the single Jira-primary registry through the app's web-trigger bridge
 
 ## docs/CROSS_PRODUCT_STORAGE.md - status header (bridge version)
 
-STATUS: bridge APPROVED by the project owner on <date>. Built in commit <hash>;
+STATUS: TEMPLATE ONLY. The bridge is not built and not approved. Fill in only after owner approval, build and live verification: commit <hash>;
 verified on dev site <date> (macro registration from Confluence visible in
 Jira registry; page-edit trigger fired for Jira-registered decision).
 Until those blanks are filled, every claim above stays [not verified].

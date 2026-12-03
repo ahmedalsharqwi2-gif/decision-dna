@@ -1,6 +1,6 @@
-# DecisionDNA - demo video script (final, for recording after final deploy)
+# DecisionDNA - earlier planned demo script (superseded: the final video is V3-final, 3:01, narration in video_script.md of the review package)
 
-Target length: 4 minutes 20 seconds (official hard limit: under 5:00,
+Earlier target length: 4 minutes 20 seconds (official hard limit: under 5:00,
 public YouTube, English, shows the project functioning). One continuous
 take per scene, screen capture of the dev site, voiceover as written.
 No rights-encumbered music; only Atlassian product screens the app runs in.
@@ -106,7 +106,7 @@ Say: "The DecisionDNA Analyst agent explains drift, risk and impact in plain
 language - strictly read-only, every claim grounded in stored records with
 citations. It can never approve or change anything."
 
-## Scene 8 - Why you can trust it + close (4:00-4:20)
+## Scene 8 - Why you can trust it + close (earlier plan, 4:00-4:20; superseded)
 
 Shows: audit timeline view; manifest scopes block (7 scopes, no external
 permissions).

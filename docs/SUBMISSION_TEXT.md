@@ -1,6 +1,6 @@
 > Status note (2026-12-03): the single authoritative current state is docs/COMPLETION_MATRIX.md. Where a tag or row below says pending or not yet verified, check the matrix; it supersedes this file.
 
-# DecisionDNA - Devpost submission text (DRAFT for owner review; NOT submitted)
+# DecisionDNA - Devpost submission text (final text; not yet submitted, owner submits)
 
 Submission stays gated on the project owner's explicit approval. This is the
 complete form text, pre-drafted so the final pass is find-and-fill.
@@ -9,8 +9,7 @@ Claim tags:
 - [unit-tested] - proven by the local test suite (190 tests at the current head)
   (docs/verification/test-output-7433028.txt, clean-env run)
 - [verified on install] - observed on the real dev-site install
-- [not yet verified] - built and unit-tested; live verification
-  outstanding (current status: docs/JUDGING_EVIDENCE.md)
+- Items not listed as verified on install are built and unit-tested only (current status: docs/COMPLETION_MATRIX.md)
 
 ---
 
@@ -52,7 +51,7 @@ hash-chained audit log.
   signals come only from structured event fields; free text, however
   hostile, can never create a violation. [unit-tested]
   [verified on install: R-REOPEN fired from a real reopen, replay-safe;
-  full-rule live sweep not yet verified]
+  full-rule live sweep not run on the install]
 - Explainable risk: a 0-100 weighted score across six factors with a
   persisted per-factor breakdown and band, shown in the panel and pages.
   [unit-tested] [verified on install: risk factor breakdown with reasons, prod 2.9.0, 2026-12-03]
@@ -72,7 +71,7 @@ hash-chained audit log.
 - Confluence surface: a "DecisionDNA Decision Health" macro and a global
   page showing the health of decisions sourced from a page. The Confluence
   registry is separate from the Jira registry (no sync).
-  [unit-tested] [verified on install: macro registration, wrong-project refusal, ordinary page edit shown as potential drift only, 2026-12-03]
+  [unit-tested] [unit-tested] [verified on install: macro registration from a Confluence page and separate Confluence registry, 2026-12-03; wrong-project refusal and page-edit potential drift are unit-tested only and not shown in the video]
 
 ### Technological Implementation
 
@@ -125,7 +124,7 @@ comment content cannot manufacture a violation. [unit-tested]
 subtitles, showing the complete flow: register, link evidence, trigger
 real drift, risk change with explanation, graph, impact, Rovo explanation,
 manager approval, exactly one review issue, timeline and audit history,
-plus a Confluence segment (register from a page, page edit shown as potential drift, wrong project key refused, separate Jira and Confluence registries). Footage is a disclosed time-lapse of real screenshots with synthetic data. [verified on install]
+plus a Confluence segment (register from a page, separate Jira and Confluence registries; the page-edit step is shown as a captured state labelled potential drift, flagged and not a violation). Footage is a disclosed time-lapse of real screenshots with synthetic data. [verified on install]
 
 ### The agent (Best Agents bonus)
 
@@ -161,7 +160,7 @@ event triggers, Rovo), TypeScript, Node 24 runtime, node --test.
 
 ## Try it out / links
 
-- Repository: [field: public repository link, to be confirmed by the owner; source code is otherwise provided in the review package]
+- Repository: https://github.com/ahmedalsharqwi2-gif/decision-dna (public, confirmed by the owner 2026-12-03)
 - Installation link: [field: INSTALL_LINK, entered by the owner at submission time; signed links are never stored in git, see docs/INSTALLATION.md]
 - Video: [field: YOUTUBE_URL, entered at submission time only, with the project owner's
   approval]
