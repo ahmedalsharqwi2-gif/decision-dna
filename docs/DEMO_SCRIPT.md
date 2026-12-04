@@ -111,7 +111,7 @@ citations. It can never approve or change anything."
 Shows: audit timeline view; manifest scopes block (7 scopes, no external
 permissions).
 
-Say: "Every mutation is hash-chained into a tamper-evident audit log.
+Say: "Every mutation is written to a hash-chained audit trail.
 Confirmed drift comes only from structured fields - hostile comment text is
 just text. Seven OAuth scopes, no external servers, 190 unit tests.
 Decisions drift quietly; DecisionDNA makes the drift loud, auditable and
@@ -130,4 +130,4 @@ human-approved. Built on Forge for Codegeist 2026."
 - "read-only for non-managers": G5 two-account shot, or cut the claim.
 - "strictly read-only agent with citations": manifest GET-only actions; G4.
 - "190 unit tests": re-run `npm test` on recording day, use real output.
-- "tamper-evident": never say tamper-proof.
+- "audit trail": do not say tamper-evident or tamper-proof; the chain check is unit-tested only and the app has no screen that runs it.

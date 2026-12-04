@@ -4,7 +4,7 @@ Decision-drift detection for Jira and Confluence, built on Atlassian Forge for
 Codegeist 2026. Records decisions as first-class versioned records, watches the
 structured facts they depend on with nine deterministic drift rules, scores
 risk with an explainable six-factor model, routes confirmed drift through a
-manager approval workflow backed by a tamper-evident audit chain, and answers
+manager approval workflow backed by an append-only, hash-chained audit trail, and answers
 questions through a strictly read-only Rovo analyst agent.
 
 **Docs:** [architecture](docs/ARCHITECTURE.md) ·
@@ -168,7 +168,7 @@ chunk has been deployed.
 - Signal writes are idempotent: replaying the same Forge event cannot create
   duplicate drift signals.
 - Every mutation is preceded by an audit entry in a SHA-256 hash chain, and
-  tampering, gaps, and reordering are detectable.
+  tampering, gaps, and reordering are detectable by the chain check (verified by unit tests; the app has no screen that runs the check; not tamper-proof).
 - Storage keys and attributes respect the Custom Entity Store constraints
   (key regex, no empty strings), so the schema is deploy-safe.
 

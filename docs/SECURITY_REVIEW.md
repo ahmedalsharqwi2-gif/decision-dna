@@ -67,7 +67,7 @@ or fake approvals.
 
 Mitigation: append-only decision-event chain; each entry's SHA-256 covers
 its payload and the previous hash; verifyChain re-hashes the whole chain.
-The chain is tamper-EVIDENT (detection), not tamper-proof (a site admin
+The chain is for detection (verified by unit tests; the app has no screen that runs the check), not tamper-proof (a site admin
 with app storage access could rewrite it; that is the Forge platform trust
 boundary, stated as such). [unit-tested: test/audit.test.ts]
 
@@ -134,7 +134,7 @@ test project (PAY). [unit-tested] [verified on install: seed flow]
 
 ## Residual risks accepted for submission
 
-- Audit chain is tamper-evident within the Forge trust boundary (T4).
+- Audit chain detection works within the Forge trust boundary (T4); unit-tested only, no live check screen.
 - Company-managed (DEM) panel visibility unresolved; disclosed in README,
   INSTALLATION and the submission text instead of claimed [not yet verified].
 - Rovo action storage-installation affinity unverified until activation;

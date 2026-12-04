@@ -62,8 +62,8 @@ hash-chained audit log.
   one Jira review issue. [unit-tested]
   [verified on install: single issue creation and final verdict with reason, prod 2.9.0, 2026-12-03;
   concurrency tested by unit tests only. Permission isolation is covered by automated tests. Independent two-account live verification has not been performed.]
-- Tamper-evident audit chain: every mutation is append-only, SHA-256
-  hash-chained with the payload inside the hash. [unit-tested]
+- Hash-chained audit trail: every mutation is append-only, SHA-256
+  hash-chained with the payload inside the hash; not tamper-proof. [unit-tested]
   [verified on install: audit timeline of a full drift cycle; the hash chain itself is unit-tested only, there is no live chain-verification view]
 - Hourly scheduled sweep for overdue reviews and missed events, with
   cursor pagination and idempotent writes. [unit-tested]

@@ -54,10 +54,11 @@ signal the moment structured facts contradict them.
   from an interrupted attempt is adopted, not duplicated. [unit-tested]
   [verified on install: routing + single issue creation, confirmed again
   2026-12-02]
-- **Tamper-evident audit chain.** Every mutation is an append-only,
+- **Hash-chained audit trail.** Every mutation is an append-only,
   SHA-256 hash-chained event (payload included in the hash), written before
   the mutation completes; alteration, reordering or truncation is
-  detectable. Version history rides in the chain, so any past state of a
+  detectable by the chain check (verified by unit tests; the app has no screen
+  that runs the check; not tamper-proof). Version history rides in the chain, so any past state of a
   decision is recoverable. [unit-tested]
 - **Rovo agent: DecisionDNA Analyst.** A strictly read-only analyst that
   answers "which approved decisions are at risk?", explains any risk score
