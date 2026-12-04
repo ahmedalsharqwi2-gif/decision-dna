@@ -8,7 +8,7 @@ evidence) or Not yet verified.
 
 Deployed code: commit 09cab34 (development 2.24.0, production 2.4.0); test and manifest evidence captured at an equivalent code state (file names carry the capture ID 7433028). Captures in this file were recorded at that state and are historical: later commits changed code as well (Confluence-side registry, demo project picker, risk recompute, final review). For the current deployed versions and test count see docs/COMPLETION_MATRIX.md.
 Test count (CURRENT): **190/190** (docs/verification/test-output-190-dfa0eba.txt, code identical to commit 312b742 (an earlier docs commit); the current public main is 2bb1de5). HISTORICAL: **165/165** (clean-environment run at an earlier code state, capture:
-docs/verification/test-output-7433028.txt). The 165 count includes the
+docs/verification/historical/test-output-7433028.txt). The 165 count includes the
 Rovo decision-reference lookup regressions (issue-key / exact-title /
 unique-partial resolution with ambiguity refusal).
 
@@ -20,10 +20,10 @@ environment). The app is also installed on decisiondna-dev1.atlassian.net
 
 | Claim | Evidence |
 | --- | --- |
-| HISTORICAL (earlier code state): 165 unit tests passed at 7433028. CURRENT: 190/190 in docs/verification/test-output-190-dfa0eba.txt. | `npm test` output: docs/verification/test-output-7433028.txt (162/162 at a66f9f7: docs/verification/test-output-a66f9f7.txt, historical) |
+| HISTORICAL (earlier code state): 165 unit tests passed at 7433028. CURRENT: 190/190 in docs/verification/test-output-190-dfa0eba.txt. | `npm test` output: docs/verification/historical/test-output-7433028.txt (162/162 at a66f9f7: docs/verification/test-output-a66f9f7.txt, historical) |
 | TypeScript strict build clean at 7433028 | docs/verification/tsc-output-7433028.txt |
 | Manifest reference integrity + key patterns (local check) | docs/verification/manifest-validation-a66f9f7.txt; `forge lint` clean 2026-12-02 (CLI v16, "No issues found") |
-| Baseline before this work: 114/114 at a8fdc72 | docs/verification/test-output-baseline-a8fdc72.txt |
+| Baseline before this work: 114/114 at a8fdc72 | docs/verification/historical/test-output-baseline-a8fdc72.txt |
 
 ## Feature claims -> code evidence
 
