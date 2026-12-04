@@ -21,8 +21,8 @@ environment). The app is also installed on decisiondna-dev1.atlassian.net
 | Claim | Evidence |
 | --- | --- |
 | HISTORICAL (earlier code state): 165 unit tests passed at 7433028. CURRENT: 190/190 in docs/verification/test-output-190-dfa0eba.txt. | `npm test` output: docs/verification/historical/test-output-7433028.txt (162/162 at a66f9f7: docs/verification/test-output-a66f9f7.txt, historical) |
-| TypeScript strict build clean at 7433028 | docs/verification/tsc-output-7433028.txt |
-| Manifest reference integrity + key patterns (local check) | docs/verification/manifest-validation-a66f9f7.txt; `forge lint` clean 2026-12-02 (CLI v16, "No issues found") |
+| TypeScript strict build clean at 7433028 | docs/verification/historical/tsc-output-7433028.txt |
+| Manifest reference integrity + key patterns (local check) | docs/verification/historical/manifest-validation-a66f9f7.txt; `forge lint` clean 2026-12-02 (CLI v16, "No issues found") |
 | Baseline before this work: 114/114 at a8fdc72 | docs/verification/historical/test-output-baseline-a8fdc72.txt |
 
 ## Feature claims -> code evidence
