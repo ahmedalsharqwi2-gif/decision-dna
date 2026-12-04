@@ -1,9 +1,9 @@
-# DecisionDNA video narration (Charon) + subtitle plan
+# DecisionDNA video narration (AI-generated voice) + subtitle plan
 
-> Status note (2026-12-03): this is the earlier planned script (about 4:20). The final video is V6, 3:11 (190.67 s), 12 scenes; its narration is in the review package (video_script.md). Where the two differ, V6 wins.
+> Status note (2026-12-03): this is the earlier planned script (about 4:20). The final video is V6, 3:11 (190.67 s), 12 scenes; its narration is the section "Final video V6: spoken narration, scenes 1-12" at the end of this file. Where the two differ, V6 wins.
 
 Target: final video V6 runs 3 minutes 11 seconds (190.67 s), hard limit under 5:00 (official rules,
-re-checked 2026-12-02). Narration voice: Charon (AI-generated). The published rules (checked
+re-checked 2026-12-02). Narration voice: AI-generated. The published rules (checked
 2026-12-03) contain no own-voice requirement and no synthetic-narration
 prohibition. Footage: dev site,
 recorded after gates G1-G5 in docs/DEMO_SCRIPT.md are
@@ -85,3 +85,32 @@ human-approved. Built on Forge, for Codegeist 2026."
 - Subtitles: docs/video/narration.srt, same text, cue timings aligned to
   the scene windows above; shift cue boundaries to the actual footage cut
   points after recording, keeping text unchanged.
+
+## Final video V6: spoken narration, scenes 1-12
+
+The text below is what the V6 audio says (checked against a transcript of each scene audio file on 2026-12-04; spelling of product names, punctuation and number words normalized). The voice is AI-generated. Footage is a time-lapse of real screenshots, not a continuous recording.
+
+Scene 1: Your team approved a critical decision. Weeks later, the evidence changed. But the decision didn't. What if your decisions could detect when their foundations were no longer valid?
+
+Scene 2: DecisionDNA. When evidence changes, decisions should know.
+
+Scene 3: DecisionDNA is a Forge app for Jira and Confluence. It brings continuous drift detection, evidence-linked decisions, explainable risk scoring, dependency and impact analysis, human-controlled governance, read-only Rovo intelligence, and an audit trail.
+
+Scene 4: Here is the decision before anything changes. It is clear, risk is zero, and it is linked to a supporting Jira issue as evidence.
+
+Scene 5: Now the supporting issue is reopened. In this first example, DecisionDNA detects the change, raises a signal, and recalculates risk. Recorded risk moves from zero to forty-five, and the decision is marked violated.
+
+Scene 6: Risk is explainable. Weighted factors show why the score moved. The evidence graph links the decision to its evidence and assumptions, and impact analysis follows recorded dependencies.
+
+Scene 7: Ask Rovo a question and it answers from the registry, with cited evidence and an explanation of the risk. Rovo is read-only. When asked to change a decision, it must decline.
+
+Scene 8: A human stays in control. A manager confirms, and the app creates a Jira review task. The app blocks self-approval by design.
+
+Scene 9: Now a second example, a separate test decision called PAY. A signal at risk thirty-five is dismissed by a reviewer, and a typed reason is required. Risk drops from thirty-five to zero because the signal no longer counts. Dismissing does not fix the underlying issue, and the audit trail records every event.
+
+Scene 10: DecisionDNA keeps its own independent record of every decision, separate from the issue itself: the registry, the evidence graph, the review queue and the audit history. Demo data is synthetic and clearly labelled.
+
+Scene 11: DecisionDNA also brings evidence-aware decision governance directly into Confluence. When supporting documentation changes, it flags potential drift without automatically declaring a violation. Confirmed violations require human review. Jira and Confluence maintain independent decision registries, preserving clear data boundaries.
+
+Scene 12: Permissions are bounded, changes need human approval, and every action is written to the audit log. Demo data is synthetic and separate from real data. To try it, open the install link, pick a project, and see it work.
+
