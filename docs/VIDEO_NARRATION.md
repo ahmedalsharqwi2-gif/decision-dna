@@ -1,6 +1,6 @@
 # DecisionDNA video narration (Charon) + subtitle plan
 
-> Status note (2026-12-03): this is the earlier planned script (about 4:20). The final video is V6, 3:11 (190.67 s), 12 scenes; its narration is in the review package (video_script.md). Where the two differ, V4 wins.
+> Status note (2026-12-03): this is the earlier planned script (about 4:20). The final video is V6, 3:11 (190.67 s), 12 scenes; its narration is in the review package (video_script.md). Where the two differ, V6 wins.
 
 Target: final video V3 runs 3 minutes 01 seconds, hard limit under 5:00 (official rules,
 re-checked 2026-12-02). Narration voice: Charon (AI-generated). The published rules (checked
