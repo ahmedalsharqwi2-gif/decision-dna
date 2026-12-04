@@ -7,7 +7,7 @@ complete form text, pre-drafted so the final pass is find-and-fill.
 
 Claim tags:
 - [unit-tested] - proven by the local test suite (190 tests at the current head)
-  (docs/verification/test-output-190-dfa0eba.txt, clean-env run, source identical to public main 312b742)
+  (docs/verification/test-output-190-dfa0eba.txt, clean-env run, code identical to commit 312b742 (an earlier docs commit); the current public main is 2bb1de5)
 - [verified on install] - observed on the real dev-site install
 - Items not listed as verified on install are built and unit-tested only (current status: docs/COMPLETION_MATRIX.md)
 
@@ -120,7 +120,7 @@ comment content cannot manufacture a violation. [unit-tested]
 
 ### Presentation
 
-3:12 (191.97 s) demonstration video (V4) (under the 5:00 limit) with English narration and
+3:11 (190.67 s) demonstration video (V4) (under the 5:00 limit) with English narration and
 subtitles, showing the complete flow: register, link evidence, trigger
 real drift, risk change with explanation, graph, impact, Rovo explanation,
 manager approval, exactly one review issue, timeline and audit history,

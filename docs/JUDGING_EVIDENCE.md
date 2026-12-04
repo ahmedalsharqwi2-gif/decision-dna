@@ -7,7 +7,7 @@ an unverified result: each live item is marked Verified (with date and
 evidence) or Not yet verified.
 
 Deployed code: commit 09cab34 (development 2.24.0, production 2.4.0); test and manifest evidence captured at an equivalent code state (file names carry the capture ID 7433028). Captures in this file were recorded at that state and are historical: later commits changed code as well (Confluence-side registry, demo project picker, risk recompute, final review). For the current deployed versions and test count see docs/COMPLETION_MATRIX.md.
-Test count (CURRENT): **190/190** (docs/verification/test-output-190-dfa0eba.txt, source identical to public main 312b742). HISTORICAL: **165/165** (clean-environment run at an earlier code state, capture:
+Test count (CURRENT): **190/190** (docs/verification/test-output-190-dfa0eba.txt, code identical to commit 312b742 (an earlier docs commit); the current public main is 2bb1de5). HISTORICAL: **165/165** (clean-environment run at an earlier code state, capture:
 docs/verification/test-output-7433028.txt). The 165 count includes the
 Rovo decision-reference lookup regressions (issue-key / exact-title /
 unique-partial resolution with ambiguity refusal).
@@ -85,5 +85,5 @@ uses a synthetic voice; the official rules were checked 2026-12-02 and
 allow it (video under 5:00, public YouTube, English; no own-voice
 requirement, no synthetic-narration prohibition). Screen recordings and
 the competition video are produced from the dev site after the final
-deploy (recorded 2026-12-03/04 as V4 from real screenshots, 3:12, 191.97 s). No video is published without the project
+deploy (recorded 2026-12-03/04 as V4 from real screenshots, 3:11, 190.67 s). No video is published without the project
 owner's approval.
