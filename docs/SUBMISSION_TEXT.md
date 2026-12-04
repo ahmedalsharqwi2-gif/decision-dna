@@ -120,7 +120,7 @@ comment content cannot manufacture a violation. [unit-tested]
 
 ### Presentation
 
-3:11 (190.67 s) demonstration video (V4) (under the 5:00 limit) with English narration and
+3:11 (190.67 s) demonstration video (V6) (under the 5:00 limit) with English narration and
 subtitles, showing the complete flow: register, link evidence, trigger
 real drift, risk change with explanation, graph, impact, Rovo explanation,
 manager approval, exactly one review issue, timeline and audit history,
