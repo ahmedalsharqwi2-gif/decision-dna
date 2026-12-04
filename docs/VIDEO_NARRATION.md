@@ -1,6 +1,6 @@
 # DecisionDNA video narration (Charon) + subtitle plan
 
-> Status note (2026-12-03): this is the earlier planned script (about 4:20). The final video is V3-final, 3:01 (181.2 s), 12 scenes; its narration is in video_script.md in the review package. Where the two differ, V3 wins.
+> Status note (2026-12-03): this is the earlier planned script (about 4:20). The final video is V4, 3:12 (191.97 s), 12 scenes; its narration is in the review package (video_script.md). Where the two differ, V4 wins.
 
 Target: final video V3 runs 3 minutes 01 seconds, hard limit under 5:00 (official rules,
 re-checked 2026-12-02). Narration voice: Charon (AI-generated). The published rules (checked
@@ -53,7 +53,7 @@ decision's whole life, reconstructed from an append-only audit chain."
 
 ## Scene 6 - Human approval (2:45-3:30, ~46 words) [G2, G5]
 
-"Signals never auto-resolve. Only a listed manager decides; everyone else gets a read-only view. Confirming files exactly one Jira review issue. A requester cannot approve their own review when another authorized reviewer exists."
+"Signals never auto-resolve. Only a listed manager decides; everyone else gets a read-only view. Confirming files exactly one Jira review issue. The app blocks self-approval by design (enforced in code and unit-tested; not shown live with two accounts)."
 
 Single-account wording (the one used): do not claim cross-user delivery or two-account isolation. Independent two-account live verification has not been performed.
 

@@ -9,8 +9,8 @@ Status words: **Live-verified** = observed on a real Atlassian install with a sc
 | Decision registry (register, update, supersede, audit) | Live-verified (register, Jira panel and Confluence-side form); update/supersede Tested | Jira registry is primary. Confluence macro form writes to a separate Confluence-side registry. |
 | Drift detection (R-REOPEN confirmed, R-PAGE-EDIT potential) | Live-verified (reopen on judge-test; page edit on dev1 Confluence) | R-PAGE-EDIT gives "flagged" only. |
 | Explainable risk and bands | Live-verified in panel; calculation Tested | Fixture: `docs/fixtures/risk-calculation-fixture.json` (synthetic). |
-| Risk recompute after Dismiss / resolve / close | Tested (6 regression tests incl. the PAY-2 stale-risk case); final-review path Live-verified (risk 45 violated to risk 0 clear on prod 2.9.0) | A plain Dismiss was not run live; covered by tests. |
-| Human approval (request, confirm, Jira review issue) | Live-verified (KAN-4 created by the app) | Requester cannot approve their own review when another authorized reviewer exists; sole reviewer may act and the audit entry says so. |
+| Risk recompute after Dismiss / resolve / close | Tested (6 regression tests incl. the PAY-2 stale-risk case); final-review path Live-verified (risk 45 violated to risk 0 clear on prod 2.9.0) | Plain Dismiss with a typed reason: live capture on the backup site one-atlas-mcjn, 2026-12-03 (PAY-3 signal risk 35 to risk 0, closed; stills used in video scene 9; environment not recorded). Amend/supersede not run live. |
+| Human approval (request, confirm, Jira review issue) | Live-verified (KAN-4 created by the app) | Self-approval is blocked by design when another authorized reviewer exists (unit-tested; not run live with two accounts); sole reviewer may act and the audit entry says so. |
 | Final review (uphold / amend / supersede) | Live-verified (uphold on prod) and Tested | Needs reason and authorized reviewer, once only. Amend and supersede Tested only. |
 | Audit hash chain | Tested (`verifyChain` in regression tests) | A dedicated live chain-verification view is not part of the app UI. |
 | Evidence graph, impact map, timeline | Graph Live-verified (Jira global page, prod 2.9.0, 2026-12-03: signal/decision/assumption nodes, critical edges, filters, list-view toggle); impact map and timeline Tested | Registry, Overview and Review queue views also Live-verified on the Jira global page the same day; the Confluence global page renders its honest empty state (separate store). |
@@ -22,11 +22,11 @@ Status words: **Live-verified** = observed on a real Atlassian install with a sc
 | Hourly scheduled sweep | Live-verified (console invocation metrics 2026-12-03: hourly cadence across all 3 production installations, 24h continuous incl. overnight; 96 invocations, 93.6% success) | 3 transient overnight sweep errors (one per installation, ~03:30-05:00 UTC); stack traces not yet retrieved, cause not established. |
 | Dependency audit | Assessed | `docs/DEPENDENCY_AUDIT_ASSESSMENT.md`. 38 findings (2 critical, dev-only CLI tree); production tree 11. Upgrade of `@forge/api` to 8.5.1 applied; no `--force` fixes. |
 | Competition compliance | Rules checked 2026-12-02 | Video under 5 minutes, public YouTube, English; Best Agents needs the `rovo:agent` module. No licensing block, no Marketplace listing. |
-| Demo video | V3-final rendered (3:01, 12 scenes, screenshot time-lapse, disclosed, ffprobe 181.2 s) | Footage is screenshots, not continuous recording. |
+| Demo video | V4 rendered (3:12, 12 scenes, screenshot time-lapse, disclosed, ffprobe 191.97 s) | Footage is screenshots, not continuous recording. |
 | Devpost submission | Not done | Needs explicit approval. |
 
 ## Known limitations
 - No second authorized account: independent live permission-isolation testing was not done.
 - The Confluence registry is separate from the Jira registry.
 - A standalone audit-chain verification screen does not exist.
-- Plain Dismiss and amend/supersede were not exercised live.
+- Amend/supersede were not exercised live. Plain Dismiss: one live capture on the backup site (see the risk-recompute row).

@@ -56,7 +56,7 @@ hash-chained audit log.
   persisted per-factor breakdown and band, shown in the panel and pages.
   [unit-tested] [verified on install: risk factor breakdown with reasons, prod 2.9.0, 2026-12-03]
 - Evidence graph, impact analysis, and a decision timeline rebuilt from
-  the audit chain. [unit-tested] [verified on install: graph, impact and timeline views, prod 2.9.0, 2026-12-03]
+  the audit chain. evidence graph [verified on install: prod 2.9.0, 2026-12-03]; impact analysis and timeline views [unit-tested; the impact screen also appears in the video capture]
 - Manager approval workflow: only listed managers confirm or dismiss
   (dismissal requires a typed reason); concurrent confirms create exactly
   one Jira review issue. [unit-tested]
@@ -71,7 +71,7 @@ hash-chained audit log.
 - Confluence surface: a "DecisionDNA Decision Health" macro and a global
   page showing the health of decisions sourced from a page. The Confluence
   registry is separate from the Jira registry (no sync).
-  [unit-tested] [unit-tested] [verified on install: macro registration from a Confluence page and separate Confluence registry, 2026-12-03; wrong-project refusal and page-edit potential drift are unit-tested only and not shown in the video]
+  [unit-tested] [verified on install: macro registration from a Confluence page and separate Confluence registry, 2026-12-03; wrong-project refusal and page-edit potential drift are unit-tested only and not shown in the video]
 
 ### Technological Implementation
 
@@ -120,7 +120,7 @@ comment content cannot manufacture a violation. [unit-tested]
 
 ### Presentation
 
-3:01 demonstration video (under the 5:00 limit) with English narration and
+3:12 (191.97 s) demonstration video (V4) (under the 5:00 limit) with English narration and
 subtitles, showing the complete flow: register, link evidence, trigger
 real drift, risk change with explanation, graph, impact, Rovo explanation,
 manager approval, exactly one review issue, timeline and audit history,
