@@ -7,7 +7,7 @@ an unverified result: each live item is marked Verified (with date and
 evidence) or Not yet verified.
 
 Deployed code: commit 09cab34 (development 2.24.0, production 2.4.0); test and manifest evidence captured at an equivalent code state (file names carry the capture ID 7433028). Captures in this file were recorded at that state and are historical: later commits changed code as well (Confluence-side registry, demo project picker, risk recompute, final review). For the current deployed versions and test count see docs/COMPLETION_MATRIX.md.
-Test count: **165/165** (clean-environment run, capture:
+Test count (CURRENT): **190/190** (docs/verification/test-output-190-dfa0eba.txt, source identical to public main 312b742). HISTORICAL: **165/165** (clean-environment run at an earlier code state, capture:
 docs/verification/test-output-7433028.txt). The 165 count includes the
 Rovo decision-reference lookup regressions (issue-key / exact-title /
 unique-partial resolution with ambiguity refusal).
@@ -20,7 +20,7 @@ environment). The app is also installed on decisiondna-dev1.atlassian.net
 
 | Claim | Evidence |
 | --- | --- |
-| 165 unit tests pass at 7433028 | `npm test` output: docs/verification/test-output-7433028.txt (162/162 at a66f9f7: docs/verification/test-output-a66f9f7.txt, historical) |
+| HISTORICAL (earlier code state): 165 unit tests passed at 7433028. CURRENT: 190/190 in docs/verification/test-output-190-dfa0eba.txt. | `npm test` output: docs/verification/test-output-7433028.txt (162/162 at a66f9f7: docs/verification/test-output-a66f9f7.txt, historical) |
 | TypeScript strict build clean at 7433028 | docs/verification/tsc-output-7433028.txt |
 | Manifest reference integrity + key patterns (local check) | docs/verification/manifest-validation-a66f9f7.txt; `forge lint` clean 2026-12-02 (CLI v16, "No issues found") |
 | Baseline before this work: 114/114 at a8fdc72 | docs/verification/test-output-baseline-a8fdc72.txt |
@@ -58,7 +58,7 @@ cross-product synchronization claim. See docs/CROSS_PRODUCT_STORAGE.md.
 
 | Claim | Status |
 | --- | --- |
-| Automated tests, tsc, forge lint | **Verified**: 165/165 + TypeScript strict clean at 7433028 (docs/verification/); forge lint "No issues found" (CLI v16) |
+| Automated tests, tsc, forge lint | **Verified**: 190/190 (docs/verification/test-output-190-dfa0eba.txt) and TypeScript clean; the earlier 165/165 at 7433028 is historical (docs/verification/); forge lint "No issues found" (CLI v16) |
 | Deploy + install --upgrade at final code head | **Verified** 2026-12-02: development 2.24.0, production 2.4.0 |
 | Jira reopen event -> R-REOPEN signal -> risk update | **Verified** 2026-12-02 (PAY project): reopening a linked issue raised one R-REOPEN signal; risk 0 -> 45; exactly one review issue (PAY-4); event replay raised no duplicate |
 | Manager Confirm and Dismiss | **Verified** 2026-12-02: Confirm created exactly one review issue (PAY-4); Dismiss with a typed reason succeeded (PAY-2). The stale-risk-after-dismissal defect seen on PAY-2 is fixed (risk recomputed from active signals; regression tests; live proof on the final-review path) and a final-review action (uphold/amend/supersede) now exists. See docs/COMPLETION_MATRIX.md |
