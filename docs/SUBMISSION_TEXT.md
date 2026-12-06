@@ -164,3 +164,6 @@ event triggers, Rovo), TypeScript, Node 24 runtime, node --test.
 - Installation link: [field: INSTALL_LINK, entered by the owner at submission time; signed links are never stored in git, see docs/INSTALLATION.md]
 - Video: [field: YOUTUBE_URL, entered at submission time only, with the project owner's
   approval]
+
+
+Latest re-run: 190/190 on commit e1ef1ad (clean npm ci, Node v22.23.5), log in docs/verification/test-output-190-e1ef1ad.txt. Demo video (public, @ProverbCourt): https://youtu.be/vEvfAZQVcPo

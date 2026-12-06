@@ -90,3 +90,6 @@ requirement, no synthetic-narration prohibition). Screen recordings and
 the competition video are produced from the dev site after the final
 deploy (recorded 2026-12-03/04 as V11 from real screenshots, 3:09, 188.87 s). No video is published without the project
 owner's approval.
+
+
+Latest re-run: 190/190 on commit e1ef1ad (clean npm ci, Node v22.23.5), log in docs/verification/test-output-190-e1ef1ad.txt. Demo video (public, @ProverbCourt): https://youtu.be/vEvfAZQVcPo
