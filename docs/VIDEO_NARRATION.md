@@ -1,8 +1,8 @@
 # DecisionDNA video narration (AI-generated voice) + subtitle plan
 
-> Status note (2026-12-03): this is the earlier planned script (about 4:20). The final video is V11, 3:09 (188.87 s), 12 scenes; its narration is the section "Final video V11: spoken narration, scenes 1-12" at the end of this file. Where the two differ, V11 wins.
+> Status note (2026-12-03, updated 2026-12-06): this is the earlier planned script (about 4:20). The final published video is the 2026-12-06 dense cut of V11, 3:07.9 (187.87 s), 12 scenes, same narration, public at https://youtu.be/M1mXX2XXtuo; its narration is the section "Final video V11: spoken narration, scenes 1-12" at the end of this file. Where the two differ, the final video wins.
 
-Target: final video V11 runs 3 minutes 9 seconds (188.87 s), hard limit under 5:00 (official rules,
+Target: the final published cut runs 3 minutes 7.9 seconds (187.87 s), hard limit under 5:00 (official rules,
 re-checked 2026-12-02). Narration voice: AI-generated. The published rules (checked
 2026-12-03) contain no own-voice requirement and no synthetic-narration
 prohibition. Footage: dev site,

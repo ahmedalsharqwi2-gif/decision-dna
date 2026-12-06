@@ -22,7 +22,7 @@ Status words: **Live-verified** = observed on a real Atlassian install with a sc
 | Hourly scheduled sweep | Live-verified (console invocation metrics 2026-12-03: hourly cadence across all 3 production installations, 24h continuous incl. overnight; 96 invocations, 93.6% success) | 3 transient overnight sweep errors (one per installation, ~03:30-05:00 UTC); stack traces not yet retrieved, cause not established. |
 | Dependency audit | Assessed | `docs/DEPENDENCY_AUDIT_ASSESSMENT.md`. 38 findings (2 critical, dev-only CLI tree); production tree 11. Upgrade of `@forge/api` to 8.5.1 applied; no `--force` fixes. |
 | Competition compliance | Rules checked 2026-12-02 | Video under 5 minutes, public YouTube, English; Best Agents needs the `rovo:agent` module. No licensing block, no Marketplace listing. |
-| Demo video | V11 rendered (3:09, 12 scenes, screenshot time-lapse, disclosed, ffprobe 188.87 s) | Footage is screenshots, not continuous recording. |
+| Demo video | Final dense cut 2026-12-06 (3:07.9, 12 scenes, screenshot time-lapse, disclosed, ffprobe 187.87 s), public at https://youtu.be/M1mXX2XXtuo | Footage is screenshots, not continuous recording. |
 | Devpost submission | Not done | Needs explicit approval. |
 
 ## Known limitations
