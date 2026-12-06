@@ -1,4 +1,4 @@
-# DecisionDNA - earlier planned demo script (superseded: the final video is V7, 3:12 (192.47 s), narration in docs/VIDEO_NARRATION.md (final section))
+# DecisionDNA - earlier planned demo script (superseded: the final video is V11, 3:09 (188.87 s), narration in docs/VIDEO_NARRATION.md (final section))
 
 Earlier target length: 4 minutes 20 seconds (official hard limit: under 5:00,
 public YouTube, English, shows the project functioning). One continuous

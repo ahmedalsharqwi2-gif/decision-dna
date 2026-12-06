@@ -1,8 +1,8 @@
 # DecisionDNA video narration (AI-generated voice) + subtitle plan
 
-> Status note (2026-12-03): this is the earlier planned script (about 4:20). The final video is V7, 3:12 (192.47 s), 12 scenes; its narration is the section "Final video V7: spoken narration, scenes 1-12" at the end of this file. Where the two differ, V7 wins.
+> Status note (2026-12-03): this is the earlier planned script (about 4:20). The final video is V11, 3:09 (188.87 s), 12 scenes; its narration is the section "Final video V11: spoken narration, scenes 1-12" at the end of this file. Where the two differ, V11 wins.
 
-Target: final video V7 runs 3 minutes 12 seconds (192.47 s), hard limit under 5:00 (official rules,
+Target: final video V11 runs 3 minutes 9 seconds (188.87 s), hard limit under 5:00 (official rules,
 re-checked 2026-12-02). Narration voice: AI-generated. The published rules (checked
 2026-12-03) contain no own-voice requirement and no synthetic-narration
 prohibition. Footage: dev site,
@@ -86,9 +86,9 @@ human-approved. Built on Forge, for Codegeist 2026."
   the scene windows above; shift cue boundaries to the actual footage cut
   points after recording, keeping text unchanged.
 
-## Final video V7: spoken narration, scenes 1-12
+## Final video V11: spoken narration, scenes 1-12
 
-The text below is what the V7 audio says (checked against a transcript of each scene audio file on 2026-12-04; spelling of product names, punctuation and number words normalized). Scenes 1-11 use one AI-generated voice; scene 12 uses a second AI-generated voice. Footage is a time-lapse of real screenshots, not a continuous recording.
+The text below is what the V11 audio says (checked against a transcript of each scene audio file on 2026-12-04; spelling of product names, punctuation and number words normalized). Scenes 1-11 use one AI-generated voice; scene 12 uses a second AI-generated voice. Footage is a time-lapse of real screenshots, not a continuous recording.
 
 Scene 1: Your team approved a critical decision. Weeks later, the evidence changed. But the decision didn't. What if your decisions could detect when their foundations were no longer valid?
 
@@ -106,7 +106,7 @@ Scene 7: Ask Rovo a question and it answers from the registry, with cited eviden
 
 Scene 8: A human stays in control. A manager confirms, and the app creates a Jira review task. The app blocks self-approval by design.
 
-Scene 9: Now a second example, a separate test decision called PAY. A signal at risk thirty-five is dismissed by a reviewer, and a typed reason is required. Risk drops from thirty-five to zero because the signal no longer counts. Dismissing does not fix the underlying issue, and the audit trail records every event.
+Scene 9: Now a second example, a separate test decision called PAY. A signal at risk thirty-five is dismissed by a reviewer, and the reviewer must enter a reason. Risk drops from thirty-five to zero because the signal no longer counts. Dismissing does not fix the underlying issue, and the audit trail records every event.
 
 Scene 10: DecisionDNA keeps its own independent record of every decision, separate from the issue itself: the registry, the evidence graph, the review queue and the audit history. Demo data is synthetic and clearly labelled.
 

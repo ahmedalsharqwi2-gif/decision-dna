@@ -85,5 +85,5 @@ uses a synthetic voice; the official rules were checked 2026-12-02 and
 allow it (video under 5:00, public YouTube, English; no own-voice
 requirement, no synthetic-narration prohibition). Screen recordings and
 the competition video are produced from the dev site after the final
-deploy (recorded 2026-12-03/04 as V7 from real screenshots, 3:12, 192.47 s). No video is published without the project
+deploy (recorded 2026-12-03/04 as V11 from real screenshots, 3:09, 188.87 s). No video is published without the project
 owner's approval.
