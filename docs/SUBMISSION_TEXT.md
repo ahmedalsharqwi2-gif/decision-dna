@@ -7,7 +7,7 @@ complete form text, pre-drafted so the final pass is find-and-fill.
 
 Claim tags:
 - [unit-tested] - proven by the local test suite (190 tests at the current head)
-  (docs/verification/test-output-190-dfa0eba.txt, clean-env run, code identical to commit 312b742 (an earlier docs commit); the current public main is 2bb1de5)
+  (docs/verification/test-output-190-dfa0eba.txt, clean-env run, code identical to commit 312b742 (an earlier docs commit); the delivered head is 3821af3, which differs from 312b742 only in documentation)
 - [verified on install] - observed on the real dev-site install
 - Items not listed as verified on install are built and unit-tested only (current status: docs/COMPLETION_MATRIX.md)
 
