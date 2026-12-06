@@ -61,7 +61,7 @@ hash-chained audit log.
   (dismissal requires a typed reason); concurrent confirms create exactly
   one Jira review issue. [unit-tested]
   [verified on install: single issue creation and final verdict with reason, prod 2.9.0, 2026-12-03;
-  concurrency tested by unit tests only. Permission isolation is covered by automated tests. Independent two-account live verification has not been performed.]
+  concurrency tested by unit tests only. Permission isolation verified live with two accounts 2026-12-06: a single-space guest sees only their space's issues and only that project's decisions in the app panel (read-only); other spaces' issues are denied by Jira permissions. Non-manager write rejection remains covered by automated tests.]
 - Hash-chained audit trail: every mutation is append-only, SHA-256
   hash-chained with the payload inside the hash; not tamper-proof. [unit-tested]
   [verified on install: audit timeline of a full drift cycle; the hash chain itself is unit-tested only, there is no live chain-verification view]
@@ -120,7 +120,7 @@ comment content cannot manufacture a violation. [unit-tested]
 
 ### Presentation
 
-3:09 (188.87 s) demonstration video (V11) (under the 5:00 limit) with English narration and
+3:07.9 (187.87 s) demonstration video (under the 5:00 limit) with English narration and
 subtitles, showing the complete flow: register, link evidence, trigger
 real drift, risk change with explanation, graph, impact, Rovo explanation,
 manager approval, exactly one review issue, timeline and audit history,
@@ -166,4 +166,4 @@ event triggers, Rovo), TypeScript, Node 24 runtime, node --test.
   approval]
 
 
-Latest re-run: 190/190 on commit e1ef1ad (clean npm ci, Node v22.23.5), log in docs/verification/test-output-190-e1ef1ad.txt. Demo video (public, @ProverbCourt): https://youtu.be/vEvfAZQVcPo
+Latest re-run: 190/190 on commit e1ef1ad (clean npm ci, Node v22.23.5), log in docs/verification/test-output-190-e1ef1ad.txt. Demo video (public, @ProverbCourt): https://youtu.be/M1mXX2XXtuo
