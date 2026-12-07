@@ -4,7 +4,7 @@ Installed the app? These three steps show the core story fastest.
 Full walkthrough: docs/DEMO_SCRIPT.md. Full installation guide:
 docs/INSTALLATION.md.
 
-Install links: see docs/INSTALLATION.md (the Devpost form carries the Jira + Confluence link only; a Jira-only link is not in the submission).
+Install links: see docs/INSTALLATION.md (the Devpost Additional-info field carries both the Jira + Confluence link and the Jira-only link).
 
 ## 1. Load the demo decision (about 1 minute)
 

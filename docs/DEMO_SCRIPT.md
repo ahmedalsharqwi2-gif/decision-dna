@@ -113,7 +113,7 @@ permissions).
 
 Say: "Every mutation is written to a hash-chained audit trail.
 Confirmed drift comes only from structured fields - hostile comment text is
-just text. Seven OAuth scopes, no external servers, 197 unit tests.
+just text. Seven OAuth scopes, no external servers, 198 unit tests.
 Decisions drift quietly; DecisionDNA makes the drift loud, auditable and
 human-approved. Built on Forge for Codegeist 2026."
 
@@ -129,5 +129,5 @@ human-approved. Built on Forge for Codegeist 2026."
 - "exactly one Jira review issue": G2 (previously PAY-9 at head 88e798c).
 - "read-only for non-managers": G5 two-account shot, or cut the claim.
 - "strictly read-only agent with citations": manifest GET-only actions; G4.
-- "197 unit tests": re-run `npm test` on recording day, use real output.
+- "198 unit tests": re-run `npm test` on recording day, use real output.
 - "audit trail": do not say tamper-evident or tamper-proof; the chain check is unit-tested only and the app has no screen that runs it.

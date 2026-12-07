@@ -105,6 +105,7 @@ Scene 6: Risk is explainable. Weighted factors show why the score moved. The evi
 Scene 7: Ask Rovo a question and it answers from the registry, with cited evidence and an explanation of the risk. Rovo is read-only. When asked to change a decision, it must decline.
 
 Scene 8: A human stays in control. A manager confirms, and the app creates a Jira review task. The app blocks self-approval by design.
+(Disclosure, 2026-12-07: exception. A requester who is the sole authorized reviewer may act, and the audit entry records it as the sole authorized reviewer. The published video does not state this exception.)
 
 Scene 9: Now a second example, a separate test decision called PAY. A signal at risk thirty-five is dismissed by a reviewer, and the reviewer must enter a reason. Risk drops from thirty-five to zero because the signal no longer counts. Dismissing does not fix the underlying issue, and the audit trail records every event.
 

@@ -6,8 +6,8 @@ Submission stays gated on the project owner's explicit approval. This is the
 complete form text, pre-drafted so the final pass is find-and-fill.
 
 Claim tags:
-- [unit-tested] - proven by the local test suite (197 tests at the current head)
-  (docs/verification/test-output-197-e77bc0e.txt, npm test run (build + node --test, existing node_modules, not a fresh npm ci) at code commit e77bc0e; the delivered head differs from it only in documentation)
+- [unit-tested] - proven by the local test suite (198 tests at the current head)
+  (docs/verification/test-output-198-45957d0.txt, npm test run (build + node --test, existing node_modules, not a fresh npm ci) at code commit 45957d0; the delivered head differs from it only in documentation)
 - [verified on install] - observed on the real dev-site install
 - Items not listed as verified on install are built and unit-tested only (current status: docs/COMPLETION_MATRIX.md)
 
@@ -59,7 +59,7 @@ hash-chained audit log.
   the audit chain. evidence graph [verified on install: prod 2.9.0, 2026-12-03]; impact analysis and timeline views [unit-tested; the impact screen also appears in the video capture]
 - Manager approval workflow: only listed managers confirm or dismiss
   (dismissal requires a typed reason); concurrent confirms create exactly
-  one Jira review issue. [unit-tested]
+  one Jira review issue. Disclosed exception: a requester who is the sole authorized reviewer may act on their own review, and the audit entry records it as sole authorized reviewer (the video narration says "blocks self-approval" without this exception). [unit-tested]
   [verified on install: single issue creation and final verdict with reason, prod 2.9.0, 2026-12-03;
   concurrency tested by unit tests only. Permission isolation is covered by automated tests (non-manager write rejection, project-access gate) and a live run on production 2.11.0 on 2026-12-07: a second account with access to one space saw only that space's decisions and was denied the other space (site user with space-level access, not a paid-plan Guest; no write attempt as the read-only account).]
 - Hash-chained audit trail: every mutation is append-only, SHA-256
@@ -85,7 +85,7 @@ tenant: zero external servers, zero egress permissions, 7 OAuth scopes.
 
 The deterministic core (drift rules, risk model, graph, impact, timeline,
 Rovo action logic) is a pure-function module with no Forge imports,
-covered by 197 unit tests: concurrency, audit-integrity,
+covered by 198 unit tests: concurrency, audit-integrity,
 permission-boundary, pagination, payload-parsing. [unit-tested]
 
 Known limitation, stated plainly: Forge storage is documented as scoped
@@ -121,7 +121,7 @@ comment content cannot manufacture a violation. [unit-tested]
 ### Presentation
 
 3:07.9 (187.87 s) demonstration video (under the 5:00 limit) with English narration and
-subtitles, showing the complete flow: register, link evidence, trigger
+YouTube auto-generated captions, showing the complete flow: register, link evidence, trigger
 real drift, risk change with explanation, graph, impact, Rovo explanation,
 manager approval, exactly one review issue, timeline and audit history,
 plus a Confluence segment (register from a page, separate Jira and Confluence registries; the page-edit step is shown as a captured state labelled potential drift, flagged and not a violation). Footage is a disclosed time-lapse of real screenshots with synthetic data. [verified on install]
@@ -133,8 +133,10 @@ decisions for review, drift signals, risk breakdown, decision details,
 decision timeline, impacted decisions, and review queue. It is
 structurally read-only (no mutation actions exist to call), answers only
 from stored records with citations, applies the asking user's project
-permissions to every answer, and is tested against prompt-injection
-content planted in Jira and Confluence records. [unit-tested]
+permissions to every answer, and never lets free text create a violation
+(unit-tested: hostile text in records cannot produce a drift signal). No
+prompt-injection test of the Rovo agent itself has been run. [unit-tested for
+the rules engine only]
 [verified on install: answers and refusal captured 2026-12-02; no live Rovo run on 2026-12-03]
 
 ## Built with
@@ -166,4 +168,4 @@ event triggers, Rovo), TypeScript, Node 24 runtime, node --test.
   approval]
 
 
-Latest re-run: 197/197 on code commit e77bc0e (npm test, not a fresh npm ci; Node v22.23.5), log in docs/verification/test-output-197-e77bc0e.txt. Demo video (public, @ProverbCourt): https://youtu.be/M1mXX2XXtuo
+Latest re-run: 198/198 on code commit 45957d0 (npm test, not a fresh npm ci; Node v22.23.5), log in docs/verification/test-output-198-45957d0.txt. Demo video (public, @ProverbCourt): https://youtu.be/M1mXX2XXtuo

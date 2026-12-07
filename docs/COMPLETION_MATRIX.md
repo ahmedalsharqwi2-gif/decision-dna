@@ -1,6 +1,6 @@
 # DecisionDNA: completion matrix (single authoritative current state)
 
-Source commit: see `git log -1` of the audit package ZIP (SHA recorded in SHA256SUMS). Production app version: 2.11.0 (development 2.36.0); live checks on 2026-12-07 ran on 2.11.0, older rows name their own version. Automated tests: 197 of 197 pass, `tsc` clean, `forge lint` clean. The Devpost entry is live (submitted 2026-12-06) and stays editable until the deadline. Older per-requirement history: `docs/archive/COMPLETION_MATRIX_HISTORY.md` (historical, not authoritative).
+Source commit: see `git log -1` of the audit package ZIP (SHA recorded in SHA256SUMS). Production app version: 2.12.0 (development 2.39.0, deployed 2026-12-07 ~15:19 Cairo, code commit 45957d0); earlier live checks on 2026-12-07 ran on 2.11.0, older rows name their own version. Automated tests: 198 of 198 pass (docs/verification/test-output-198-45957d0.txt), `tsc` clean, `forge lint` clean. The Devpost entry is live (submitted 2026-12-06) and stays editable until the deadline. Older per-requirement history: `docs/archive/COMPLETION_MATRIX_HISTORY.md` (historical, not authoritative).
 
 Status words: **Live-verified** = observed on a real Atlassian install with a screenshot or log in the evidence index. **Tested** = covered by automated tests only. **Not verified** = not done.
 

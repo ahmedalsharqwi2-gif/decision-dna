@@ -2,11 +2,12 @@
 
 ## Judge install links (developer-console sharing links)
 
-- **Jira + Confluence link:** the only link currently in the Devpost
-  submission form (private Additional-info field). Checked 2026-12-07: it opens
-  the app page and the install picker (Confluence and Jira ticked).
-- **Jira-only link:** not in the Devpost submission at the time of this note.
-  Use it only if it is added there.
+- **Jira + Confluence link:** in the Devpost submission form (private
+  Additional-info field 7). Checked 2026-12-07: it opens the app page and the
+  install picker (Confluence and Jira ticked).
+- **Jira-only link:** also in the Devpost Additional-info field (inside the
+  steps text of field 8; re-read live 2026-12-07). An earlier version of this
+  note said it was missing; that was wrong.
 
 > Note (2026-12-03): both sharing links were rotated on 2026-12-03 as a
 > routine security precaution. Any link shared before that date is dead;
@@ -28,7 +29,7 @@ install id and a distribution signature; they grant no access to any data.
    fresh free Jira-only site: the Jira + Confluence link did not list it,
    while the Jira-only link listed it and installed successfully. So:
    - Site with Jira and Confluence: use the Jira + Confluence link (the one in the Devpost submission).
-   - Jira-only site: that link did not list a Jira-only site on 2026-12-02; a separate Jira-only link is needed and is not in the submission.
+   - Jira-only site: use the Jira-only link (also in the Devpost Additional-info field, field 8). The Jira + Confluence link did not list a Jira-only site on 2026-12-02.
 3. Approve the requested scopes (listed and explained in
    docs/MANIFEST.md#permissions; the app makes no external calls).
 4. When the install finishes, enable the app on the site if prompted.
@@ -73,7 +74,7 @@ Prerequisites: Node 22+, Forge CLI v16+ (`npm i -g @forge/cli`), logged in
 git clone https://github.com/ahmedalsharqwi2-gif/decision-dna
 cd decision-dna
 git checkout dev/decision-dna
-npm ci && npm run build && npm test     # 197 tests
+npm ci && npm run build && npm test     # 198 tests
 forge lint                              # manifest gate
 forge deploy                            # dev environment
 forge install --upgrade                 # pick your dev site
