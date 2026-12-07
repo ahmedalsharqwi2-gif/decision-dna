@@ -155,8 +155,8 @@ itself requires the app's Forge login; rerun it after pulling these changes.
 `docs/verification/test-output-202-e3ba2ef.txt` for the exact run). "Integration-pending" means the code
 compiles and is reviewed against the current Forge docs, but needs a dev site
 (`forge deploy` / `forge install`) to be exercised for real. This label is a
-historical build-stage tag. The app is now deployed (production 2.12.0,
-development 2.39.0, 2026-12-07) and what was verified live is listed in
+historical build-stage tag. The app is now deployed (production 2.13.0,
+development 2.41.0, 2026-12-07) and what was verified live is listed in
 `docs/JUDGING_EVIDENCE.md` and `docs/COMPLETION_MATRIX.md`, which are the
 current record. Where they differ from a tag here, they win.
 
