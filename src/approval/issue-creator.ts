@@ -25,6 +25,13 @@ export interface ReviewIssueInput {
   riskScore: number;
   /** accountId of the manager whose confirmation authorized this issue. */
   confirmedBy: string;
+  /** Signal this issue is for; becomes a deterministic label used to find an orphan issue. */
+  signalId?: string;
+}
+
+/** Deterministic Jira label for a signal (labels cannot contain spaces). */
+export function signalLabel(signalId: string): string {
+  return `dd-sig-${signalId.replace(/[^A-Za-z0-9_-]/g, '-')}`;
 }
 
 export interface CreateIssuePayload {
@@ -86,7 +93,7 @@ export function buildReviewIssuePayload(input: ReviewIssueInput): CreateIssuePay
       summary,
       description,
       issuetype: { name: 'Task' },
-      labels: ['decision-dna', 'drift-review'],
+      labels: input.signalId ? ['decision-dna', 'drift-review', signalLabel(input.signalId)] : ['decision-dna', 'drift-review'],
     },
   };
   // Storage constraint discipline carries over to issue text we generate.
@@ -104,6 +111,9 @@ export function buildReviewIssuePayload(input: ReviewIssueInput): CreateIssuePay
   );
   return payload;
 }
+
+/** Finds an existing review issue (key) carrying the signal label, if any. */
+export type ReviewIssueFinder = (projectKey: string, signalId: string) => Promise<string | undefined>;
 
 export type ReviewIssueCreator = (payload: CreateIssuePayload) => Promise<{ issueKey: string }>;
 
@@ -123,4 +133,21 @@ export const createReviewIssueAsApp: ReviewIssueCreator = async (payload) => {
   const body = (await response.json()) as { key?: string };
   if (!body.key) throw new Error('Jira issue creation returned no issue key');
   return { issueKey: body.key };
+};
+
+/**
+ * Production finder: JQL search asApp for an issue labelled for this signal.
+ * Used only to adopt an orphan issue after an interrupted confirm. Jira search
+ * is eventually consistent, so this narrows the duplicate window; it does not
+ * make creation exactly-once.
+ */
+export const findReviewIssueAsApp: ReviewIssueFinder = async (projectKey, signalId) => {
+  if (!/^[A-Z][A-Z0-9_]*$/.test(projectKey)) return undefined;
+  const jql = `project = "${projectKey}" AND labels = "${signalLabel(signalId)}" ORDER BY created ASC`;
+  const response = await asApp().requestJira(route`/rest/api/3/search/jql?jql=${jql}&fields=key&maxResults=1`, {
+    headers: { Accept: 'application/json' },
+  });
+  if (!response.ok) throw new Error(`Jira issue search failed with status ${response.status}`);
+  const body = (await response.json()) as { issues?: { key?: string }[] };
+  return body.issues?.[0]?.key;
 };

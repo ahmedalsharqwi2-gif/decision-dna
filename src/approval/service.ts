@@ -14,7 +14,7 @@ import {
 } from '../domain/types';
 import type { EntityStore } from '../storage/entity-store';
 import { isAuthorizedReviewer, routeForProject, type Routing } from './authz';
-import { buildReviewIssuePayload, type ReviewIssueCreator } from './issue-creator';
+import { buildReviewIssuePayload, type ReviewIssueCreator, type ReviewIssueFinder } from './issue-creator';
 
 /**
  * Manager-approval workflow (Tier 2).
@@ -112,6 +112,7 @@ export class ApprovalService {
     signalId: string,
     ctx: ActorContext,
     createIssue: ReviewIssueCreator,
+    findExisting?: ReviewIssueFinder,
   ): Promise<{ review: ReviewRecord; issueKey: string }> {
     await this.assertAuthorized(projectKey, ctx);
     const review = await this.loadReview(signalId);
@@ -151,7 +152,17 @@ export class ApprovalService {
         throw new StateTransitionError(`Confirmation for signal ${signalId} is already in progress`);
       }
       try {
-        ({ issueKey } = await createIssue(buildReviewIssuePayload({
+        // Interrupted-confirm recovery: a previous attempt may have created the
+        // issue and crashed before recording its key. Adopt it instead of creating
+        // a second one. A failed search must not block a normal confirm.
+        if (findExisting) {
+          try {
+            issueKey = await findExisting(projectKey, signalId);
+          } catch {
+            issueKey = undefined;
+          }
+        }
+        if (!issueKey) ({ issueKey } = await createIssue(buildReviewIssuePayload({
           projectKey,
           decisionId,
           decisionTitle: decision.title,
@@ -160,6 +171,7 @@ export class ApprovalService {
           signalSummary: signal.summary,
           riskScore: decision.riskScore,
           confirmedBy: ctx.actorId,
+          signalId,
         })));
       } catch (err) {
         // Jira failed before any issue existed: release the lock so a retry works.

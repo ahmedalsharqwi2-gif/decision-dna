@@ -1,6 +1,6 @@
 import Resolver from '@forge/resolver';
 import { ApprovalService, type ActorContext } from '../approval/service';
-import { createReviewIssueAsApp } from '../approval/issue-creator';
+import { createReviewIssueAsApp, findReviewIssueAsApp } from '../approval/issue-creator';
 import type { Assumption } from '../domain/types';
 import { parseRegisterInput } from '../capture/register-input';
 import { seedDemo } from '../demo/seed';
@@ -111,7 +111,7 @@ resolver.define('requestApproval', async ({ payload, context }: { payload: { dec
 resolver.define('confirm', async ({ payload, context }: { payload: { decisionId: string; signalId: string }; context: ResolverContext }) => {
   const { projectKey } = requireContext(context);
   const ctx = await actorCtx(context);
-  return approval.confirm(projectKey, payload.decisionId, payload.signalId, ctx, createReviewIssueAsApp);
+  return approval.confirm(projectKey, payload.decisionId, payload.signalId, ctx, createReviewIssueAsApp, findReviewIssueAsApp);
 });
 
 resolver.define('dismiss', async ({ payload, context }: { payload: { decisionId: string; signalId: string; reason: string }; context: ResolverContext }) => {

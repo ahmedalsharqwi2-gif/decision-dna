@@ -213,3 +213,40 @@ describe('project binding of the decision (cross-project hardening)', () => {
     assert.equal(sig?.state, 'under-review');
   });
 });
+
+describe('interrupted confirm recovery (orphan review issue)', () => {
+  it('adopts an existing labelled issue instead of creating a second one', async () => {
+    const { approval, decisionId } = await seeded();
+    const calls: CreateIssuePayload[] = [];
+    await approval.requestApproval(PROJECT, decisionId, SIGNAL_ID, { actorId: 'acct-owner', now: NOW });
+    const confirmed = await approval.confirm(
+      PROJECT, decisionId, SIGNAL_ID, { actorId: MANAGER, now: LATER }, fakeCreator(calls),
+      async () => 'PROJ-123',
+    );
+    assert.equal(calls.length, 0, 'no second issue when one already carries the signal label');
+    assert.equal(confirmed.issueKey, 'PROJ-123');
+    assert.equal(confirmed.review.jiraIssueKey, 'PROJ-123');
+    assert.equal(confirmed.review.state, 'open');
+  });
+
+  it('creates the issue, labelled for the signal, when none exists', async () => {
+    const { approval, decisionId } = await seeded();
+    const calls: CreateIssuePayload[] = [];
+    await approval.requestApproval(PROJECT, decisionId, SIGNAL_ID, { actorId: 'acct-owner', now: NOW });
+    await approval.confirm(PROJECT, decisionId, SIGNAL_ID, { actorId: MANAGER, now: LATER }, fakeCreator(calls), async () => undefined);
+    assert.equal(calls.length, 1);
+    assert.ok(calls[0]!.fields.labels.some((l) => l.startsWith('dd-sig-')));
+  });
+
+  it('a failing search does not block a normal confirm', async () => {
+    const { approval, decisionId } = await seeded();
+    const calls: CreateIssuePayload[] = [];
+    await approval.requestApproval(PROJECT, decisionId, SIGNAL_ID, { actorId: 'acct-owner', now: NOW });
+    const confirmed = await approval.confirm(
+      PROJECT, decisionId, SIGNAL_ID, { actorId: MANAGER, now: LATER }, fakeCreator(calls),
+      async () => { throw new Error('search down'); },
+    );
+    assert.equal(calls.length, 1);
+    assert.equal(confirmed.review.state, 'open');
+  });
+});
