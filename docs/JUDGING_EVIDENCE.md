@@ -108,3 +108,4 @@ Latest re-run: 202/202 on code commit 45957d0 (npm test, not a fresh npm ci; Nod
 ## Two-person Confirm (development environment only, 2026-12-07)
 
 On the development environment of decisiondna-dev1 (synthetic data), a request for approval made by the owner could not be confirmed by the same owner (error: the requester cannot approve their own review), and was confirmed by a second account listed as manager (review state became open). This used a temporary uncommitted manager seed that was removed afterwards; development now runs the committed code (2.38.0), production runs 2.11.0, and this was not repeated on production. Screenshots and details: docs/verification/dev-two-person-confirm-2026-12-07/.
+| Production 2.13.0 smoke | **Verified** 2026-12-07 16:18-16:22 Cairo on judge-test: signal raised, Request approval, Confirm by sole reviewer, exactly one KAN-5 task with dd-sig label. Dismiss not re-run. docs/verification/prod-smoke-2.13.0-2026-12-07/ |
