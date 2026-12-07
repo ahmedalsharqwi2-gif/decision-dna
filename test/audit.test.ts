@@ -65,3 +65,38 @@ describe('audit hash chain', () => {
     assert.equal(stableStringify({ b: 1, a: { d: 2, c: 3 } }), stableStringify({ a: { c: 3, d: 2 }, b: 1 }));
   });
 });
+
+describe('audit head anchor (newest-entry deletion)', () => {
+  it('detects deletion of the newest entries and accepts a lagging anchor', async () => {
+    const { InMemoryEntityStore } = await import('../src/storage/memory-store');
+    const { appendDecisionAudit, readAnchor } = await import('../src/audit/writer');
+    const { ENTITY } = await import('../src/domain/types');
+    const { decisionEventKey, auditHeadKey } = await import('../src/domain/keys');
+    const store = new InMemoryEntityStore();
+    const ats = ['2026-12-01T10:00:00.000Z', '2026-12-02T10:00:00.000Z', '2026-12-03T10:00:00.000Z'];
+    for (const at of ats) await appendDecisionAudit(store, rec('step ' + at, at));
+    const rows = () => store.queryByPartition<DecisionEventRecord>(ENTITY.decisionEvent, 'by-decision', 'd-1');
+    const anchor = await readAnchor(store, 'd-1');
+    assert.equal(anchor?.count, 3);
+    assert.equal(verifyChain((await rows()).map((r) => r.value), anchor).ok, true);
+    assert.equal(verifyChain((await rows()).map((r) => r.value), anchor).anchored, true);
+    // a chain without an anchor still verifies, flagged as unanchored
+    assert.equal(verifyChain((await rows()).map((r) => r.value), null).anchored, false);
+    // delete the newest entry: the chain alone still verifies, the anchor catches it
+    await store.delete(ENTITY.decisionEvent, decisionEventKey('d-1', ats[2]!, 2));
+    const cut = (await rows()).map((r) => r.value);
+    assert.equal(verifyChain(cut).ok, true);
+    const detected = verifyChain(cut, anchor);
+    assert.equal(detected.ok, false);
+    assert.ok(detected.problems.some((p) => p.includes('newest entries deleted')));
+    // delete the whole chain
+    for (const at of [ats[0]!, ats[1]!]) await store.delete(ENTITY.decisionEvent, decisionEventKey('d-1', at, ats.indexOf(at)));
+    assert.equal(verifyChain([], anchor).ok, false);
+    // lagging anchor (chain longer than the anchor) is not a problem
+    const full = chainOfThree();
+    assert.equal(verifyChain(full, { count: 2, headHash: full[1].entryHash }).ok, true);
+    // truncated then re-extended with different content is caught
+    assert.equal(verifyChain(full, { count: 3, headHash: 'f'.repeat(64) }).ok, false);
+    assert.ok(auditHeadKey('d-1').startsWith('lock#audit-head#'));
+  });
+});

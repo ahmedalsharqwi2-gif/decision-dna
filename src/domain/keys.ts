@@ -71,6 +71,11 @@ export function opLockKey(name: string, id: string): string {
   return k;
 }
 
+/** Out-of-chain audit head anchor, stored in the existing op-lock entity (no manifest change). */
+export function auditHeadKey(decisionId: string): string {
+  return opLockKey('audit-head', decisionId);
+}
+
 /** Custom Entity Store string attributes must be non-empty. */
 export function assertNoEmptyStrings(value: unknown, path = 'value'): void {
   if (typeof value === 'string') {

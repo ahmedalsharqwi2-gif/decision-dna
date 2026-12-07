@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { verifyChain, type ChainVerification } from '../audit/chain';
-import { appendDecisionAudit } from '../audit/writer';
+import { appendDecisionAudit, readAnchor } from '../audit/writer';
 import { assertNoEmptyStrings, decisionKey, evidenceKey } from '../domain/keys';
 import {
   ENTITY,
@@ -274,7 +274,7 @@ export class RegistryService {
   }
 
   async verifyAuditChain(decisionId: string): Promise<ChainVerification> {
-    return verifyChain(await this.getAuditChain(decisionId));
+    return verifyChain(await this.getAuditChain(decisionId), await readAnchor(this.store, decisionId));
   }
 
   private async assertDependenciesAcyclic(

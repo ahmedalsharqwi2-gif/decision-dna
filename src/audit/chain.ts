@@ -38,10 +38,33 @@ export function appendAudit(prev: DecisionEventRecord | null, record: AuditRecor
 export interface ChainVerification {
   ok: boolean;
   problems: string[];
+  /** True when a head anchor was available and checked; false for chains written before anchors existed. */
+  anchored?: boolean;
 }
 
-export function verifyChain(entries: DecisionEventRecord[]): ChainVerification {
+/**
+ * Head anchor: kept OUTSIDE the chain (a separate record) after each append,
+ * so that deleting the newest entries is detectable: the chain would then be
+ * shorter than the anchor's count, or the entry at the anchored position
+ * would not match the anchored hash. A chain longer than the anchor is fine
+ * (an append wrote its entry and then failed before moving the anchor).
+ */
+export interface ChainAnchor {
+  count: number;
+  headHash: string;
+}
+
+export function verifyChain(entries: DecisionEventRecord[], anchor?: ChainAnchor | null): ChainVerification {
   const problems: string[] = [];
+  if (anchor) {
+    if (entries.length < anchor.count) {
+      problems.push(
+        `chain has ${entries.length} entries but the head anchor records ${anchor.count} (newest entries deleted)`,
+      );
+    } else if (anchor.count > 0 && entries[anchor.count - 1]!.entryHash !== anchor.headHash) {
+      problems.push(`entry ${anchor.count - 1} does not match the head anchor (chain rewritten or truncated and re-extended)`);
+    }
+  }
   let expectedPrev = GENESIS_HASH;
   let lastAt = '';
   entries.forEach((entry, i) => {
@@ -73,5 +96,5 @@ export function verifyChain(entries: DecisionEventRecord[]): ChainVerification {
     expectedPrev = entry.entryHash;
     lastAt = entry.at;
   });
-  return { ok: problems.length === 0, problems };
+  return { ok: problems.length === 0, problems, anchored: !!anchor };
 }
