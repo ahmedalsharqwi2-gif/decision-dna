@@ -10,7 +10,7 @@ Delivered head: origin/main 3821af3. Everything after commit 312b742 is document
 
 Historical capture state: commit 09cab34 (development 2.24.0, production 2.4.0, the 2026-12-02 live runs); test and manifest evidence under docs/verification/historical/ was captured at that state (capture ID 7433028). Captures in this file dated 2026-12-02 are historical: later commits changed code as well (Confluence-side registry, demo project picker, risk recompute, final review). Rows dated 2026-12-03 refer to production 2.9.0. For the current state see docs/COMPLETION_MATRIX.md.
 
-Test count (CURRENT): **190/190** (docs/verification/test-output-190-dfa0eba.txt, code identical to commit 312b742 (an earlier docs commit); the delivered head is 3821af3, which differs from 312b742 only in documentation). HISTORICAL: **165/165** (clean-environment run at an earlier code state, capture:
+Test count (CURRENT): **196/196** (docs/verification/test-output-196-bb5cddd.txt, clean npm ci run at commit bb5cddd; the delivered head differs from it only in documentation). HISTORICAL: **165/165** (clean-environment run at an earlier code state, capture:
 docs/verification/historical/test-output-7433028.txt). The 165 count includes the
 Rovo decision-reference lookup regressions (issue-key / exact-title /
 unique-partial resolution with ambiguity refusal).
@@ -23,7 +23,7 @@ environment). The app is also installed on decisiondna-dev1.atlassian.net
 
 | Claim | Evidence |
 | --- | --- |
-| HISTORICAL (earlier code state): 165 unit tests passed at 7433028. CURRENT: 190/190 in docs/verification/test-output-190-dfa0eba.txt. | `npm test` output: docs/verification/historical/test-output-7433028.txt (162/162 at a66f9f7: docs/verification/historical/test-output-a66f9f7.txt, historical) |
+| HISTORICAL (earlier code state): 165 unit tests passed at 7433028. CURRENT: 196/196 in docs/verification/test-output-196-bb5cddd.txt. | `npm test` output: docs/verification/historical/test-output-7433028.txt (162/162 at a66f9f7: docs/verification/historical/test-output-a66f9f7.txt, historical) |
 | TypeScript strict build clean at 7433028 | docs/verification/historical/tsc-output-7433028.txt |
 | Manifest reference integrity + key patterns (local check) | docs/verification/historical/manifest-validation-a66f9f7.txt; `forge lint` clean 2026-12-02 (CLI v16, "No issues found") |
 | Baseline before this work: 114/114 at a8fdc72 | docs/verification/historical/test-output-baseline-a8fdc72.txt |
@@ -61,7 +61,7 @@ cross-product synchronization claim. See docs/CROSS_PRODUCT_STORAGE.md.
 
 | Claim | Status |
 | --- | --- |
-| Automated tests, tsc, forge lint | **Verified**: 190/190 (docs/verification/test-output-190-dfa0eba.txt) and TypeScript clean; the earlier 165/165 at 7433028 is historical (docs/verification/); forge lint "No issues found" (CLI v16) |
+| Automated tests, tsc, forge lint | **Verified**: 196/196 (docs/verification/test-output-196-bb5cddd.txt) and TypeScript clean; the earlier 165/165 at 7433028 is historical (docs/verification/); forge lint "No issues found" (CLI v16) |
 | Deploy + install --upgrade at final code head | **Verified** 2026-12-02: development 2.24.0, production 2.4.0 |
 | Jira reopen event -> R-REOPEN signal -> risk update | **Verified** 2026-12-02 (PAY project): reopening a linked issue raised one R-REOPEN signal; risk 0 -> 45; exactly one review issue (PAY-4); event replay raised no duplicate |
 | Manager Confirm and Dismiss | **Verified** 2026-12-02: Confirm created exactly one review issue (PAY-4); Dismiss with a typed reason succeeded (PAY-2). The stale-risk-after-dismissal defect seen on PAY-2 is fixed (risk recomputed from active signals; regression tests; live proof on the final-review path) and a final-review action (uphold/amend/supersede) now exists. See docs/COMPLETION_MATRIX.md |
@@ -75,7 +75,7 @@ cross-product synchronization claim. See docs/CROSS_PRODUCT_STORAGE.md.
 | Two-account permission isolation | **Not claimed as live-verified.** Permission isolation is covered by automated tests (non-manager write rejection, single-issue creation, project-access gate: test/approval.test.ts, test/project-access.test.ts). No capture, log or screenshot of a live second-account run exists in this repository or the evidence index. A line dated 2026-12-06 claimed one; it was withdrawn on 2026-12-07 pending the capture. |
 | Rovo agent answering on the site | **Partially verified**. All seven action functions were invoked 2026-12-02 14:52-15:03Z (log capture: docs/FORGE_LOG_CAPTURE.txt; two actions failed on the first try at 15:00:16Z and succeeded on retry at 15:00:19Z; root cause inferred, not proven). Rovo chat verified for the decision-details action: the DecisionDNA Analyst answered "Decision Details: EO-2" with the correct stored fields (screenshot evidence, 2026-12-02); this also verifies the issue-key lookup (EO-2, not a uuid). Mutation-refusal: **Verified** 2026-12-02 (live Rovo chat on EO-2: asked to change EO-2's status to Rejected and create a Jira issue, the Analyst refused - strictly read-only assistant - and redirected to the human DecisionDNA panel path; screenshot evidence, 2026-12-02). Prompt-injection and store-affinity checks: **not yet verified** |
 | Fresh install via the judge sharing link | **Verified** 2026-12-02 on a fresh free Jira-only site (prod environment, Jira only): Jira-only link listed the site and installed ("Installation successful", no terms or payment screen). The Jira + Confluence link did not list a Jira-only site. |
-| Demo project picker (build 2.25.0 dev / 2.5.0 prod) | **Verified live** 2026-12-02 on the fresh site: panel lists the projects the user can browse (KAN, PAY, SAM1); demo created in KAN only after clicking; two further Create clicks created no duplicate ("already seeded"); KAN-1 Done -> To Do raised R-REOPEN, risk 45, violated. Unit tests: test/demo-targets.test.ts (190/190 at the current head; 175 at capture time). Not re-verified live: the Confluence side after this change, and a project owned by another user (no second account). |
+| Demo project picker (build 2.25.0 dev / 2.5.0 prod) | **Verified live** 2026-12-02 on the fresh site: panel lists the projects the user can browse (KAN, PAY, SAM1); demo created in KAN only after clicking; two further Create clicks created no duplicate ("already seeded"); KAN-1 Done -> To Do raised R-REOPEN, risk 45, violated. Unit tests: test/demo-targets.test.ts (196/196 at the current head; 175 at capture time). Not re-verified live: the Confluence side after this change, and a project owned by another user (no second account). |
 | Fresh-site demo flow (earlier, before the fix) | Verified with a PAY space; PAY-1 Done -> To Do raised R-REOPEN, risk 45, violated. Data is per site (different decision IDs). Human review step, Rovo and two-account isolation not run on this site. |
 | Rovo live on a fresh site | **Verified live** 2026-12-06 on the backup site one-atlas-mcjn.atlassian.net (prod module): the DecisionDNA Analyst is discoverable in the agent picker and answered "Which approved decisions are at risk?" coherently and read-only. |
 | Second-site judge walkthrough (backup site one-atlas-mcjn) | **Verified live** 2026-12-06 (prod module): issue panel renders on PAY-1 with the seeded demo decision (violated, risk 55) and R-REOPEN signals from real transitions; the board shows exactly one drift-review issue (PAY-4, labels decision-dna + drift-review); the project page SPA renders (Overview/Registry/Evidence graph/Review queue); the Confluence global page renders and is correctly empty (separate Confluence registry, no sync). Cold re-install not possible on this site: the app is already installed on both products (Atlassian blocks a second install; uninstall not permitted by the owner). |
@@ -93,4 +93,4 @@ deploy (final cut 2026-12-06 from real screenshots, 3:07.9, 187.87 s). No video 
 owner's approval.
 
 
-Latest re-run: 190/190 on commit e1ef1ad (clean npm ci, Node v22.23.5), log in docs/verification/test-output-190-e1ef1ad.txt. Demo video (public, @ProverbCourt): https://youtu.be/M1mXX2XXtuo
+Latest re-run: 196/196 on commit bb5cddd (clean npm ci, Node v22.23.5), log in docs/verification/test-output-196-bb5cddd.txt. Demo video (public, @ProverbCourt): https://youtu.be/M1mXX2XXtuo

@@ -3,7 +3,7 @@
 Scope: the Forge app at head 7433028 (later commits are documentation-only).
 Live verification site: one-atlas-mcjn.atlassian.net (development);
 installs also on decisiondna-dev1.atlassian.net.
-Status tags: [unit-tested] = covered by the 190-test local suite;
+Status tags: [unit-tested] = covered by the 196-test local suite;
 [not yet verified] = built and unit-tested; live verification outstanding.
 Companion doc: docs/SECURITY_PRIVACY.md (data residency, storage,
 authorization details).
@@ -69,7 +69,9 @@ Mitigation: append-only decision-event chain; each entry's SHA-256 covers
 its payload and the previous hash; verifyChain re-hashes the whole chain.
 The chain is for detection (verified by unit tests; the app has no screen that runs the check), not tamper-proof (a site admin
 with app storage access could rewrite it; that is the Forge platform trust
-boundary, stated as such). [unit-tested: test/audit.test.ts]
+boundary, stated as such). One limit is explicit: deleting the newest
+entries leaves a chain that still verifies, because nothing outside the
+chain records where it should end. [unit-tested: test/audit.test.ts]
 
 ### T5. Injection through content
 

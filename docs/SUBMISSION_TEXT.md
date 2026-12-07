@@ -6,8 +6,8 @@ Submission stays gated on the project owner's explicit approval. This is the
 complete form text, pre-drafted so the final pass is find-and-fill.
 
 Claim tags:
-- [unit-tested] - proven by the local test suite (190 tests at the current head)
-  (docs/verification/test-output-190-dfa0eba.txt, clean-env run, code identical to commit 312b742 (an earlier docs commit); the delivered head is 3821af3, which differs from 312b742 only in documentation)
+- [unit-tested] - proven by the local test suite (196 tests at the current head)
+  (docs/verification/test-output-196-bb5cddd.txt, clean npm ci run at commit bb5cddd; the delivered head differs from it only in documentation)
 - [verified on install] - observed on the real dev-site install
 - Items not listed as verified on install are built and unit-tested only (current status: docs/COMPLETION_MATRIX.md)
 
@@ -85,7 +85,7 @@ tenant: zero external servers, zero egress permissions, 7 OAuth scopes.
 
 The deterministic core (drift rules, risk model, graph, impact, timeline,
 Rovo action logic) is a pure-function module with no Forge imports,
-covered by 190 unit tests: concurrency, audit-integrity,
+covered by 196 unit tests: concurrency, audit-integrity,
 permission-boundary, pagination, payload-parsing. [unit-tested]
 
 Known limitation, stated plainly: Forge storage is documented as scoped
@@ -166,4 +166,4 @@ event triggers, Rovo), TypeScript, Node 24 runtime, node --test.
   approval]
 
 
-Latest re-run: 190/190 on commit e1ef1ad (clean npm ci, Node v22.23.5), log in docs/verification/test-output-190-e1ef1ad.txt. Demo video (public, @ProverbCourt): https://youtu.be/M1mXX2XXtuo
+Latest re-run: 196/196 on commit bb5cddd (clean npm ci, Node v22.23.5), log in docs/verification/test-output-196-bb5cddd.txt. Demo video (public, @ProverbCourt): https://youtu.be/M1mXX2XXtuo

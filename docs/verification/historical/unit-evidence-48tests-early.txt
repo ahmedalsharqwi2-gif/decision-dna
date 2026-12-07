@@ -1,5 +1,5 @@
 # HISTORICAL capture: 48 tests at an early code state. NOT the current count.
-# Current: 190/190 - docs/verification/test-output-190-dfa0eba.txt (and -e1ef1ad.txt).
+# Current: 196/196 - docs/verification/test-output-196-bb5cddd.txt.
 # Moved here 2026-12-07 so no reader takes 48 as the current suite size.
 
 ▶ approval workflow
