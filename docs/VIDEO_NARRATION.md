@@ -55,7 +55,7 @@ decision's whole life, reconstructed from an append-only audit chain."
 
 "Signals never auto-resolve. Only a listed manager decides; everyone else gets a read-only view. Confirming files exactly one Jira review issue. The app blocks self-approval by design (enforced in code and unit-tested; not shown live with two accounts)."
 
-Single-account wording (the one used): do not claim cross-user delivery or two-account isolation. No capture of a live two-account run exists, so independent two-account live verification is not claimed.
+Single-account wording (the one used): do not claim cross-user delivery or two-account isolation in the video. A partial two-account read-only run exists from 2026-12-07 (docs/verification/isolation-2026-12-07/); it is not shown in the video.
 
 ## Scene 7 - Rovo analyst (3:30-4:00, ~42 words) [G4]
 

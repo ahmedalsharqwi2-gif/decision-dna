@@ -133,6 +133,7 @@ Local: 196/196 unit tests, TypeScript clean, manifest valid against
 @forge/manifest 13.9.1. Install: panel, seed, real-reopen signal,
 replay-safety, approval routing and single-issue creation verified at head
 88e798c; final-head re-verification, sweep, Rovo and fresh judge-link
-install tracked in docs/JUDGING_EVIDENCE.md. No capture of a live
-two-account run exists, so it is not claimed; permission isolation is
-covered by automated tests.
+install tracked in docs/JUDGING_EVIDENCE.md. A partial live
+two-account run (2026-12-07, read-only guest limited to one space, development
+environment) saw only that space's data; the production issue panel was not
+tested as that account. Permission isolation is also covered by automated tests.

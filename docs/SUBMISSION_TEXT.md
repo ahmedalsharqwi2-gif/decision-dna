@@ -61,7 +61,7 @@ hash-chained audit log.
   (dismissal requires a typed reason); concurrent confirms create exactly
   one Jira review issue. [unit-tested]
   [verified on install: single issue creation and final verdict with reason, prod 2.9.0, 2026-12-03;
-  concurrency tested by unit tests only. Permission isolation is covered by automated tests (non-manager write rejection, project-access gate); no capture of a live two-account run exists, so it is not claimed as live-verified.]
+  concurrency tested by unit tests only. Permission isolation is covered by automated tests (non-manager write rejection, project-access gate) and one partial live run on 2026-12-07: a read-only guest limited to one space saw only that space's decisions and was denied other spaces (development environment; production issue panel and write attempts by a read-only user not tested).]
 - Hash-chained audit trail: every mutation is append-only, SHA-256
   hash-chained with the payload inside the hash; not tamper-proof. [unit-tested]
   [verified on install: audit timeline of a full drift cycle; the hash chain itself is unit-tested only, there is no live chain-verification view]

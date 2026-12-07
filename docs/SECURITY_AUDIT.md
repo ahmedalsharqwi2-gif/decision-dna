@@ -33,4 +33,4 @@ History was not rewritten and nothing was force-pushed.
 - The new links are not in this repository. They are given to judges through the submission form only.
 
 ## 4. Open limits
-- Permission isolation is covered by automated tests only. No capture of a live two-account run exists, so it is not claimed as live-verified. (A line dated 2026-12-06 claimed one; withdrawn 2026-12-07 pending the capture.)
+- Permission isolation is covered by automated tests and one partial live run: a read-only guest account limited to the DEM space on 2026-12-07 saw DEM data only and was denied PAY, ERP and DM (screenshots in docs/verification/isolation-2026-12-07/). The issue-panel part ran on the development environment, not production; write attempts by a read-only user were not tested. (An earlier line dated 2026-12-06 claimed a run; it is not relied on.)

@@ -15,7 +15,7 @@ Status words: **Live-verified** = observed on a real Atlassian install with a sc
 | Audit hash chain | Tested (`verifyChain` in regression tests) | A dedicated live chain-verification view is not part of the app UI. |
 | Evidence graph, impact map, timeline | Graph Live-verified (Jira global page, prod 2.9.0, 2026-12-03: signal/decision/assumption nodes, critical edges, filters, list-view toggle); impact map and timeline Tested | Registry, Overview and Review queue views also Live-verified on the Jira global page the same day; the Confluence global page renders its honest empty state (separate store). |
 | Rovo agent (7 read-only actions, citations, refusal) | Live-verified for the answers captured in the evidence index | Credits are nearly used up; no further live runs planned. First-attempt failures at 15:00:16Z: root cause **inferred, not proven**. |
-| Authorization (resolvers, Rovo) | Tested; server-side project access gate, manager checks | Permission isolation is covered by automated tests (non-manager write rejection, single-issue creation, project-access gate). No capture of a live two-account run exists in this repository or the evidence index, so it is not claimed as live-verified. |
+| Authorization (resolvers, Rovo) | Tested; server-side project access gate, manager checks | Permission isolation is covered by automated tests (non-manager write rejection, single-issue creation, project-access gate). A read-only second-account run on 2026-12-07 (dev environment, screenshots in docs/verification/isolation-2026-12-07/) saw only DEM data and was denied PAY, ERP and DM; the production issue panel was not tested as that account. |
 | Per-installation storage separation | Documented; re-observed on prod 2.9.0 (2026-12-03: Confluence overview "0 decision(s) in storage" while Jira shows 2, same site, same account) | `docs/CROSS_PRODUCT_STORAGE.md`. No shared cross-product registry is claimed. |
 | Jira-only and Jira+Confluence install via official link | Live-verified for the Jira-only link on judge-test and Jira+Confluence on dev1 | Install picker lists only sites that have every product in the link. |
 | Project selection and synthetic data | Live-verified | Demo seeds only after the user picks a project; per-project lock prevents duplicates. Unsupported project types are not covered. |
@@ -26,7 +26,7 @@ Status words: **Live-verified** = observed on a real Atlassian install with a sc
 | Devpost submission | Live | Public entry on Devpost (submitted 2026-12-06); remains editable until the deadline. |
 
 ## Known limitations
-- No captured second-account run: permission isolation is covered by automated tests; no live two-account capture exists in this repository or the evidence index, so it is not claimed as live-verified.
+- Second-account run is partial: 2026-12-07 read-only capture on the development environment (docs/verification/isolation-2026-12-07/); the production issue panel and write attempts by a read-only user were not tested.
 - The Confluence registry is separate from the Jira registry.
 - A standalone audit-chain verification screen does not exist.
 - Amend/supersede were not exercised live. Plain Dismiss: one live capture on the backup site (see the risk-recompute row).
