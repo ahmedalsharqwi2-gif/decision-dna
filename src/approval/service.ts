@@ -58,6 +58,8 @@ export class ApprovalService {
     ctx: ActorContext,
   ): Promise<{ review: ReviewRecord; routing: Routing; created: boolean }> {
     const config = await this.getConfig();
+    // Bind the decision to the caller's project before touching any signal or review.
+    await this.loadDecision(projectKey, decisionId);
     const signal = await this.loadSignal(decisionId, signalId);
     if (signal.state !== 'open' && signal.state !== 'under-review') {
       throw new StateTransitionError(`Signal ${signalId} is ${signal.state}; approval can only be requested for an open signal`);
@@ -192,6 +194,7 @@ export class ApprovalService {
     ctx: ActorContext,
   ): Promise<ReviewRecord> {
     await this.assertAuthorized(projectKey, ctx);
+    await this.loadDecision(projectKey, decisionId);
     if (!reason || reason.trim().length === 0) {
       throw new StateTransitionError('A dismissal reason is required');
     }
@@ -263,6 +266,7 @@ export class ApprovalService {
     ctx: ActorContext,
   ): Promise<ReviewRecord> {
     await this.assertAuthorized(projectKey, ctx);
+    await this.loadDecision(projectKey, decisionId);
     const review = await this.loadReview(signalId);
     if (review.state !== 'open') {
       throw new StateTransitionError(`Review for signal ${signalId} is ${review.state}; only an open review can be closed`);

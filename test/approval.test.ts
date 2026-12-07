@@ -188,3 +188,28 @@ describe('permission hardening (server-side)', () => {
     assert.equal(calls.length, 0);
   });
 });
+
+describe('project binding of the decision (cross-project hardening)', () => {
+  const OTHER = 'OTHR';
+  const OTHER_MANAGER = 'acct-other-manager';
+  const cfg: DriftConfig = {
+    ...config,
+    watchedProjects: [PROJECT, OTHER],
+    managersByProject: { [PROJECT]: [MANAGER], [OTHER]: [OTHER_MANAGER] },
+  };
+
+  it('a manager of another project cannot request, dismiss or close a decision from this project', async () => {
+    const { store, approval, decisionId } = await seeded(cfg);
+    const foreign = { actorId: OTHER_MANAGER, now: LATER };
+    await assert.rejects(() => approval.requestApproval(OTHER, decisionId, SIGNAL_ID, foreign), StateTransitionError);
+    assert.equal(await approval.getReview(SIGNAL_ID), null);
+
+    await approval.requestApproval(PROJECT, decisionId, SIGNAL_ID, { actorId: 'acct-owner', now: NOW });
+    await assert.rejects(() => approval.dismiss(OTHER, decisionId, SIGNAL_ID, 'not mine', foreign), /not found in OTHR/);
+    await assert.rejects(() => approval.close(OTHER, decisionId, SIGNAL_ID, foreign), /not found in OTHR/);
+    const review = await approval.getReview(SIGNAL_ID);
+    assert.equal(review?.state, 'awaiting-manager');
+    const sig = await store.get<DriftSignalRecord>(ENTITY.driftSignal, signalKey(decisionId, SIGNAL_ID));
+    assert.equal(sig?.state, 'under-review');
+  });
+});
