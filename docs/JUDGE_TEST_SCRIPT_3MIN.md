@@ -7,9 +7,9 @@ docs/DEMO_SCRIPT.md; the 5-minute version: docs/JUDGE_QUICKSTART.md.
 
 Prerequisite: the app is installed via the submission's installation link
 and you are an admin on the site. The demo works in any
-project you can browse (it needs at least one work item). Use the Jira-only install link on a
-Jira-only site (the picker hides sites missing a product named in the link).
-Verified on a fresh free Jira-only site (see docs/JUDGING_EVIDENCE.md).
+project you can browse (it needs at least one work item). The submission carries the Jira + Confluence link only; the picker hides sites
+missing a product named in the link, so a Jira-only site is not listed by it
+(see docs/INSTALLATION.md and docs/JUDGING_EVIDENCE.md).
 
 ## Minute 1 - See a decision (0:00-1:00)
 
