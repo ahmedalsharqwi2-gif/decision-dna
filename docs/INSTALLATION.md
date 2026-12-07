@@ -74,7 +74,7 @@ Prerequisites: Node 22+, Forge CLI v16+ (`npm i -g @forge/cli`), logged in
 git clone https://github.com/ahmedalsharqwi2-gif/decision-dna
 cd decision-dna
 git checkout dev/decision-dna
-npm ci && npm run build && npm test     # 198 tests
+npm ci && npm run build && npm test     # 202 tests
 forge lint                              # manifest gate
 forge deploy                            # dev environment
 forge install --upgrade                 # pick your dev site

@@ -23,7 +23,7 @@ src/frontend    issue panel (UI Kit), pages SPA (Custom UI), macro
 ```
 
 The domain, drift, risk, registry and rovo layers are pure TypeScript with
-no Forge imports, which is why 198 unit tests run locally with `node --test`
+no Forge imports, which is why 202 unit tests run locally with `node --test`
 and no Atlassian credentials. The forge layer is a thin adapter.
 
 ## Runtime flows
@@ -70,7 +70,7 @@ reclaimed after 10 min, lock released on Jira failure) -> audit entry.
 
 ## Testing
 
-198 unit tests (node:test, no network) cover rules, risk, audit
+202 unit tests (node:test, no network) cover rules, risk, audit
 integrity/concurrency, registry updates/authz, graph/impact/timeline,
 rovo actions, pagination, payload parsing, and panel shaping. Live-install
 verification (forge deploy, E2E triggers, Rovo activation) runs on the dev

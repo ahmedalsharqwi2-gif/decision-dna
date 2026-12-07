@@ -4,7 +4,7 @@ Claim discipline: every feature line carries a tag.
 - [verified on install] = observed working on the real dev-site install
 - [pending live] = (historical tag) built and unit-tested; live verification
   was still open when this draft was written, see the live entry (see docs/JUDGING_EVIDENCE.md)
-- [unit-tested] = proven by the local test suite (198 tests)
+- [unit-tested] = proven by the local test suite (202 tests)
 
 Nothing here is submitted anywhere. Submission requires the project
 owner's approval. Supersedes an earlier draft.
@@ -90,10 +90,10 @@ signal the moment structured facts contradict them.
   (6 entities, indexed) for all app data. Zero external servers, zero
   egress permissions, 7 OAuth scopes, no broad admin scopes. [unit-tested]
 - Deterministic pure-function core (drift rules, risk model, graph, impact,
-  timeline, Rovo actions) with no Forge imports - 198 unit tests run
+  timeline, Rovo actions) with no Forge imports - 202 unit tests run
   locally with `node --test`, including concurrency, audit-integrity,
   permission-boundary, pagination and payload-parsing suites. [unit-tested:
-  198/198]
+  202/202]
 - Security by construction: per-user project-access gating on every
   stored-data read (stored data is shared across all users of the product
   installation, so the app checks Jira browse permission as the calling
@@ -128,7 +128,7 @@ options, deeper Rovo modules, more signal sources.
 
 ## Built and verified status, one line
 
-Local: 198/198 unit tests, TypeScript clean, manifest valid against
+Local: 202/202 unit tests, TypeScript clean, manifest valid against
 @forge/manifest 13.9.1. Install: panel, seed, real-reopen signal,
 replay-safety, approval routing and single-issue creation verified at head
 88e798c; final-head re-verification, sweep, Rovo and fresh judge-link

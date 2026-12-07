@@ -3,7 +3,7 @@
 Scope: the Forge app at head 7433028 (later commits are documentation-only).
 Live verification site: one-atlas-mcjn.atlassian.net (development);
 installs also on decisiondna-dev1.atlassian.net.
-Status tags: [unit-tested] = covered by the 198-test local suite;
+Status tags: [unit-tested] = covered by the 202-test local suite;
 [not yet verified] = built and unit-tested; live verification outstanding.
 Companion doc: docs/SECURITY_PRIVACY.md (data residency, storage,
 authorization details).
