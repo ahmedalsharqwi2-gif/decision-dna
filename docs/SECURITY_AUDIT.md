@@ -33,4 +33,4 @@ History was not rewritten and nothing was force-pushed.
 - The new links are not in this repository. They are given to judges through the submission form only.
 
 ## 4. Open limits
-- Permission isolation is covered by automated tests and one partial live run: a read-only guest account limited to the DEM space on 2026-12-07 saw DEM data only and was denied PAY, ERP and DM (screenshots in docs/verification/isolation-2026-12-07/). The issue-panel part ran on the development environment, not production; write attempts by a read-only user were not tested. (An earlier line dated 2026-12-06 claimed a run; it is not relied on.)
+- Permission isolation is covered by automated tests and live runs: on production 2.11.0 (2026-12-07) a second account with access to the KAN space only saw KAN decisions only and was denied PAY (docs/verification/production-guest-2026-12-07/); an earlier dev-environment run is in docs/verification/isolation-2026-12-07/. Limits: a site user with space-level access, not a paid-plan Guest; no write attempt as the read-only account. (An earlier line dated 2026-12-06 claimed a run; it is not relied on.)

@@ -80,7 +80,7 @@ human-approved. Built on Forge, for Codegeist 2026."
 - "on the next event" may be upgraded to "within seconds" ONLY if recorded
   trigger latency shows it.
 - "audit trail"; never "tamper-evident" or "tamper-proof" (the chain check is unit-tested only).
-- (Superseded: the published V11 audio below does not state a test count; the repository count is 196/196 at the current head.) "one hundred ninety unit tests" must match the recording-day
+- (Superseded: the published V11 audio below does not state a test count; the repository count is 197/197 at the current head.) "one hundred ninety unit tests" must match the recording-day
   `npm test` output; re-record the number if the count changes.
 - Subtitles: docs/video/narration.srt, same text, cue timings aligned to
   the scene windows above; shift cue boundaries to the actual footage cut

@@ -4,7 +4,7 @@ Claim discipline: every feature line carries a tag.
 - [verified on install] = observed working on the real dev-site install
 - [pending live] = built and unit-tested; verified on the dev site only
   after the final deploy (see docs/JUDGING_EVIDENCE.md)
-- [unit-tested] = proven by the local test suite (196 tests)
+- [unit-tested] = proven by the local test suite (197 tests)
 
 Nothing here is submitted anywhere. Submission requires the project
 owner's approval. Supersedes an earlier draft.
@@ -58,8 +58,7 @@ signal the moment structured facts contradict them.
   SHA-256 hash-chained event (payload included in the hash), written before
   the mutation completes; alteration, gaps and reordering are detectable by
   the chain check (verified by unit tests; the app has no screen that runs
-  the check; not tamper-proof, and deletion of the newest entries is not
-  detectable because nothing outside the chain records its head). Version history rides in the chain, so any past state of a
+  the check; not tamper-proof; a separate head anchor makes deletion of the newest entries detectable, but someone who can delete both the entries and the anchor record is not detected). Version history rides in the chain, so any past state of a
   decision is recoverable. [unit-tested]
 - **Rovo agent: DecisionDNA Analyst.** A strictly read-only analyst that
   answers "which approved decisions are at risk?", explains any risk score
@@ -91,10 +90,10 @@ signal the moment structured facts contradict them.
   (6 entities, indexed) for all app data. Zero external servers, zero
   egress permissions, 7 OAuth scopes, no broad admin scopes. [unit-tested]
 - Deterministic pure-function core (drift rules, risk model, graph, impact,
-  timeline, Rovo actions) with no Forge imports - 196 unit tests run
+  timeline, Rovo actions) with no Forge imports - 197 unit tests run
   locally with `node --test`, including concurrency, audit-integrity,
   permission-boundary, pagination and payload-parsing suites. [unit-tested:
-  196/196]
+  197/197]
 - Security by construction: per-user project-access gating on every
   stored-data read (stored data is shared across all users of the product
   installation, so the app checks Jira browse permission as the calling
@@ -129,11 +128,9 @@ options, deeper Rovo modules, more signal sources.
 
 ## Built and verified status, one line
 
-Local: 196/196 unit tests, TypeScript clean, manifest valid against
+Local: 197/197 unit tests, TypeScript clean, manifest valid against
 @forge/manifest 13.9.1. Install: panel, seed, real-reopen signal,
 replay-safety, approval routing and single-issue creation verified at head
 88e798c; final-head re-verification, sweep, Rovo and fresh judge-link
-install tracked in docs/JUDGING_EVIDENCE.md. A partial live
-two-account run (2026-12-07, read-only guest limited to one space, development
-environment) saw only that space's data; the production issue panel was not
-tested as that account. Permission isolation is also covered by automated tests.
+install tracked in docs/JUDGING_EVIDENCE.md. A live
+two-account run on the production environment (2026-12-07, app 2.11.0, our own test site): a second account that can browse only the KAN space saw only KAN decisions on the global page, registry and review queue, and was denied PAY by Jira. Permission isolation is also covered by automated tests. Not tested: a guest on a paid Guests plan, Rovo chat, the Confluence macro.

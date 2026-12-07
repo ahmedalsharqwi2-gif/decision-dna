@@ -1,6 +1,6 @@
 # DecisionDNA: completion matrix (single authoritative current state)
 
-Source commit: see `git log -1` of the audit package ZIP (SHA recorded in SHA256SUMS). Production app version at last verification: 2.9.0 (development 2.32.0). Automated tests: 196 of 196 pass, `tsc` clean, `forge lint` clean. The Devpost entry is live (submitted 2026-12-06) and stays editable until the deadline. Older per-requirement history: `docs/archive/COMPLETION_MATRIX_HISTORY.md` (historical, not authoritative).
+Source commit: see `git log -1` of the audit package ZIP (SHA recorded in SHA256SUMS). Production app version at last verification: 2.9.0 (development 2.32.0). Automated tests: 197 of 197 pass, `tsc` clean, `forge lint` clean. The Devpost entry is live (submitted 2026-12-06) and stays editable until the deadline. Older per-requirement history: `docs/archive/COMPLETION_MATRIX_HISTORY.md` (historical, not authoritative).
 
 Status words: **Live-verified** = observed on a real Atlassian install with a screenshot or log in the evidence index. **Tested** = covered by automated tests only. **Not verified** = not done.
 
@@ -15,7 +15,7 @@ Status words: **Live-verified** = observed on a real Atlassian install with a sc
 | Audit hash chain | Tested (`verifyChain` in regression tests) | A dedicated live chain-verification view is not part of the app UI. |
 | Evidence graph, impact map, timeline | Graph Live-verified (Jira global page, prod 2.9.0, 2026-12-03: signal/decision/assumption nodes, critical edges, filters, list-view toggle); impact map and timeline Tested | Registry, Overview and Review queue views also Live-verified on the Jira global page the same day; the Confluence global page renders its honest empty state (separate store). |
 | Rovo agent (7 read-only actions, citations, refusal) | Live-verified for the answers captured in the evidence index | Credits are nearly used up; no further live runs planned. First-attempt failures at 15:00:16Z: root cause **inferred, not proven**. |
-| Authorization (resolvers, Rovo) | Tested; server-side project access gate, manager checks | Permission isolation is covered by automated tests (non-manager write rejection, single-issue creation, project-access gate). A read-only second-account run on 2026-12-07 (dev environment, screenshots in docs/verification/isolation-2026-12-07/) saw only DEM data and was denied PAY, ERP and DM; the production issue panel was not tested as that account. |
+| Authorization (resolvers, Rovo) | Tested; server-side project access gate, manager checks | Permission isolation is covered by automated tests (non-manager write rejection, single-issue creation, project-access gate). Live on production 2.11.0 (2026-12-07, docs/verification/production-guest-2026-12-07/): a second account with access to the KAN space only saw KAN decisions only and was denied PAY. Earlier dev-environment run: docs/verification/isolation-2026-12-07/. |
 | Per-installation storage separation | Documented; re-observed on prod 2.9.0 (2026-12-03: Confluence overview "0 decision(s) in storage" while Jira shows 2, same site, same account) | `docs/CROSS_PRODUCT_STORAGE.md`. No shared cross-product registry is claimed. |
 | Jira-only and Jira+Confluence install via official link | Live-verified for the Jira-only link on judge-test and Jira+Confluence on dev1 | Install picker lists only sites that have every product in the link. |
 | Project selection and synthetic data | Live-verified | Demo seeds only after the user picks a project; per-project lock prevents duplicates. Unsupported project types are not covered. |
@@ -26,7 +26,7 @@ Status words: **Live-verified** = observed on a real Atlassian install with a sc
 | Devpost submission | Live | Public entry on Devpost (submitted 2026-12-06); remains editable until the deadline. |
 
 ## Known limitations
-- Second-account run is partial: 2026-12-07 read-only capture on the development environment (docs/verification/isolation-2026-12-07/); the production issue panel and write attempts by a read-only user were not tested.
+- Second-account run (production 2.11.0, 2026-12-07) used a site user with space-level access, not a paid-plan Guest, and made no write attempt as the read-only account. Confirm needs a second manager account and was not exercised; Rovo chat and the Confluence macro were not re-run on 2.11.0.
 - The Confluence registry is separate from the Jira registry.
 - A standalone audit-chain verification screen does not exist.
 - Amend/supersede were not exercised live. Plain Dismiss: one live capture on the backup site (see the risk-recompute row).

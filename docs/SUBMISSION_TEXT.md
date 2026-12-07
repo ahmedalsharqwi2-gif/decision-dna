@@ -6,8 +6,8 @@ Submission stays gated on the project owner's explicit approval. This is the
 complete form text, pre-drafted so the final pass is find-and-fill.
 
 Claim tags:
-- [unit-tested] - proven by the local test suite (196 tests at the current head)
-  (docs/verification/test-output-196-bb5cddd.txt, clean npm ci run at commit bb5cddd; the delivered head differs from it only in documentation)
+- [unit-tested] - proven by the local test suite (197 tests at the current head)
+  (docs/verification/test-output-197-e77bc0e.txt, npm test run (build + node --test, existing node_modules, not a fresh npm ci) at code commit e77bc0e; the delivered head differs from it only in documentation)
 - [verified on install] - observed on the real dev-site install
 - Items not listed as verified on install are built and unit-tested only (current status: docs/COMPLETION_MATRIX.md)
 
@@ -61,9 +61,9 @@ hash-chained audit log.
   (dismissal requires a typed reason); concurrent confirms create exactly
   one Jira review issue. [unit-tested]
   [verified on install: single issue creation and final verdict with reason, prod 2.9.0, 2026-12-03;
-  concurrency tested by unit tests only. Permission isolation is covered by automated tests (non-manager write rejection, project-access gate) and one partial live run on 2026-12-07: a read-only guest limited to one space saw only that space's decisions and was denied other spaces (development environment; production issue panel and write attempts by a read-only user not tested).]
+  concurrency tested by unit tests only. Permission isolation is covered by automated tests (non-manager write rejection, project-access gate) and a live run on production 2.11.0 on 2026-12-07: a second account with access to one space saw only that space's decisions and was denied the other space (site user with space-level access, not a paid-plan Guest; no write attempt as the read-only account).]
 - Hash-chained audit trail: every mutation is append-only, SHA-256
-  hash-chained with the payload inside the hash; not tamper-proof. [unit-tested]
+  hash-chained with the payload inside the hash; a separate head anchor detects deletion of the newest entries; not tamper-proof (deleting both entries and anchor is not detected). [unit-tested]
   [verified on install: audit timeline of a full drift cycle; the hash chain itself is unit-tested only, there is no live chain-verification view]
 - Hourly scheduled sweep for overdue reviews and missed events, with
   cursor pagination and idempotent writes. [unit-tested]
@@ -85,7 +85,7 @@ tenant: zero external servers, zero egress permissions, 7 OAuth scopes.
 
 The deterministic core (drift rules, risk model, graph, impact, timeline,
 Rovo action logic) is a pure-function module with no Forge imports,
-covered by 196 unit tests: concurrency, audit-integrity,
+covered by 197 unit tests: concurrency, audit-integrity,
 permission-boundary, pagination, payload-parsing. [unit-tested]
 
 Known limitation, stated plainly: Forge storage is documented as scoped
@@ -166,4 +166,4 @@ event triggers, Rovo), TypeScript, Node 24 runtime, node --test.
   approval]
 
 
-Latest re-run: 196/196 on commit bb5cddd (clean npm ci, Node v22.23.5), log in docs/verification/test-output-196-bb5cddd.txt. Demo video (public, @ProverbCourt): https://youtu.be/M1mXX2XXtuo
+Latest re-run: 197/197 on code commit e77bc0e (npm test, not a fresh npm ci; Node v22.23.5), log in docs/verification/test-output-197-e77bc0e.txt. Demo video (public, @ProverbCourt): https://youtu.be/M1mXX2XXtuo
