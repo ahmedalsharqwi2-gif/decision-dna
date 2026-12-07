@@ -26,7 +26,7 @@ Status words: **Live-verified** = observed on a real Atlassian install with a sc
 | Devpost submission | Live | Public entry on Devpost (submitted 2026-12-06); remains editable until the deadline. |
 
 ## Known limitations
-- Second-account run (production 2.11.0, 2026-12-07) used a site user with space-level access, not a paid-plan Guest, and made no write attempt as the read-only account. Confirm needs a second manager account and was not exercised; Rovo chat and the Confluence macro were not re-run on 2.11.0.
+- Second-account run (production 2.11.0, 2026-12-07) used a site user with space-level access, not a paid-plan Guest, and made no write attempt as the read-only account. Confirm needs a second manager account and was not exercised; The Confluence macro was re-run on 2.11.0; Rovo chat could not be (no Rovo chat entry on the free test site), so Rovo evidence is the 2026-12-02 action invocations.
 - The Confluence registry is separate from the Jira registry.
 - A standalone audit-chain verification screen does not exist.
 - Amend/supersede were not exercised live. Plain Dismiss: one live capture on the backup site (see the risk-recompute row).

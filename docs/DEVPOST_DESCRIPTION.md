@@ -133,4 +133,4 @@ Local: 197/197 unit tests, TypeScript clean, manifest valid against
 replay-safety, approval routing and single-issue creation verified at head
 88e798c; final-head re-verification, sweep, Rovo and fresh judge-link
 install tracked in docs/JUDGING_EVIDENCE.md. A live
-two-account run on the production environment (2026-12-07, app 2.11.0, our own test site): a second account that can browse only the KAN space saw only KAN decisions on the global page, registry and review queue, and was denied PAY by Jira. Permission isolation is also covered by automated tests. Not tested: a guest on a paid Guests plan, Rovo chat, the Confluence macro.
+two-account run on the production environment (2026-12-07, app 2.11.0, our own test site): a second account that can browse only the KAN space saw only KAN decisions on the global page, registry and review queue, and was denied PAY by Jira. Permission isolation is also covered by automated tests. Not tested: a guest on a paid Guests plan, Rovo chat (not available on the free test site).

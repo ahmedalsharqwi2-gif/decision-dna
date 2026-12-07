@@ -15,4 +15,6 @@ Setup (made for this test): second account ahmedalsharqwi2+test2 added as a Memb
 
 Also seen (text read from the page, no saved screenshot): on production 2.11.0 as owner on judge-test, Request approval on PAY-1 moved the signal to under-review with review awaiting-manager, and Dismiss with a reason moved it to dismissed, decision clear, risk 0. The KAN-1 panel as the guest reads "viewer read-only".
 
-Not covered: the Confirm button (the app blocks self-approval, so it needs a second manager account), Rovo agent chat, the Confluence macro.
+| 7-owner-confluence-macro-page-2.11.0.png | Owner, dev1 Confluence page "DecisionDNA Confluence demo (SYNTHETIC)": the DecisionDNA Decision Health macro renders its decision list and the Confluence-side registry panel. The decision it lists is also in the production Confluence registry shown in file 5 (same storage), so the macro ran against the production install. |
+
+Not covered: the Confirm button (the app blocks self-approval, so it needs a second manager account). Rovo agent chat: no Rovo chat entry is available in this free site's navigation (the /rovo/chat path on dev1 is a dead link), so it could not be driven; the Rovo evidence is still the 2026-12-02 action invocations.
