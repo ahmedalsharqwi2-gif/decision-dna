@@ -102,3 +102,7 @@ owner's approval.
 
 
 Latest re-run: 197/197 on code commit e77bc0e (npm test, not a fresh npm ci; Node v22.23.5), log in docs/verification/test-output-197-e77bc0e.txt. Demo video (public, @ProverbCourt): https://youtu.be/M1mXX2XXtuo
+
+## Two-person Confirm (development environment only, 2026-12-07)
+
+On the development environment of decisiondna-dev1 (synthetic data), a request for approval made by the owner could not be confirmed by the same owner (error: the requester cannot approve their own review), and was confirmed by a second account listed as manager (review state became open). This used a temporary uncommitted manager seed that was removed afterwards; development now runs the committed code (2.38.0), production runs 2.11.0, and this was not repeated on production. Screenshots and details: docs/verification/dev-two-person-confirm-2026-12-07/.
