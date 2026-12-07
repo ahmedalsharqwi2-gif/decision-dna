@@ -68,7 +68,8 @@ Verified on the dev site: the panel renders in PAY, which is TEAM-managed
 (next-gen). In DEM, which is company-managed (classic), the layout's
 Fields search did not list the DecisionDNA entry, so the drag-in step
 could not be performed there; the panel is so far verified on team-managed
-spaces only, and the company-managed behavior was not resolved (still open on 2026-12-07; the docs do not claim it works there). To tell the space types apart:
+spaces only. docs/JUDGING_EVIDENCE.md records a 2026-12-03 run on DEM (company-managed) where the panel rendered, but its
+screenshot is not stored in this repository and it was not re-run on 2026-12-07, so treat company-managed support as reported, not independently proven. To tell the space types apart:
 select More actions (...) next to the space name in the sidebar - the
 space details at the bottom say team-managed or company-managed
 (source: https://support.atlassian.com/jira-software-cloud/docs/customize-an-issues-fields-in-team-managed-projects/).
