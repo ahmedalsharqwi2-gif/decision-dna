@@ -2,10 +2,11 @@
 
 ## Judge install links (developer-console sharing links)
 
-- **Main link (Jira-only site, or any site with Jira):**
-  (signed link provided to judges through the Devpost submission form)
-- **Secondary link (site that has both Jira and Confluence):**
-  (signed link provided to judges through the Devpost submission form)
+- **Jira + Confluence link:** the only link currently in the Devpost
+  submission form (private Additional-info field). Checked 2026-12-07: it opens
+  the app page and the install picker (Confluence and Jira ticked).
+- **Jira-only link:** not in the Devpost submission at the time of this note.
+  Use it only if it is added there.
 
 > Note (2026-12-03): both sharing links were rotated on 2026-12-03 as a
 > routine security precaution. Any link shared before that date is dead;
@@ -26,9 +27,8 @@ install id and a distribution signature; they grant no access to any data.
    lists sites that have every product named in the link. Verified on a
    fresh free Jira-only site: the Jira + Confluence link did not list it,
    while the Jira-only link listed it and installed successfully. So:
-   - Jira-only site: use the **Jira-only link** (main judge link).
-   - Site with Jira and Confluence: use the Jira + Confluence link (secondary).
-   Both links are in the Devpost submission text.
+   - Site with Jira and Confluence: use the Jira + Confluence link (the one in the Devpost submission).
+   - Jira-only site: that link did not list a Jira-only site on 2026-12-02; a separate Jira-only link is needed and is not in the submission.
 3. Approve the requested scopes (listed and explained in
    docs/MANIFEST.md#permissions; the app makes no external calls).
 4. When the install finishes, enable the app on the site if prompted.

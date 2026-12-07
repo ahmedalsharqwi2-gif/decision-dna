@@ -55,3 +55,17 @@ to the score.
 - Bounded: clamped to 0-100 before rounding.
 - Explainable: no hidden terms; every point traces to a persisted factor.
 - Audited: every change is an audit-chain event with the new breakdown.
+
+## Worked examples: why the demos show 45, 35 and 55
+
+Computed with the real `computeRisk` function (src/risk/model.ts) on 2026-12-07, one open confirmed signal, decision just made, no dependency:
+
+| Case | Score | Arithmetic |
+|---|---|---|
+| Evidence criticality critical (video scene 5, "0 to 45") | 45 | violations 1/3 x 0.30 = 0.10; evidence 1.0 x 0.20 = 0.20; change severity 1.0 x 0.15 = 0.15 |
+| Evidence criticality high (video scene 9, PAY, "35 to 0") | 35 | 0.10 + 0.7 x 0.20 + 0.7 x 0.15 = 0.345, rounded to 35 |
+| Same as the first case with the review deadline already passed | 55 | 45 plus 0.10 for an overdue review |
+| No open signal | 0 | every factor is 0 (age adds up to 0.10 over 90 days) |
+
+So 45, 35 and 55 are different inputs, not a contradiction. Whether a particular live site had an overdue deadline when it showed 55 was not checked.
+
