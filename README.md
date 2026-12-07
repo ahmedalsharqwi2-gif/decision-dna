@@ -68,7 +68,7 @@ Verified on the dev site: the panel renders in PAY, which is TEAM-managed
 (next-gen). In DEM, which is company-managed (classic), the layout's
 Fields search did not list the DecisionDNA entry, so the drag-in step
 could not be performed there; the panel is so far verified on team-managed
-spaces only, and the company-managed behavior is under investigation. To tell the space types apart:
+spaces only, and the company-managed behavior was not resolved (still open on 2026-12-07; the docs do not claim it works there). To tell the space types apart:
 select More actions (...) next to the space name in the sidebar - the
 space details at the bottom say team-managed or company-managed
 (source: https://support.atlassian.com/jira-software-cloud/docs/customize-an-issues-fields-in-team-managed-projects/).
@@ -154,8 +154,11 @@ itself requires the app's Forge login; rerun it after pulling these changes.
 "Unit-tested" means covered by the 198 tests in `test/` (see
 `docs/verification/test-output-198-45957d0.txt` for the exact run). "Integration-pending" means the code
 compiles and is reviewed against the current Forge docs, but needs a dev site
-(`forge deploy` / `forge install`) to be exercised for real. Nothing in this
-chunk has been deployed.
+(`forge deploy` / `forge install`) to be exercised for real. This label is a
+historical build-stage tag. The app is now deployed (production 2.12.0,
+development 2.39.0, 2026-12-07) and what was verified live is listed in
+`docs/JUDGING_EVIDENCE.md` and `docs/COMPLETION_MATRIX.md`, which are the
+current record. Where they differ from a tag here, they win.
 
 ## Hard guarantees the tests enforce
 

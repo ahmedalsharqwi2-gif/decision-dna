@@ -1,9 +1,9 @@
-# DecisionDNA - Devpost description (final draft for owner review; not submitted)
+# DecisionDNA - Devpost description (historical draft; the Devpost entry was submitted on 2026-12-06 and the live entry plus docs/JUDGING_EVIDENCE.md are the current record)
 
 Claim discipline: every feature line carries a tag.
 - [verified on install] = observed working on the real dev-site install
-- [pending live] = built and unit-tested; verified on the dev site only
-  after the final deploy (see docs/JUDGING_EVIDENCE.md)
+- [pending live] = (historical tag) built and unit-tested; live verification
+  was still open when this draft was written, see the live entry (see docs/JUDGING_EVIDENCE.md)
 - [unit-tested] = proven by the local test suite (198 tests)
 
 Nothing here is submitted anywhere. Submission requires the project
