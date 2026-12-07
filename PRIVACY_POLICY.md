@@ -28,7 +28,7 @@ Data is stored in Forge storage provided by Atlassian, separately for each insta
 The app does not delete decision data automatically. Data stays in your installation's storage until it is removed. Uninstalling the app removes it from your site under Atlassian's Forge uninstall behaviour. To ask for deletion of specific records or help with a data request, email ahmedalsharqwi2@gmail.com with your site URL; I will respond and act on requests I can verify. Audit-chain entries are designed to be append-only, so deletion of individual entries may not be possible without removing the whole installation data.
 
 ## Limits of this policy
-This policy makes no certification or regulatory-compliance claims. The app is a hackathon project. Permission isolation is covered by automated tests; independent two-account live verification has not been performed.
+This policy makes no certification or regulatory-compliance claims. The app is a hackathon project. Permission isolation is covered by automated tests; no capture of a live two-account run exists, so it is not claimed as live-verified.
 
 ## Changes
 Updates are published in this file with a new date.

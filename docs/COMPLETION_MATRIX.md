@@ -1,6 +1,6 @@
 # DecisionDNA: completion matrix (single authoritative current state)
 
-Source commit: see `git log -1` of the audit package ZIP (SHA recorded in SHA256SUMS). Production app version at last verification: 2.9.0 (development 2.32.0). Automated tests: 190 of 190 pass, `tsc` clean, `forge lint` clean. Nothing is submitted to Devpost; submission needs the project owner's explicit approval. Older per-requirement history: `docs/archive/COMPLETION_MATRIX_HISTORY.md` (historical, not authoritative).
+Source commit: see `git log -1` of the audit package ZIP (SHA recorded in SHA256SUMS). Production app version at last verification: 2.9.0 (development 2.32.0). Automated tests: 190 of 190 pass, `tsc` clean, `forge lint` clean. The Devpost entry is live (submitted 2026-12-06) and stays editable until the deadline. Older per-requirement history: `docs/archive/COMPLETION_MATRIX_HISTORY.md` (historical, not authoritative).
 
 Status words: **Live-verified** = observed on a real Atlassian install with a screenshot or log in the evidence index. **Tested** = covered by automated tests only. **Not verified** = not done.
 
@@ -10,12 +10,12 @@ Status words: **Live-verified** = observed on a real Atlassian install with a sc
 | Drift detection (R-REOPEN confirmed, R-PAGE-EDIT potential) | Live-verified (reopen on judge-test; page edit on dev1 Confluence) | R-PAGE-EDIT gives "flagged" only. |
 | Explainable risk and bands | Live-verified in panel; calculation Tested | Fixture: `docs/fixtures/risk-calculation-fixture.json` (synthetic). |
 | Risk recompute after Dismiss / resolve / close | Tested (6 regression tests incl. the PAY-2 stale-risk case); final-review path Live-verified (risk 45 violated to risk 0 clear on prod 2.9.0) | Plain Dismiss with a typed reason: live capture on the backup site one-atlas-mcjn, 2026-12-03 (PAY-3 signal risk 35 to risk 0, closed; stills used in video scene 9; environment not recorded). Amend/supersede not run live. |
-| Human approval (request, confirm, Jira review issue) | Live-verified (KAN-4 created by the app) | Self-approval is blocked by design when another authorized reviewer exists (unit-tested; not run live with two accounts); sole reviewer may act and the audit entry says so. |
+| Human approval (request, confirm, Jira review issue) | Live-verified (KAN-4 created by the app) | Self-approval is blocked by design when another authorized reviewer exists (unit-tested; no live capture with a second account exists); sole reviewer may act and the audit entry says so. |
 | Final review (uphold / amend / supersede) | Live-verified (uphold on prod) and Tested | Needs reason and authorized reviewer, once only. Amend and supersede Tested only. |
 | Audit hash chain | Tested (`verifyChain` in regression tests) | A dedicated live chain-verification view is not part of the app UI. |
 | Evidence graph, impact map, timeline | Graph Live-verified (Jira global page, prod 2.9.0, 2026-12-03: signal/decision/assumption nodes, critical edges, filters, list-view toggle); impact map and timeline Tested | Registry, Overview and Review queue views also Live-verified on the Jira global page the same day; the Confluence global page renders its honest empty state (separate store). |
 | Rovo agent (7 read-only actions, citations, refusal) | Live-verified for the answers captured in the evidence index | Credits are nearly used up; no further live runs planned. First-attempt failures at 15:00:16Z: root cause **inferred, not proven**. |
-| Authorization (resolvers, Rovo) | Tested; server-side project access gate, manager checks | Permission isolation verified live with two accounts 2026-12-06: a single-space guest sees only their space's issues and only that project's decisions in the app panel (read-only); other spaces' issues are denied by Jira permissions. Non-manager write rejection remains covered by automated tests. |
+| Authorization (resolvers, Rovo) | Tested; server-side project access gate, manager checks | Permission isolation is covered by automated tests (non-manager write rejection, single-issue creation, project-access gate). No capture of a live two-account run exists in this repository or the evidence index, so it is not claimed as live-verified. |
 | Per-installation storage separation | Documented; re-observed on prod 2.9.0 (2026-12-03: Confluence overview "0 decision(s) in storage" while Jira shows 2, same site, same account) | `docs/CROSS_PRODUCT_STORAGE.md`. No shared cross-product registry is claimed. |
 | Jira-only and Jira+Confluence install via official link | Live-verified for the Jira-only link on judge-test and Jira+Confluence on dev1 | Install picker lists only sites that have every product in the link. |
 | Project selection and synthetic data | Live-verified | Demo seeds only after the user picks a project; per-project lock prevents duplicates. Unsupported project types are not covered. |
@@ -23,10 +23,10 @@ Status words: **Live-verified** = observed on a real Atlassian install with a sc
 | Dependency audit | Assessed | `docs/DEPENDENCY_AUDIT_ASSESSMENT.md`. 38 findings (2 critical, dev-only CLI tree); production tree 11. Upgrade of `@forge/api` to 8.5.1 applied; no `--force` fixes. |
 | Competition compliance | Rules checked 2026-12-02 | Video under 5 minutes, public YouTube, English; Best Agents needs the `rovo:agent` module. No licensing block, no Marketplace listing. |
 | Demo video | Final dense cut 2026-12-06 (3:07.9, 12 scenes, screenshot time-lapse, disclosed, ffprobe 187.87 s), public at https://youtu.be/M1mXX2XXtuo | Footage is screenshots, not continuous recording. |
-| Devpost submission | Not done | Needs explicit approval. |
+| Devpost submission | Live | Public entry on Devpost (submitted 2026-12-06); remains editable until the deadline. |
 
 ## Known limitations
-- No second authorized account: independent live permission-isolation testing was not done.
+- No captured second-account run: permission isolation is covered by automated tests; no live two-account capture exists in this repository or the evidence index, so it is not claimed as live-verified.
 - The Confluence registry is separate from the Jira registry.
 - A standalone audit-chain verification screen does not exist.
 - Amend/supersede were not exercised live. Plain Dismiss: one live capture on the backup site (see the risk-recompute row).

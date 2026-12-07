@@ -33,4 +33,4 @@ History was not rewritten and nothing was force-pushed.
 - The new links are not in this repository. They are given to judges through the submission form only.
 
 ## 4. Open limits
-- Permission isolation verified live with two accounts 2026-12-06: a single-space guest sees only their space's issues and only that project's decisions in the app panel (read-only); other spaces' issues are denied by Jira permissions. Non-manager write rejection remains covered by automated tests.
+- Permission isolation is covered by automated tests only. No capture of a live two-account run exists, so it is not claimed as live-verified. (A line dated 2026-12-06 claimed one; withdrawn 2026-12-07 pending the capture.)
