@@ -12,6 +12,7 @@ import { listProjectDecisions } from '../panels/project-view';
 import { loadDriftConfig } from './config-loader';
 import { KvsEntityStore } from './storage-adapter';
 import { projectAccess } from './project-access';
+import { buildOverviewDiagnostics } from './overview-diagnostics';
 
 /**
  * Forge-facing resolver behind the Jira project page, Jira global page and
@@ -125,11 +126,7 @@ resolver.define('getGlobalOverview', async ({ context }: { context: PageContext 
     accessError,
     // On-screen diagnostics (shown in the empty/access-error state) so the
     // cause of an empty page is explainable without forge-log access.
-    diagnostics: {
-      storedDecisions: all.length,
-      returnedDecisions: summaries.length,
-      projectChecks: checks.map((c) => `${c.key}:${c.outcome}`),
-    },
+    diagnostics: buildOverviewDiagnostics(checks, { stored: all.length, returned: summaries.length }),
     decisionCount: summaries.length,
     byDriftState: byDrift,
     byRiskBand: byBand,
@@ -162,7 +159,10 @@ resolver.define('getProjectGraph', async ({ payload, context }: { payload: { pro
 resolver.define('getImpact', async ({ payload, context }: { payload: { projectKey: string; decisionId: string }; context: PageContext }) => {
   actorIdOf(context);
   await projectAccess.assertProjectAccess(payload.projectKey);
-  return analyzeImpact(store, payload.projectKey, payload.decisionId);
+  // Impact edges can cross projects; the walk stops at the caller's projects.
+  const all = await loadAllDecisions(store);
+  const accessible = new Set(await projectAccess.filterAccessibleProjects([...new Set(all.map((d) => d.projectKey))]));
+  return analyzeImpact(store, payload.projectKey, payload.decisionId, accessible);
 });
 
 resolver.define('getTimeline', async ({ payload, context }: { payload: { projectKey: string; decisionId: string }; context: PageContext }) => {

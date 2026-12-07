@@ -56,7 +56,9 @@ reclaimed after 10 min, lock released on Jira failure) -> audit entry.
 ## Security and integrity
 
 - Append-only audit chain: entries are content-hashed (payload included)
-  and chained; `verifyChain` detects tampering, reordering or truncation.
+  and chained; `verifyChain` detects edited entries, gaps and reordering.
+  It cannot detect deletion of the newest entries: the store holds no
+  reference outside the chain to compare against. Not tamper-proof.
 - Registry authz (src/registry/authz.ts): only listed per-project managers
   run approval actions; everyone else is read-only.
 - Confirmed signals come only from structured event fields; free text

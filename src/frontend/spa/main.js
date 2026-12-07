@@ -75,7 +75,10 @@ async function openSource(ref) {
 function diagnosticsLine(data) {
   if (!data || !data.diagnostics) return null;
   const d = data.diagnostics;
-  return el('p', { class: 'diagnostics', text: `Diagnostics: ${d.storedDecisions} decision(s) in storage, ${d.returnedDecisions} shown; project access checks: ${d.projectChecks.length ? d.projectChecks.join(', ') : 'none run'}` });
+  const checks = d.projectsChecked
+    ? `${d.projectsChecked} project access check(s): ${d.accessibleProjects} allowed, ${d.deniedProjects} denied, ${d.erroredProjects} errored`
+    : 'no project access checks run';
+  return el('p', { class: 'diagnostics', text: `Diagnostics: ${d.returnedDecisions} decision(s) shown; ${checks}` });
 }
 
 function renderOverview() {

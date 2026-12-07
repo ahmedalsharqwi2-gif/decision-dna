@@ -11,6 +11,7 @@ import {
   type ActionResult,
   type Citation,
 } from '../rovo/actions';
+import { loadAllDecisions } from '../registry/impact';
 import { KvsEntityStore } from './storage-adapter';
 import { projectAccess } from './project-access';
 
@@ -132,8 +133,15 @@ export const impactedDecisions = async (request: unknown) => {
   const decisionId = str(inputs, 'decisionId');
   if (!projectKey || !decisionId) return { ok: false, error: 'projectKey and decisionId are required', citations: [], data: {} };
   const denied = await gate(projectKey); if (denied) return denied;
-  return finishSafe('dd-impacted-decisions', () => getImpactedDecisions(store, projectKey, decisionId));
+  return finishSafe('dd-impacted-decisions', async () => getImpactedDecisions(store, projectKey, decisionId, await browsableProjects()));
 };
+
+/** Every project the calling user can browse, across all projects the store holds decisions for. */
+async function browsableProjects(): Promise<Set<string>> {
+  const all = await loadAllDecisions(store);
+  const keys = [...new Set(all.map((d) => d.projectKey))];
+  return new Set(await projectAccess.filterAccessibleProjects(keys));
+}
 
 export const decisionsForReview = async (request: unknown) => {
   const inputs = inputsOf(request);
@@ -143,12 +151,7 @@ export const decisionsForReview = async (request: unknown) => {
     if (denied) return denied;
     return finishSafe('dd-decisions-for-review', () => getDecisionsForReview(store, projectKey));
   }
-  const result = await getDecisionsForReview(store, undefined);
-  const items = (result.data as { decisionsRequiringReview?: { projectKey?: string }[] }).decisionsRequiringReview ?? [];
-  const keys = [...new Set(items.map((i) => i.projectKey).filter((k): k is string => typeof k === 'string'))];
-  const accessible = new Set(await projectAccess.filterAccessibleProjects(keys));
-  const filtered = items.filter((i) => i.projectKey && accessible.has(i.projectKey));
-  return finish({ ...result, data: { ...(result.data as object), decisionsRequiringReview: filtered } });
+  return finishSafe('dd-decisions-for-review', async () => getDecisionsForReview(store, undefined, await browsableProjects()));
 };
 
 export const ownerQuestions = async (request: unknown) => {

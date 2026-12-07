@@ -22,7 +22,8 @@ import { appendAudit } from './chain';
  * Audit semantics: an entry records the INTENT to mutate, written before the
  * mutation itself, so a crash never produces an unaudited change. The audit
  * chain is tamper-evident (edits, gaps and reordering are detectable), not
- * tamper-proof.
+ * tamper-proof, and it cannot detect deletion of the newest entries: nothing
+ * outside the chain records where it should end.
  */
 export async function appendDecisionAudit(
   store: EntityStore,

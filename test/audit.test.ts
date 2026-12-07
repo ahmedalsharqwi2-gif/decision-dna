@@ -51,6 +51,16 @@ describe('audit hash chain', () => {
     assert.equal(result.ok, false);
   });
 
+  it('does not detect a truncated tail (known limit: no external head reference)', () => {
+    // Documented limit, pinned here so the claim stays accurate: dropping the
+    // newest entries leaves a chain that verifies clean, and an emptied chain
+    // verifies clean too. Detecting it needs a head hash stored elsewhere.
+    const [e1, e2, e3] = chainOfThree();
+    assert.equal(verifyChain([e1, e2]).ok, true);
+    assert.equal(verifyChain([]).ok, true);
+    assert.equal(verifyChain([e1, e2, e3]).ok, true);
+  });
+
   it('stableStringify is key-order independent', () => {
     assert.equal(stableStringify({ b: 1, a: { d: 2, c: 3 } }), stableStringify({ a: { c: 3, d: 2 }, b: 1 }));
   });

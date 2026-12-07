@@ -10,6 +10,11 @@ import type { EntityStore } from '../storage/entity-store';
  * paths, and what their current recorded risk posture is. It reports only
  * what the stored graph supports: no inferred business impact, no guessed
  * revenue or customer effect. Cycle-safe: every traversal is visited-guarded.
+ *
+ * Access boundary: dependency edges can cross Jira projects, so the walk is
+ * given the set of projects the calling user can browse. A dependent in any
+ * other project is neither disclosed nor traversed through - a path that
+ * leaves the caller's view stops there.
  */
 
 export interface ImpactedDecision {
@@ -57,7 +62,7 @@ export async function loadAllDecisions(store: EntityStore): Promise<{ decisionId
   return out;
 }
 
-export async function analyzeImpact(store: EntityStore, projectKey: string, decisionId: string): Promise<ImpactAnalysis> {
+export async function analyzeImpact(store: EntityStore, projectKey: string, decisionId: string, allowedProjects?: Set<string>): Promise<ImpactAnalysis> {
   const source = await store.get<DecisionRecord>(ENTITY.decision, decisionKey(projectKey, decisionId));
   if (!source) throw new Error(`Decision ${decisionId} not found in ${projectKey}`);
 
@@ -89,6 +94,8 @@ export async function analyzeImpact(store: EntityStore, projectKey: string, deci
     visited.add(id);
     const entry = byId.get(id);
     if (!entry) continue;
+    // Outside the caller's projects: never disclosed, never traversed through.
+    if (allowedProjects && !allowedProjects.has(entry.projectKey)) continue;
     const signalRows = await store.queryByPartition<DriftSignalRecord>(ENTITY.driftSignal, 'by-decision', id);
     const openSignalCount = signalRows.filter((r) => r.value.state === 'open' || r.value.state === 'under-review').length;
     const impacted: ImpactedDecision = {

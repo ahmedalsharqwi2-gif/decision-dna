@@ -208,10 +208,10 @@ export async function getDecisionTimeline(store: EntityStore, projectKey: string
   return { ok: true, citations, data: { events } };
 }
 
-export async function getImpactedDecisions(store: EntityStore, projectKey: string, decisionRef: string): Promise<ActionResult> {
+export async function getImpactedDecisions(store: EntityStore, projectKey: string, decisionRef: string, allowedProjects?: Set<string>): Promise<ActionResult> {
   const decisionId = await resolveDecisionRef(store, projectKey, decisionRef);
   try {
-    const impact = await analyzeImpact(store, projectKey, decisionId);
+    const impact = await analyzeImpact(store, projectKey, decisionId, allowedProjects);
     const citations = [decisionCitation(projectKey, decisionId, impact.sourceTitle)];
     for (const d of [...impact.direct, ...impact.indirect]) {
       citations.push(decisionCitation(d.projectKey, d.decisionId, d.title));
@@ -222,9 +222,12 @@ export async function getImpactedDecisions(store: EntityStore, projectKey: strin
   }
 }
 
-export async function getDecisionsForReview(store: EntityStore, projectKey?: string): Promise<ActionResult> {
+export async function getDecisionsForReview(store: EntityStore, projectKey?: string, allowedProjects?: Set<string>): Promise<ActionResult> {
   let decisions = await loadAllDecisions(store);
   if (projectKey) decisions = decisions.filter((d) => d.projectKey === projectKey);
+  // Without a project scope the caller sees only their own projects; the
+  // filter runs before the loop so citations cannot carry a hidden project.
+  else if (allowedProjects) decisions = decisions.filter((d) => allowedProjects.has(d.projectKey));
   const needingReview: Record<string, unknown>[] = [];
   const citations: Citation[] = [];
   for (const d of decisions) {
