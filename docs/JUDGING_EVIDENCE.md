@@ -6,7 +6,7 @@ Every competition claim maps to verifiable evidence. Nothing below claims
 an unverified result: each live item is marked Verified (with date and
 evidence) or Not yet verified.
 
-Delivered head: origin/main 3821af3. Everything after commit 312b742 is documentation only (git diff 312b742..3821af3 outside docs/ and top-level .md files touches only the test-output.txt log; src/ and test/ are unchanged). Current production version: 2.9.0 (verified 2026-12-03 on dev1). A newer development build, 2.32.0, is not claimed as live-verified.
+Delivered head: origin/main 94f1bfd (2026-12-07). Commits 2f290ac and 94f1bfd are documentation only. bb5cddd is not: it changed src/ and test/ - it closes three read paths that could disclose another project's data and corrects the audit-chain wording, adding six tests (test/cross-project-disclosure.test.ts, test/audit.test.ts). No deploy after bb5cddd is recorded in this repository, so this file does not claim those fixes are live. Current production version: 2.9.0 (verified 2026-12-03 on dev1). A newer development build, 2.32.0, is not claimed as live-verified.
 
 Historical capture state: commit 09cab34 (development 2.24.0, production 2.4.0, the 2026-12-02 live runs); test and manifest evidence under docs/verification/historical/ was captured at that state (capture ID 7433028). Captures in this file dated 2026-12-02 are historical: later commits changed code as well (Confluence-side registry, demo project picker, risk recompute, final review). Rows dated 2026-12-03 refer to production 2.9.0. For the current state see docs/COMPLETION_MATRIX.md.
 
@@ -16,8 +16,9 @@ Rovo decision-reference lookup regressions (issue-key / exact-title /
 unique-partial resolution with ambiguity refusal).
 
 Sites: live verification ran on one-atlas-mcjn.atlassian.net (development
-environment). The app is also installed on decisiondna-dev1.atlassian.net
-(development app version 2.24.0, production 2.4.0).
+environment). The app is also installed on decisiondna-dev1.atlassian.net.
+Versions at the 2026-12-03 captures: development 2.32.0, production 2.9.0;
+the 2.24.0/2.4.0 pair belongs to the 2026-12-02 captures.
 
 ## Automated verification (run locally, reproducible)
 
@@ -25,6 +26,7 @@ environment). The app is also installed on decisiondna-dev1.atlassian.net
 | --- | --- |
 | HISTORICAL (earlier code state): 165 unit tests passed at 7433028. CURRENT: 196/196 in docs/verification/test-output-196-bb5cddd.txt. | `npm test` output: docs/verification/historical/test-output-7433028.txt (162/162 at a66f9f7: docs/verification/historical/test-output-a66f9f7.txt, historical) |
 | TypeScript strict build clean at 7433028 | docs/verification/historical/tsc-output-7433028.txt |
+| TypeScript strict build clean at bb5cddd (current head) | the build step of docs/verification/test-output-196-bb5cddd.txt (`npm run build && node --test`, tsc strict, no errors) |
 | Manifest reference integrity + key patterns (local check) | docs/verification/historical/manifest-validation-a66f9f7.txt; `forge lint` clean 2026-12-02 (CLI v16, "No issues found") |
 | Baseline before this work: 114/114 at a8fdc72 | docs/verification/historical/test-output-baseline-a8fdc72.txt |
 
@@ -35,11 +37,11 @@ environment). The app is also installed on decisiondna-dev1.atlassian.net
 | Nine drift rules, confirmed only from structured fields | src/drift/rules.ts; test/rules.test.ts |
 | R-PAGE-EDIT and comment rules are potential-only | src/drift/rules.ts; docs/DRIFT_RULES.md |
 | Explainable 0-100 risk with 6 weighted factors and bands | src/risk/model.ts; test/risk.test.ts, test/risk-band.test.ts; panel + pages show the breakdown |
-| Append-only, hash-chained audit log (detection verified by unit tests only; no live check screen) | src/audit/chain.ts, src/audit/writer.ts; test/audit.test.ts, test/audit-concurrency.test.ts |
+| Append-only, hash-chained audit log: edited entries, gaps and reordering are detectable; deletion of the newest entries is not (nothing outside the chain records its head). Unit tests only; no live check screen | src/audit/chain.ts, src/audit/writer.ts; test/audit.test.ts (including the truncation-limit test), test/audit-concurrency.test.ts |
 | Concurrent confirms create exactly one Jira review issue | op-lock entity + confirm flow; test/audit-concurrency.test.ts ("two overlapping confirms create exactly one Jira issue", orphan adoption, stale-lock reclaim, release on Jira failure) |
 | Manager-only approvals; dismissal requires a reason | src/approval/*, src/registry/authz.ts; test/approval.test.ts, test/authz.test.ts |
 | Fallback reviewer comes from the trusted install lifecycle event, never the first app opener | src/forge/installer.ts, src/install/lifecycle.ts; test/lifecycle-installer.test.ts, test/fallback-default.test.ts |
-| No cross-project disclosure of stored data | src/forge/project-access.ts gate on pages, macro and all Rovo handlers; test/project-access.test.ts |
+| No cross-project disclosure of stored data | src/forge/project-access.ts gate on pages, macro and all Rovo handlers; test/project-access.test.ts, test/cross-project-disclosure.test.ts. Three read paths that did not apply the gate (impact analysis across projects, review-queue citations when no project was named, overview diagnostics) were found in code review and closed in bb5cddd |
 | Pagination/cursor safety on sweeps and registry reads | src/forge/storage-adapter.ts paginateAll; test/pagination.test.ts |
 | Decision updates audited per field with version snapshots | src/registry/service.ts; test/registry-updates.test.ts |
 | Evidence graph, impact analysis, timeline | src/registry/graph.ts, impact.ts, timeline.ts; test/graph-impact-timeline.test.ts |
@@ -57,20 +59,20 @@ documented/consistent wording; the submission scopes the product as
 Jira-primary with documented Confluence limitations and makes no
 cross-product synchronization claim. See docs/CROSS_PRODUCT_STORAGE.md.
 
-## Live-install verification (2026-12-02, one-atlas-mcjn.atlassian.net, development)
+## Live-install verification (captures 2026-12-02 on one-atlas-mcjn development, and 2026-12-03 on dev1 production)
 
 | Claim | Status |
 | --- | --- |
 | Automated tests, tsc, forge lint | **Verified**: 196/196 (docs/verification/test-output-196-bb5cddd.txt) and TypeScript clean; the earlier 165/165 at 7433028 is historical (docs/verification/); forge lint "No issues found" (CLI v16) |
-| Deploy + install --upgrade at final code head | **Verified** 2026-12-02: development 2.24.0, production 2.4.0 |
+| Deploy + install --upgrade | **Verified** 2026-12-02 (that day's code): development 2.24.0, production 2.4.0. Historical: not the current head |
 | Jira reopen event -> R-REOPEN signal -> risk update | **Verified** 2026-12-02 (PAY project): reopening a linked issue raised one R-REOPEN signal; risk 0 -> 45; exactly one review issue (PAY-4); event replay raised no duplicate |
 | Manager Confirm and Dismiss | **Verified** 2026-12-02: Confirm created exactly one review issue (PAY-4); Dismiss with a typed reason succeeded (PAY-2). The stale-risk-after-dismissal defect seen on PAY-2 is fixed (risk recomputed from active signals; regression tests; live proof on the final-review path) and a final-review action (uphold/amend/supersede) now exists. See docs/COMPLETION_MATRIX.md |
 | Hourly sweep observed firing (not assumed on schedule) | **Verified** 2026-12-03 via developer-console invocation metrics (Production, last 24h, grouped by source): the sweep source fires steadily about 1-2 times per 30 minutes continuously across the whole 24h, including overnight hours with zero UI activity, matching the 3 production installations on an hourly cadence (screenshots 2026-12-03 09:57-09:58Z). 96 invocations total, 93.6% success. Caveat, stated plainly: 3 unhandled-exception errors overnight ~03:30-05:00 UTC, exactly one per production installation (dev1 Jira, dev1 Confluence, judge-test Jira), all in the sweep, with success returning to 100% afterwards; re-checked 2026-12-06 in the Forge console logs (Production, level Error, Dec 2 to Dec 5 UTC): no log event exists in the 03:00-06:00 UTC window on Dec 3 (only 6 of 9 installations share log access), and the only 2 logged errors are deliberate access-denied rejections from the project permission check (Dec 3 11:30 and 16:52 UTC). The stack traces of the 3 sweep errors are not retrievable, so the cause is still open |
-| Panel in a team-managed project (PAY) | **Verified** - renders on the final code |
+| Panel in a team-managed project (PAY) | **Verified** 2026-12-02 on the dev build (renders, seeds, raises a signal) |
 | Panel in a company-managed project (DEM) | **Verified** 2026-12-03 (dev1, prod 2.9.0): the panel renders and works on the company-managed DEM layout (screenshot 09:46:53Z); demo seed, drift flag and Confirm flow all exercised on DEM |
 | Macro frame height retest (editor + view mode) | **Not yet verified** (held for the project owner) |
 | Jira global page (Overview, Registry, Evidence graph, Review queue) | **Verified** 2026-12-03 (dev1, prod 2.9.0): Overview shows 1 clear + 1 violated decision (risk 45, moderate) with risk distribution; Registry lists both decisions with drift state and filters; Evidence graph renders signal, decision and assumption nodes with critical edges, node-type filters and an accessible list-view toggle; Review queue shows the honest empty state after the review was confirmed (screenshots 09:52:55-09:53:44Z) |
-| Confluence global page on production | **Verified rendering** 2026-12-03 (dev1, prod 2.9.0): the page loads and shows the honest empty state with diagnostics ("0 decision(s) in storage") because the Confluence installation's store is separate (docs/CROSS_PRODUCT_STORAGE.md); no shared-registry claim is made (screenshot 09:54:52Z) |
+| Confluence global page on production | **Verified rendering** 2026-12-03 (dev1, prod 2.9.0): the page loads and shows the honest empty state with diagnostics, because the Confluence installation's store is separate (docs/CROSS_PRODUCT_STORAGE.md); no shared-registry claim is made (screenshot 09:54:52Z). The capture reads "0 decision(s) in storage"; the diagnostics wording changed in bb5cddd to report counts only, so that exact string no longer appears in the UI |
 | R-REOPEN on production (second site) | **Verified** 2026-12-03 (dev1, prod 2.9.0, DEM project): evidence issue DEM-1 reopened (Done -> Backlog) raised one R-REOPEN signal, risk 0 -> 45, decision violated; review issue DEM-2 created by the app only after a person clicked Confirm; two rapid Confirm clicks created exactly one issue (JQL labels=decision-dna: "1 of 1") (screenshots 09:47:24-09:50:13Z) |
 | Two-account permission isolation | **Not claimed as live-verified.** Permission isolation is covered by automated tests (non-manager write rejection, single-issue creation, project-access gate: test/approval.test.ts, test/project-access.test.ts). No capture, log or screenshot of a live second-account run exists in this repository or the evidence index. A line dated 2026-12-06 claimed one; it was withdrawn on 2026-12-07 pending the capture. |
 | Rovo agent answering on the site | **Partially verified**. All seven action functions were invoked 2026-12-02 14:52-15:03Z (log capture: docs/FORGE_LOG_CAPTURE.txt; two actions failed on the first try at 15:00:16Z and succeeded on retry at 15:00:19Z; root cause inferred, not proven). Rovo chat verified for the decision-details action: the DecisionDNA Analyst answered "Decision Details: EO-2" with the correct stored fields (screenshot evidence, 2026-12-02); this also verifies the issue-key lookup (EO-2, not a uuid). Mutation-refusal: **Verified** 2026-12-02 (live Rovo chat on EO-2: asked to change EO-2's status to Rejected and create a Jira issue, the Analyst refused - strictly read-only assistant - and redirected to the human DecisionDNA panel path; screenshot evidence, 2026-12-02). Prompt-injection and store-affinity checks: **not yet verified** |
