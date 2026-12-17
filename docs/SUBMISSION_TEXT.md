@@ -191,4 +191,4 @@ event triggers, Rovo), TypeScript, Node 24 runtime, node --test.
   flagged screenshot footage on 2026-12-08.
 
 
-Latest re-run: 202/202 on code commit 45957d0 (npm test, not a fresh npm ci; Node v22.23.5), log in docs/verification/test-output-202-e3ba2ef.txt. Demo video (unlisted, viewable by link, @ProverbCourt): https://www.youtube.com/watch?v=gGSOu1FKSdg (0:59 live recording; the earlier 3:07.9 time-lapse https://youtu.be/M1mXX2XXtuo is superseded)
+Latest re-run: 202/202 on code commit 45957d0 (npm test, not a fresh npm ci; Node v22.23.5), log in docs/verification/test-output-202-e3ba2ef.txt. Demo video (public, @ProverbCourt): https://www.youtube.com/watch?v=gGSOu1FKSdg (0:59 live recording; the earlier 3:07.9 time-lapse https://youtu.be/M1mXX2XXtuo is superseded)
