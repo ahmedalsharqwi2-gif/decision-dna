@@ -1,6 +1,6 @@
 # DecisionDNA video narration (AI-generated voice) + subtitle plan
 
-> Status note (2026-12-03, updated 2026-12-06): this is the earlier planned script (about 4:20). The final published video is the 2026-12-06 dense cut of V11, 3:07.9 (187.87 s), 12 scenes, same narration, public at https://youtu.be/M1mXX2XXtuo; its narration is the section "Final video V11: spoken narration, scenes 1-12" at the end of this file. Where the two differ, the final video wins.
+> Status note (2026-12-03, updated 2026-12-17): this is the earlier planned script (about 4:20). The submitted video is the 0:59 live screen recording https://www.youtube.com/watch?v=gGSOu1FKSdg (unlisted, viewable by link). The 2026-12-06 dense cut of V11, 3:07.9 (187.87 s), 12 scenes, https://youtu.be/M1mXX2XXtuo, is the earlier longer cut and is not the submitted video; its narration is the section "Final video V11: spoken narration, scenes 1-12" at the end of this file.
 
 Target: the final published cut runs 3 minutes 7.9 seconds (187.87 s), hard limit under 5:00 (official rules,
 re-checked 2026-12-02). Narration voice: AI-generated. The published rules (checked
@@ -114,4 +114,3 @@ Scene 10: DecisionDNA keeps its own independent record of every decision, separa
 Scene 11: DecisionDNA also brings evidence-aware decision governance directly into Confluence. When supporting documentation changes, it flags potential drift without automatically declaring a violation. Confirmed violations require human review. Jira and Confluence maintain independent decision registries, preserving clear data boundaries.
 
 Scene 12: Permissions are bounded, changes need human approval, and every action is written to the audit log. Demo data is synthetic and separate from real data. To try it, open the install link, select an Atlassian site, then choose a Jira project and see it work.
-
