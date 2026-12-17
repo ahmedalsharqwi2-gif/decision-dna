@@ -76,6 +76,15 @@ export function auditHeadKey(decisionId: string): string {
   return opLockKey('audit-head', decisionId);
 }
 
+/**
+ * Write-once anchor claim for one entry count. Written with FAIL_IF_EXISTS and
+ * never overwritten, so a slow writer that lost a race cannot lower the head:
+ * the claim for a higher count stays present even if a stale pointer is written.
+ */
+export function auditHeadClaimKey(decisionId: string, count: number): string {
+  return opLockKey('audit-head-count', `${decisionId}#${String(count).padStart(10, '0')}`);
+}
+
 /** Custom Entity Store string attributes must be non-empty. */
 export function assertNoEmptyStrings(value: unknown, path = 'value'): void {
   if (typeof value === 'string') {
