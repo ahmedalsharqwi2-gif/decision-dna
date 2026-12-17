@@ -63,10 +63,10 @@ hash-chained audit log.
   (dismissal requires a typed reason); concurrent confirms create exactly
   one Jira review issue. Disclosed exception: a requester who is the sole authorized reviewer may act on their own review, and the audit entry records it as sole authorized reviewer (the video narration says "blocks self-approval" without this exception). [unit-tested]
   [verified on install: single issue creation and final verdict with reason, prod 2.9.0, 2026-12-03;
-  concurrency tested by unit tests only. Permission isolation is covered by automated tests (non-manager write rejection, project-access gate) and a live run on production 2.11.0 on 2026-12-07: a second account with access to one space saw only that space's decisions and was denied the other space (site user with space-level access, not a paid-plan Guest; no write attempt as the read-only account).]
+  concurrency tested by unit tests only. Permission isolation is covered by automated tests (non-manager write rejection, project-access gate) and a live run on production 2.11.0 on 2026-12-07: a second account with access to one space saw only that space's decisions and was denied the other space (site user with space-level access, not a paid-plan Guest; no write attempt as the read-only account). A two-person confirm with two real managers has not been run on production: the only two-account confirm run was on the development environment (dev1, 2026-12-07, temporary uncommitted manager seed), and on production the sole-reviewer path is the one exercised.]
 - Hash-chained audit trail: every mutation is append-only, SHA-256
   hash-chained with the payload inside the hash; a separate head anchor detects deletion of the newest entries; not tamper-proof (deleting both entries and anchor is not detected). [unit-tested]
-  [verified on install: audit timeline of a full drift cycle; the hash chain itself is unit-tested only, there is no live chain-verification view]
+  [verified on install: audit timeline of a full drift cycle; the hash chain itself is unit-tested only, there is no live chain-verification view and no screen in the app runs the check]
 - Hourly scheduled sweep for overdue reviews and missed events, with
   cursor pagination and idempotent writes. [unit-tested]
   [verified on install: hourly invocation cadence in console metrics, 2026-12-03; three transient errors in that window are not yet root-caused]
@@ -122,11 +122,21 @@ comment content cannot manufacture a violation. [unit-tested]
 
 ### Presentation
 
-3:07.9 (187.87 s) demonstration video (under the 5:00 limit) with English narration and
-YouTube auto-generated captions, showing the complete flow: register, link evidence, trigger
-real drift, risk change with explanation, graph, impact, Rovo explanation,
-manager approval, exactly one review issue, timeline and audit history,
-plus a Confluence segment (register from a page, separate Jira and Confluence registries; the page-edit step is shown as a captured state labelled potential drift, flagged and not a violation). Footage is a disclosed time-lapse of real screenshots with synthetic data. [verified on install]
+The submitted video is the 0:59 live screen recording
+(https://www.youtube.com/watch?v=gGSOu1FKSdg), captured from a phone browser
+on Jira Cloud. It shows the DecisionDNA Forge panel inside a Jira issue: the
+decisions list, the synthetic demo decision (PAY rollout), a confirmed
+R-REOPEN drift signal with its risk score, and the project selector for the
+synthetic demo. Everything shown is synthetic data on a development install.
+The recording does not show manager approval, the Rovo agent or the Confluence
+surface; those are described above and were verified separately, as their tags
+say. The judge test site is Jira only.
+
+A longer cut of 3:07.9 (187.87 s) with English narration and captions exists at
+https://youtu.be/M1mXX2XXtuo and is NOT the submitted video. It was assembled
+as a disclosed time-lapse of real screenshots, which the organizer flagged on
+2026-12-08 as not footage of the app running, so the live recording replaced
+it.
 
 ### The agent (Best Agents bonus)
 
@@ -140,6 +150,11 @@ permissions to every answer, and never lets free text create a violation
 prompt-injection test of the Rovo agent itself has been run. [unit-tested for
 the rules engine only]
 [verified on install: answers and refusal captured 2026-12-02; no live Rovo run on 2026-12-03]
+
+Known limits: Rovo credits on the test site are nearly used up and no further
+live Rovo sessions are planned, so the agent's live evidence is the 2026-12-02
+captures. The first Rovo attempts that day failed; the root cause is inferred,
+not proven.
 
 ## Built with
 
