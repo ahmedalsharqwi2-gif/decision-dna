@@ -1,9 +1,11 @@
 > Status note (2026-12-03): the single authoritative current state is docs/COMPLETION_MATRIX.md. Where a tag or row below says pending or not yet verified, check the matrix; it supersedes this file.
 
-# DecisionDNA - Devpost submission text (final text; not yet submitted, owner submits)
+# DecisionDNA - Devpost submission text (working copy of the submitted entry)
 
-Submission stays gated on the project owner's explicit approval. This is the
-complete form text, pre-drafted so the final pass is find-and-fill.
+Status (2026-12-17): the entry IS submitted on Devpost, submitted 2026-12-06
+and editable until 2026-12-22 12:00 PT, at
+https://devpost.com/software/decisiondna . The live entry is the authority;
+this file is the working copy and can lag it where noted below.
 
 Claim tags:
 - [unit-tested] - proven by the local test suite (202 tests at the current head)
@@ -163,9 +165,15 @@ event triggers, Rovo), TypeScript, Node 24 runtime, node --test.
 ## Try it out / links
 
 - Repository: https://github.com/ahmedalsharqwi2-gif/decision-dna (public, confirmed by the owner 2026-12-03)
-- Installation link: [field: INSTALL_LINK, entered by the owner at submission time; signed links are never stored in git, see docs/INSTALLATION.md]
-- Video: [field: YOUTUBE_URL, entered at submission time only, with the project owner's
-  approval]
+- Installation link: entered in the Devpost field "Provide a URL to an
+  installation link for the judges and review team to test your application"
+  (a signed developer-console link; signed links are never stored in git, see
+  docs/INSTALLATION.md). App ID:
+  ari:cloud:ecosystem::app/571dcd5e-3f9d-4408-8ddf-4ddaf2331fca
+- Video: the live entry carries the 0:59 live screen recording,
+  https://www.youtube.com/watch?v=gGSOu1FKSdg . The 3:07.9 screenshot
+  time-lapse at https://youtu.be/M1mXX2XXtuo was replaced after the organizer
+  flagged screenshot footage on 2026-12-08.
 
 
-Latest re-run: 202/202 on code commit 45957d0 (npm test, not a fresh npm ci; Node v22.23.5), log in docs/verification/test-output-202-e3ba2ef.txt. Demo video (public, @ProverbCourt): https://youtu.be/M1mXX2XXtuo
+Latest re-run: 202/202 on code commit 45957d0 (npm test, not a fresh npm ci; Node v22.23.5), log in docs/verification/test-output-202-e3ba2ef.txt. Demo video (public, @ProverbCourt): https://www.youtube.com/watch?v=gGSOu1FKSdg (0:59 live recording; the earlier 3:07.9 time-lapse https://youtu.be/M1mXX2XXtuo is superseded)
