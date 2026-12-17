@@ -92,9 +92,12 @@ describe('audit head anchor (newest-entry deletion)', () => {
     // delete the whole chain
     for (const at of [ats[0]!, ats[1]!]) await store.delete(ENTITY.decisionEvent, decisionEventKey('d-1', at, ats.indexOf(at)));
     assert.equal(verifyChain([], anchor).ok, false);
-    // lagging anchor (chain longer than the anchor) is not a problem
+    // a lagging anchor leaves the newest entries uncovered: incomplete, not success
     const full = chainOfThree();
-    assert.equal(verifyChain(full, { count: 2, headHash: full[1].entryHash }).ok, true);
+    const lagging = verifyChain(full, { count: 2, headHash: full[1].entryHash });
+    assert.equal(lagging.ok, false);
+    assert.equal(lagging.incomplete, true);
+    assert.ok(lagging.problems.some((p) => p.includes('not covered by the anchor')), lagging.problems.join('; '));
     // truncated then re-extended with different content is caught
     assert.equal(verifyChain(full, { count: 3, headHash: 'f'.repeat(64) }).ok, false);
     assert.ok(auditHeadKey('d-1').startsWith('lock#audit-head#'));
