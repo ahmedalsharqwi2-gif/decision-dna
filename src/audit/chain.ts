@@ -40,6 +40,13 @@ export interface ChainVerification {
   problems: string[];
   /** True when a head anchor was available and checked; false for chains written before anchors existed. */
   anchored?: boolean;
+  /**
+   * True when the anchor covers fewer entries than the chain holds: the newest
+   * entries are outside the anchor, so the chain is not fully verified. This is
+   * never reported as success, even though it can also be the trace of an
+   * append that wrote its entry and then failed before moving the anchor.
+   */
+  incomplete?: boolean;
 }
 
 /**
@@ -56,10 +63,16 @@ export interface ChainAnchor {
 
 export function verifyChain(entries: DecisionEventRecord[], anchor?: ChainAnchor | null): ChainVerification {
   const problems: string[] = [];
+  let incomplete = false;
   if (anchor) {
     if (entries.length < anchor.count) {
       problems.push(
         `chain has ${entries.length} entries but the head anchor records ${anchor.count} (newest entries deleted)`,
+      );
+    } else if (entries.length > anchor.count) {
+      incomplete = true;
+      problems.push(
+        `chain has ${entries.length} entries but the head anchor covers only the first ${anchor.count} (${entries.length - anchor.count} newest entries are not covered by the anchor): verification incomplete`,
       );
     } else if (anchor.count > 0 && entries[anchor.count - 1]!.entryHash !== anchor.headHash) {
       problems.push(`entry ${anchor.count - 1} does not match the head anchor (chain rewritten or truncated and re-extended)`);
@@ -96,5 +109,5 @@ export function verifyChain(entries: DecisionEventRecord[], anchor?: ChainAnchor
     expectedPrev = entry.entryHash;
     lastAt = entry.at;
   });
-  return { ok: problems.length === 0, problems, anchored: !!anchor };
+  return { ok: problems.length === 0, problems, anchored: !!anchor, incomplete };
 }
