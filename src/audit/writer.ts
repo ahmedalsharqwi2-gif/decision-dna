@@ -1,4 +1,4 @@
-import { auditHeadKey, decisionEventKey } from '../domain/keys';
+import { auditHeadClaimKey, auditHeadKey, decisionEventKey } from '../domain/keys';
 import { ENTITY, type AuditRecordInput, type DecisionEventRecord } from '../domain/types';
 import type { EntityStore } from '../storage/entity-store';
 import { appendAudit, type ChainAnchor } from './chain';
@@ -72,14 +72,41 @@ async function appendWithRetry(
   );
 }
 
-export async function readAnchor(store: EntityStore, decisionId: string): Promise<ChainAnchor | null> {
-  const rec = await store.get<{ payload?: Partial<ChainAnchor> }>(ENTITY.opLock, auditHeadKey(decisionId));
+const asAnchor = (rec: { payload?: Partial<ChainAnchor> } | null): ChainAnchor | null => {
   const p = rec?.payload;
   if (p && typeof p.count === 'number' && typeof p.headHash === 'string') return { count: p.count, headHash: p.headHash };
   return null;
+};
+
+/**
+ * Highest anchor the store holds. The per-count claims are write-once, so they
+ * cannot move backwards; the pointer record is kept for older builds and is
+ * treated as a lower bound that is probed upwards. Claims are contiguous
+ * (count = entries + 1 at each append), so probing stops at the first gap.
+ */
+export async function readAnchor(store: EntityStore, decisionId: string): Promise<ChainAnchor | null> {
+  let best = asAnchor(await store.get<{ payload?: Partial<ChainAnchor> }>(ENTITY.opLock, auditHeadKey(decisionId)));
+  let count = best ? best.count : 0;
+  for (let probes = 0; probes < MAX_ANCHOR_PROBES; probes++) {
+    const claim = asAnchor(
+      await store.get<{ payload?: Partial<ChainAnchor> }>(ENTITY.opLock, auditHeadClaimKey(decisionId, count + 1)),
+    );
+    if (!claim) break;
+    best = claim;
+    count = claim.count;
+  }
+  return best;
 }
 
-/** The anchor only moves forward, so a slow writer cannot pull it behind a newer entry. */
+/** Safety bound on the upward probe (one read per entry count). */
+const MAX_ANCHOR_PROBES = 5000;
+
+/**
+ * The anchor only moves forward. The claim for this count is written with
+ * FAIL_IF_EXISTS and is never overwritten, so two writers that both read a
+ * stale anchor cannot lower it: the higher claim survives, and readAnchor
+ * returns the highest claim rather than whichever pointer was written last.
+ */
 async function advanceAnchor(
   store: EntityStore,
   decisionId: string,
@@ -87,7 +114,13 @@ async function advanceAnchor(
   count: number,
   headHash: string,
 ): Promise<void> {
-  const existing = await readAnchor(store, decisionId);
+  await store.set(
+    ENTITY.opLock,
+    auditHeadClaimKey(decisionId, count),
+    { name: 'audit-head-count', createdAt: at, payload: { count, headHash } },
+    { failIfExists: true },
+  );
+  const existing = asAnchor(await store.get<{ payload?: Partial<ChainAnchor> }>(ENTITY.opLock, auditHeadKey(decisionId)));
   if (existing && existing.count >= count) return;
   await store.set(ENTITY.opLock, auditHeadKey(decisionId), {
     name: 'audit-head',
