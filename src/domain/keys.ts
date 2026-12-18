@@ -85,6 +85,17 @@ export function auditHeadClaimKey(decisionId: string, count: number): string {
   return opLockKey('audit-head-count', `${decisionId}#${String(count).padStart(10, '0')}`);
 }
 
+/**
+ * Write-once sequence claim for one audit entry. Written with FAIL_IF_EXISTS
+ * BEFORE the entry itself, so a sequence number is owned by exactly one writer
+ * regardless of the timestamp that writer happens to carry. The entry key still
+ * embeds the timestamp, so existing chains keep their ordering, but uniqueness
+ * no longer depends on it.
+ */
+export function auditSeqClaimKey(decisionId: string, seq: number): string {
+  return opLockKey('audit-seq', `${decisionId}#${String(seq).padStart(10, '0')}`);
+}
+
 /** Custom Entity Store string attributes must be non-empty. */
 export function assertNoEmptyStrings(value: unknown, path = 'value'): void {
   if (typeof value === 'string') {

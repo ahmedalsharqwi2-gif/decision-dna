@@ -55,7 +55,10 @@ class GatedAnchorStore extends InMemoryEntityStore {
     value: object,
     opts?: { failIfExists?: boolean },
   ): Promise<'written' | 'skipped'> {
-    if (this.holdArmed && entity === ENTITY.opLock) {
+    // Hold only the out-of-chain anchor write, as this store's doc says: the
+    // append now also writes a sequence claim into the same entity, and that
+    // claim must not be what the gate catches.
+    if (this.holdArmed && entity === ENTITY.opLock && key.startsWith('lock#audit-head')) {
       this.holdArmed = false;
       await new Promise<void>((resolve) => {
         this.releaseFn = resolve;
